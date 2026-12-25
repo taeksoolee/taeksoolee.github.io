@@ -5,175 +5,101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- 사이트 어디에서도 링크하지 않는 개인용 페이지 — 검색에 잡히지 않게 한다 -->
   <meta name="robots" content="noindex">
-  <!-- 종이는 늘 밝게, 바깥 책상만 어두워진다 -->
+  <!-- 종이는 늘 밝게, 바깥 바탕만 어두워진다 -->
   <meta name="color-scheme" content="light dark">
   <title>이택수 이력서</title>
   <link rel="icon" type="image/png" href="/images/my-profile-img.png">
 
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap">
-
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 
   <!-- 화면 전용 — 인쇄하면 숨는다 -->
-  <button class="print-btn" type="button" onclick="window.print()">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M6 14h12v7H6z"/>
-    </svg>
-    인쇄 · PDF 저장
-  </button>
+  <button class="print-btn" type="button" onclick="window.print()">PDF로 저장</button>
 
-  <main class="desk">
-    <article class="paper" aria-label="이택수 이력서">
-      <!-- 재단선 — 종이 네 모서리 바깥에 찍히는 인쇄용 표시 (화면에서만) -->
-      <span class="crop crop--tl" aria-hidden="true"></span>
-      <span class="crop crop--tr" aria-hidden="true"></span>
-      <span class="crop crop--bl" aria-hidden="true"></span>
-      <span class="crop crop--br" aria-hidden="true"></span>
+  <main class="paper">
 
-      <!-- ── 머리 ── -->
-      <header class="head">
-        <p class="head__meta">
-          <span>이력서</span>
-          <span class="head__meta-en">Curriculum Vitae</span>
-        </p>
+    <header class="head">
+      <h1 class="name">이택수 <span class="name__en">Taeksoo Lee</span></h1>
+      <p class="role">프론트엔드 개발자</p>
+      <ul class="contact">
+        <li><a href="mailto:leets1490@gmail.com">leets1490@gmail.com</a></li>
+        <li><a href="https://github.com/taeksoolee" target="_blank" rel="noopener">github.com/taeksoolee</a></li>
+        <li><a href="https://taeksoolee.com/">taeksoolee.com</a></li>
+      </ul>
+    </header>
 
-        <div class="head__main">
-          <div>
-            <h1 class="name">이택수</h1>
-            <p class="name-en">Taeksoo Lee</p>
-            <p class="role">프론트엔드 개발자<span class="role__en">Frontend Developer</span></p>
-          </div>
+    <p class="intro">
+      데이터가 많은 화면을 주로 만들어 왔습니다. 태양광 발전량 예측 시스템과
+      3D 안전관리 플랫폼을 개발했고, 요즘은 AI 에이전트와 일하며 필요한 도구를 직접 만들어 씁니다.
+    </p>
 
-          <ul class="contact">
-            <li><a href="mailto:leets1490@gmail.com">leets1490@gmail.com</a></li>
-            <li><a href="https://github.com/taeksoolee" target="_blank" rel="noopener">github.com/taeksoolee</a></li>
-            <li><a href="https://taeksoolee.com/">taeksoolee.com</a></li>
+    <section class="sec">
+      <h2 class="sec__title">경력</h2>
+
+      <div class="item">
+        <p class="item__when"><time datetime="2022-02">2022.02</time> – 현재</p>
+        <div class="item__body">
+          <h3 class="item__title">HAEZOOM</h3>
+          <p class="item__sub">Frontend Developer</p>
+          <ul class="item__list">
+            <li>태양광 발전량 예측 시스템 프론트엔드 개발</li>
+            <li>사내 공통 UI 컴포넌트 라이브러리 구축·유지보수</li>
+            <li>대시보드 데이터 시각화 (차트, 지도 연동)</li>
           </ul>
         </div>
-      </header>
+      </div>
 
-      <!-- ── 01 소개 ── -->
-      <section class="sec" aria-labelledby="sec-about">
-        <h2 class="sec__label" id="sec-about"><span class="sec__no">01</span>소개</h2>
-        <div class="sec__body">
-          <p class="lede">
-            Three.js, GSAP, Web Components로 화면을 만드는 프론트엔드 개발자입니다.
-            복잡한 데이터를 한눈에 읽히는 화면으로 옮기고,
-            쓰는 사람의 경험을 중심에 둔 UI를 만드는 일을 좋아합니다.
-          </p>
+      <div class="item">
+        <p class="item__when"><time datetime="2020-06">2020.06</time> – <time datetime="2021-12">2021.12</time></p>
+        <div class="item__body">
+          <h3 class="item__title">NextCore Technology</h3>
+          <p class="item__sub">Frontend Developer</p>
+          <ul class="item__list">
+            <li>
+              3D 안전관리 플랫폼 개발
+              <a class="video" href="https://www.youtube.com/watch?v=LzQGx4Sy5xk" target="_blank" rel="noopener">소개 영상</a>
+            </li>
+            <li>Factory Management System</li>
+            <li>Smart Home System, MUSE 앱</li>
+          </ul>
+          <p class="item__stack">Three.js, amCharts 4, Vue.js</p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- ── 02 경력 ── -->
-      <section class="sec" aria-labelledby="sec-career">
-        <h2 class="sec__label" id="sec-career"><span class="sec__no">02</span>경력</h2>
-        <div class="sec__body">
+    <section class="sec">
+      <h2 class="sec__title">교육</h2>
 
-          <!-- 연표 — 한 칸이 1년. 막대 위치는 2019년 1월부터 센 달 수(--s 시작, --e 끝)로 정한다 -->
-          <figure class="chrono" aria-label="경력·교육 연표, 2019년부터 2026년까지">
-            <div class="chrono__axis" aria-hidden="true">
-              <span>2019</span><span>2020</span><span>2021</span><span>2022</span>
-              <span>2023</span><span>2024</span><span>2025</span><span>2026</span>
-            </div>
-            <div class="chrono__row">
-              <span class="chrono__name">HAEZOOM</span>
-              <span class="chrono__track"><span class="bar bar--now" style="--s: 37; --e: 96"></span></span>
-            </div>
-            <div class="chrono__row">
-              <span class="chrono__name">NextCore</span>
-              <span class="chrono__track"><span class="bar" style="--s: 17; --e: 36"></span></span>
-            </div>
-            <div class="chrono__row">
-              <span class="chrono__name">itwill</span>
-              <span class="chrono__track"><span class="bar bar--edu" style="--s: 9; --e: 16"></span></span>
-            </div>
-          </figure>
-
-          <div class="job">
-            <p class="job__when"><time datetime="2022-02">2022.02</time> – 현재</p>
-            <div class="job__what">
-              <h3 class="job__org">HAEZOOM</h3>
-              <p class="job__role">Frontend Developer</p>
-              <ul class="job__list">
-                <li>태양광 발전량 예측 시스템 프론트엔드 개발</li>
-                <li>사내 공통 UI 컴포넌트 라이브러리 구축·유지보수</li>
-                <li>대시보드 데이터 시각화 — 차트, 지도 연동</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="job">
-            <p class="job__when"><time datetime="2020-06">2020.06</time> – <time datetime="2021-12">2021.12</time></p>
-            <div class="job__what">
-              <h3 class="job__org">NextCore Technology</h3>
-              <p class="job__role">Frontend Developer</p>
-              <ul class="job__list">
-                <li>
-                  3D 안전관리 플랫폼 개발
-                  <a class="ref" href="https://www.youtube.com/watch?v=LzQGx4Sy5xk" target="_blank" rel="noopener">소개 영상<sup>1</sup></a>
-                </li>
-                <li>Factory Management System</li>
-                <li>Smart Home System · MUSE 앱</li>
-              </ul>
-              <p class="job__stack"><span>사용 기술</span>Three.js · amCharts 4 · Vue.js</p>
-            </div>
-          </div>
-
+      <div class="item">
+        <p class="item__when"><time datetime="2019-10">2019.10</time> – <time datetime="2020-04">2020.04</time></p>
+        <div class="item__body">
+          <h3 class="item__title">itwill</h3>
+          <p class="item__sub">웹 프론트엔드·자바 개발 과정 (국비지원)</p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- ── 03 교육 ── -->
-      <section class="sec" aria-labelledby="sec-edu">
-        <h2 class="sec__label" id="sec-edu"><span class="sec__no">03</span>교육</h2>
-        <div class="sec__body">
-          <div class="job">
-            <p class="job__when"><time datetime="2019-10">2019.10</time> – <time datetime="2020-04">2020.04</time></p>
-            <div class="job__what">
-              <h3 class="job__org">itwill <span class="job__org-note">국비지원 교육</span></h3>
-              <p class="job__role">웹 프론트엔드·자바 개발 과정</p>
-            </div>
-          </div>
+    <section class="sec">
+      <h2 class="sec__title">기술</h2>
+
+      <dl class="skills">
+        <div class="item">
+          <dt class="item__when">Frontend</dt>
+          <dd class="item__body">JavaScript (ES6+), TypeScript, Vue.js, React, Lit Web Components</dd>
         </div>
-      </section>
-
-      <!-- ── 04 기술 ── -->
-      <section class="sec" aria-labelledby="sec-skills">
-        <h2 class="sec__label" id="sec-skills"><span class="sec__no">04</span>기술</h2>
-        <div class="sec__body">
-          <dl class="skills">
-            <div>
-              <dt>Frontend</dt>
-              <dd>JavaScript (ES6+) · TypeScript · Vue.js · React · Lit Web Components</dd>
-            </div>
-            <div>
-              <dt>3D · Animation</dt>
-              <dd>Three.js · GSAP · Canvas API · WebGL</dd>
-            </div>
-            <div>
-              <dt>Tools</dt>
-              <dd>Vite · Git · Tailwind CSS · Figma</dd>
-            </div>
-          </dl>
+        <div class="item">
+          <dt class="item__when">3D · Animation</dt>
+          <dd class="item__body">Three.js, GSAP, Canvas API, WebGL</dd>
         </div>
-      </section>
+        <div class="item">
+          <dt class="item__when">Tools</dt>
+          <dd class="item__body">Vite, Git, Tailwind CSS, Figma</dd>
+        </div>
+      </dl>
+    </section>
 
-      <!-- ── 꼬리 — 각주와 쪽 정보 ── -->
-      <footer class="foot">
-        <ol class="notes">
-          <li><span class="notes__no">1</span>3D 안전관리 플랫폼 소개 영상 — youtube.com/watch?v=LzQGx4Sy5xk</li>
-        </ol>
-        <p class="folio">
-          <span>이택수 — 이력서</span>
-          <span class="folio__page">2026 · 1 / 1</span>
-        </p>
-      </footer>
-    </article>
   </main>
 
 </body>
