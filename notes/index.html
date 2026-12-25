@@ -65,14 +65,6 @@
     </div>
   </main>
 
-  <script>
-    // 스크롤하면 상단 바 아래에 얇은 줄을 보인다.
-    (() => {
-      const bar = document.querySelector('.site-header');
-      const sync = () => bar.classList.toggle('is-scrolled', window.scrollY > 4);
-      sync();
-      window.addEventListener('scroll', sync, { passive: true });
-    })();
-  </script>
+  <script src="/assets/js/header.js"></script>
 </body>
 </html>

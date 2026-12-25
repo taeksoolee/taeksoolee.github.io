@@ -1,26 +1,11 @@
 /* ── 메인(/) 동작 ──
    내용은 전부 index.html 에 있다. 여기서는 없어도 되는 것만 얹는다:
-   상단 바 선, 스크롤 등장, 숫자 올라가기, 전체 프로젝트 검색 창, 문의 폼 전송. */
+   스크롤 등장, 숫자 올라가기, 전체 프로젝트 검색 창, 문의 폼 전송. */
 (function () {
   'use strict';
 
   var root = document.documentElement;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ── 상단 바: 스크롤하면 아래 선 ── */
-  function initHeader() {
-    var header = document.querySelector('.site-header');
-    if (!header) return;
-    var ticking = false;
-    function update() {
-      header.classList.toggle('is-scrolled', window.scrollY > 4);
-      ticking = false;
-    }
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-    update();
-  }
 
   /* ── 스크롤 등장 ──
      숨김은 html.js-reveal 이 있을 때만 걸린다(head 의 인라인 스크립트).
@@ -498,7 +483,6 @@
   }
 
   function boot() {
-    initHeader();
     initReveal();
     initCountUp();
     initPalette();
