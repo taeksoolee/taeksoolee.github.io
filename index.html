@@ -1,570 +1,462 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- CSS 파싱 전 첫 페인트부터 어두운 캔버스로 -->
-  <meta name="color-scheme" content="dark">
-  <title>Taeksoo Lee | Portfolio</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17171c" media="(prefers-color-scheme: dark)">
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
+  <title>이택수 | 프론트엔드 개발자</title>
+  <meta name="description" content="프론트엔드 개발자 이택수의 포트폴리오. AI 에이전트와 일하다 걸리는 지점을 도구로 만들고, 서버와 배포까지 직접 운영합니다.">
+  <link rel="canonical" href="https://taeksoolee.com/">
+  <link rel="icon" type="image/png" href="/images/my-profile-img.png">
+  <link rel="apple-touch-icon" href="/images/my-profile-img.png">
 
-  <!-- GSAP (동기 로드 → 모듈 실행 전에 사용 가능) -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="Taeksoo">
+  <meta property="og:url" content="https://taeksoolee.com/">
+  <meta property="og:title" content="이택수 | 프론트엔드 개발자">
+  <meta property="og:description" content="쓰다가 불편하면, 직접 만듭니다. AI 에이전트용 도구부터 서버 운영까지.">
+  <meta property="og:image" content="https://taeksoolee.com/images/my-profile-img.png">
+  <meta name="twitter:card" content="summary">
 
-  <!-- ── 인트로 1회 노출 ────────────────────────────────────────────────
-       이미 본 적이 있으면 로딩 스크린을 렌더 전에 숨긴다(깜빡임 방지).
-       ?intro 를 붙이면 언제든 다시 재생. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/home.css">
+
+  <!-- 스크롤 등장 연출은 JS 가 돌 때만 켠다. 첫 페인트 전에 붙여야 깜빡이지 않는다.
+       움직임 줄이기를 켠 사용자에게는 처음부터 끈다. -->
   <script>
-    window.INTRO_SEEN_KEY = 'tsl:intro-seen:v1';
-    window.skipIntro = (() => {
-      try {
-        if (new URLSearchParams(location.search).has('intro')) return false;
-        return localStorage.getItem(window.INTRO_SEEN_KEY) === '1';
-      } catch (e) {
-        return false; // 시크릿 모드 등 localStorage 차단 → 그냥 인트로를 보여준다
+    (function () {
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-reveal');
       }
     })();
-    if (window.skipIntro) document.documentElement.classList.add('intro-skipped');
   </script>
-  <style>
-    /* body 의 인라인 overflow:hidden 을 덮어써야 해서 !important */
-    .intro-skipped #load-screen { display: none !important; }
-    .intro-skipped body { overflow: visible !important; }
-  </style>
-
-  <script>
-    gsap.registerPlugin(ScrollTrigger);
-
-    // ── 로딩 스크린 애니메이션 ──────────────────────────────────────────
-    document.addEventListener('DOMContentLoaded', () => {
-      const screen = document.getElementById('load-screen');
-      const numEl  = document.getElementById('load-num');
-      if (!screen || !numEl) return;
-
-      // 이미 본 적 있으면 인트로 없이 바로 시작
-      if (window.skipIntro) {
-        screen.remove();
-        document.body.style.overflow = '';
-        return;
-      }
-
-      try { localStorage.setItem(window.INTRO_SEEN_KEY, '1'); } catch (e) {}
-
-      const obj = { val: 0 };
-      const paint = () => { numEl.textContent = Math.round(obj.val); };
-
-      const wipe = () => {
-        const tl = gsap.timeline({
-          onComplete() {
-            screen.remove();
-            document.body.style.overflow = '';
-          },
-        });
-        tl.to('#load-content', { opacity: 0, y: -24, duration: 0.32, ease: 'power2.in' })
-          .to(screen, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'power3.inOut' }, '-=0.08');
-      };
-
-      // 숫자는 실제 로드 진행에 연동한다. 90까지 천천히 올라가다가
-      // 첫 화면에 필요한 것이 준비되면 100을 채우고 걷어낸다.
-      // 화면 밖 썸네일까지 기다리는 window load 는 쓰지 않는다 — 인트로만 길어진다.
-      const crawl = gsap.to(obj, { val: 90, duration: 1.6, ease: 'power2.out', onUpdate: paint });
-
-      // fonts.ready 는 CDN 의 모든 페이스를 기다려 3초 가까이 걸린다.
-      // 첫 화면에 실제로 쓰이는 두 페이스만 기다린다.
-      const onFonts = document.fonts
-        ? Promise.all([
-            document.fonts.load('800 1em Sora'),
-            document.fonts.load('700 1em Pretendard'),
-          ]).catch(() => {})
-        : Promise.resolve();
-      const floor   = new Promise((res) => setTimeout(res, 650));   // 깜빡임 방지 하한
-      const guard   = new Promise((res) => setTimeout(res, 3500));  // 무엇이든 멈추면 걷어낸다
-
-      Promise.race([
-        Promise.all([onFonts, floor]),
-        guard,
-      ]).then(() => {
-        crawl.kill();
-        gsap.to(obj, { val: 100, duration: 0.3, ease: 'power2.out', onUpdate: paint, onComplete: wipe });
-      });
-    });
-  </script>
-
-  <style>
-    :root {
-      /* daisyUI full.min.css 가 html 을 흰색으로 칠한다. 덮지 않으면
-         Tailwind CDN 이 CSS 를 만들기 전까지 흰 화면이 보인다. */
-      background-color: #07071a;
-      color-scheme: dark;
-
-      --color-bg:      #07071a;
-      --color-surface: rgba(255, 255, 255, 0.04);
-      --color-primary: #2563eb;
-      --color-sky:     #0ea5e9;
-      --color-text:    #f8fafc;
-      --color-muted:   #94a3b8;
-      --color-border:  rgba(255, 255, 255, 0.09);
-      --neon:          #38bdf8;
-    }
-
-    html {
-      background-color: var(--color-bg);
-    }
-
-    body {
-      font-family: "Pretendard Variable", sans-serif;
-      background-color: var(--color-bg);
-      color: var(--color-text);
-      overflow-x: hidden;
-    }
-
-    h1, h2, .font-sora { font-family: 'Sora', sans-serif; }
-
-    /* ── Bento 카드 ── */
-    .bento-card {
-      background: var(--color-surface);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--color-border);
-      transition: border-color 0.18s ease;
-    }
-    .bento-card:hover {
-      border-color: rgba(56, 189, 248, 0.4);
-    }
-    /* 네온 링을 쓴 카드는 자기 테두리를 유지한다 */
-    .bento-card.neon-ring:hover { border-color: rgba(56, 189, 248, 0.7); }
-
-    /* ── 그라디언트 텍스트 ── */
-    .gradient-text {
-      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    /* ── DaisyUI 오버라이드 ── */
-    .btn-primary {
-      background-color: var(--color-primary) !important;
-      border-color: var(--color-primary) !important;
-      color: #fff !important;
-    }
-    .btn-primary:hover { background-color: #1d4ed8 !important; }
-
-    /* ── 앰비언트 오브 ── */
-    @keyframes orbDrift1 {
-      0%, 100% { transform: translate(0,   0)   scale(1);    }
-      33%       { transform: translate(4%,  5%)  scale(1.06); }
-      66%       { transform: translate(-3%, 3%)  scale(0.96); }
-    }
-    @keyframes orbDrift2 {
-      0%, 100% { transform: translate(0,    0)    scale(1);    }
-      33%       { transform: translate(-5%, -4%)  scale(1.04); }
-      66%       { transform: translate(4%,  -5%)  scale(0.97); }
-    }
-
-    .grain-overlay {
-      position: fixed; inset: 0;
-      pointer-events: none;
-      z-index: 99990;
-      opacity: 0.032;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
-      background-size: 300px 300px;
-    }
-
-    /* ── 네온 액센트 ── */
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    }
-
-    .neon-text {
-      text-shadow: 0 0 12px rgba(56, 189, 248, 0.40),
-                   0 0 38px rgba(37, 99, 235, 0.22);
-    }
-
-    .neon-ring {
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      box-shadow: 0 0 16px -7px rgba(56, 189, 248, 0.8),
-                  inset 0 0 20px -15px rgba(56, 189, 248, 0.9);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
-    }
-    .neon-ring:hover {
-      border-color: rgba(56, 189, 248, 0.7);
-      box-shadow: 0 0 22px -4px rgba(56, 189, 248, 0.85),
-                  inset 0 0 22px -10px rgba(56, 189, 248, 1);
-    }
-
-    /* 네비: 호버 시 네온 밑줄 */
-    .nav-link { position: relative; transition: color 0.18s ease; }
-    .nav-link::after {
-      content: '';
-      position: absolute;
-      left: 0; right: 0; bottom: -6px;
-      height: 1px;
-      background: var(--neon);
-      box-shadow: 0 0 8px var(--neon);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.22s ease;
-    }
-    .nav-link:hover { color: #e2e8f0; }
-    .nav-link:hover::after { transform: scaleX(1); }
-
-    /* ── 로딩 레이어 안전장치 ──
-       JS 가 죽으면(예: GSAP CDN 차단) 인라인 스크립트의 3.5초 가드도 같이
-       죽는다. CSS 만으로 6.5초 뒤 가리개를 걷고 스크롤을 푼다.
-       정상 경로는 늦어도 5초 안에 끝나므로 여기까지 오지 않는다. */
-    @keyframes loadFailsafe {
-      to { opacity: 0; visibility: hidden; pointer-events: none; }
-    }
-    @keyframes scrollUnlockFailsafe {
-      /* overflow 축약형은 body 의 overflow-x: hidden 까지 덮으므로 축을 나눈다 */
-      to { overflow-y: auto; }
-    }
-    #load-screen { animation: loadFailsafe 0.6s ease 6.5s forwards; }
-    body { animation: scrollUnlockFailsafe 0.01s linear 6.5s forwards; }
-
-    /* ── 등장 연출 ──
-       숨김은 html.js-reveal 이 붙었을 때만. JS 가 없으면 전부 보인다. */
-    html.js-reveal .reveal {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    html.js-reveal .reveal.is-in {
-      opacity: 1;
-      transform: none;
-      transition: opacity 0.55s ease,
-                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* 등장할 때 테두리가 한 번 네온으로 켜졌다 잦아든다 (호버와 무관) */
-    .neon-ignite { position: relative; }
-    .neon-ignite::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      opacity: 0;
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.85),
-                  0 0 28px -6px rgba(56, 189, 248, 0.7);
-    }
-    html.js-reveal .reveal.is-in.neon-ignite::after {
-      animation: neonIgnite 1.15s ease-out 0.12s 1 both;
-    }
-    @keyframes neonIgnite {
-      0%   { opacity: 0; }
-      22%  { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html.js-reveal .reveal { opacity: 1 !important; transform: none !important; }
-      html.js-reveal .reveal.is-in.neon-ignite::after { animation: none !important; }
-    }
-
-    /* ── 폼 ── */
-    .field {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--color-border);
-      border-radius: 8px;
-      color: #e2e8f0;
-      padding: 0.7rem 0.85rem;
-      font-size: 0.9rem;
-      font-family: inherit;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-    }
-    .field::placeholder { color: #475569; }
-    .field:focus {
-      outline: none;
-      background: rgba(56, 189, 248, 0.04);
-      border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
-    }
-    .field:disabled { opacity: 0.55; cursor: not-allowed; }
-    .field-label {
-      display: block;
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--color-muted);
-      margin-bottom: 0.4rem;
-    }
-    /* 스팸 봇 유인용 — 사람에게는 보이지 않는다 */
-    .honeypot {
-      position: absolute !important;
-      width: 1px; height: 1px;
-      overflow: hidden; clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-
-    /* ── 스크롤바 ── */
-    ::-webkit-scrollbar       { width: 5px; }
-    ::-webkit-scrollbar-track { background: var(--color-bg); }
-    ::-webkit-scrollbar-thumb { background: rgba(37,99,235,0.35); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(37,99,235,0.6); }
-
-    /* ── ProjectsOverlay (po-*) ── */
-    .po-overlay {
-      display: none;
-      position: fixed; inset: 0;
-      z-index: 99000;
-      background: rgba(0,0,0,0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      align-items: flex-start;
-      justify-content: center;
-      padding-top: clamp(48px, 8vh, 120px);
-      padding-left: 16px; padding-right: 16px;
-    }
-
-    .po-panel {
-      width: 100%; max-width: 740px;
-      background: rgba(10,10,30,0.96);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 32px 80px -16px rgba(0,0,0,0.8),
-                  0 0 0 1px rgba(37,99,235,0.15);
-    }
-
-    .po-search-wrap {
-      display: flex; align-items: center; gap: 12px;
-      padding: 18px 20px;
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-    }
-    .po-search-icon { color: #475569; font-size: 14px; flex-shrink: 0; }
-    .po-search {
-      flex: 1; background: transparent; border: none; outline: none;
-      color: #f1f5f9; font-size: 16px; font-family: inherit;
-    }
-    .po-search::placeholder { color: #475569; }
-    .po-kbd {
-      font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
-      color: #334155; padding: 2px 6px;
-      border: 1px solid #1e293b; border-radius: 5px;
-      flex-shrink: 0;
-    }
-
-    .po-cats {
-      display: flex; gap: 6px; flex-wrap: wrap;
-      padding: 12px 20px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .po-cat-btn {
-      padding: 4px 12px; border-radius: 20px;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: transparent; color: #64748b;
-      cursor: pointer; transition: all 0.18s;
-    }
-    .po-cat-btn:hover { color: #93c5fd; border-color: rgba(37,99,235,0.4); background: rgba(37,99,235,0.08); }
-    .po-cat-btn.active { color: #fff; background: #2563eb; border-color: #2563eb; }
-
-    .po-count {
-      padding: 8px 20px 4px;
-      font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
-      color: #334155; text-transform: uppercase;
-    }
-
-    .po-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 8px;
-      padding: 8px 16px 20px;
-      max-height: 54vh;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(37,99,235,0.3) transparent;
-    }
-
-    .po-card {
-      display: grid;
-      grid-template-areas: "icon title" "icon desc" ". cat";
-      grid-template-columns: 36px 1fr;
-      gap: 1px 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.06);
-      background: rgba(255,255,255,0.03);
-      text-decoration: none;
-      transition: background 0.18s, border-color 0.18s, transform 0.18s;
-      cursor: pointer;
-    }
-    .po-card:hover, .po-card.sel {
-      background: rgba(37,99,235,0.12);
-      border-color: rgba(37,99,235,0.4);
-      transform: translateY(-1px);
-    }
-    .po-icon {
-      grid-area: icon;
-      font-size: 20px; line-height: 1;
-      align-self: center;
-      text-align: center;
-    }
-    .po-title {
-      grid-area: title;
-      font-size: 13px; font-weight: 700;
-      color: #e2e8f0; white-space: nowrap;
-      overflow: hidden; text-overflow: ellipsis;
-    }
-    .po-desc {
-      grid-area: desc;
-      font-size: 11px; color: #64748b;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .po-cat-label {
-      grid-area: cat;
-      font-size: 9px; font-weight: 800;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      color: #1e40af;
-    }
-
-    .po-empty {
-      grid-column: 1 / -1;
-      text-align: center; padding: 32px;
-      color: #334155; font-size: 14px;
-    }
-  </style>
-
-  <script type="importmap">
-    {
-      "imports": {
-        "lib/":  "./lib/",
-        "three": "https://esm.sh/three@0.169.0"
-      }
-    }
-  </script>
-  <script type="module" src="/v1/v1.0.2/index.mjs"></script>
+  <script src="/assets/js/home.js" defer></script>
 </head>
+<body>
 
-<!-- overflow: hidden → 로딩 스크린 동안 스크롤 막기 -->
-<body style="overflow: hidden;">
+  <!-- 아이콘 모음 — <use href="#i-…"> 로 꺼내 쓴다 -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 17 17 7M8 7h9v9"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 16 16" fill="currentColor">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+    </symbol>
+    <symbol id="i-npm" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M1.76 0C.79 0 0 .79 0 1.76v20.48C0 23.21.79 24 1.76 24h20.48c.97 0 1.76-.79 1.76-1.76V1.76C24 .79 23.21 0 22.24 0ZM5.13 5.32l13.84.02-.01 13.84h-3.46l.01-10.38h-3.46l-.01 10.37H5.11Z"/>
+    </symbol>
+  </svg>
 
-  <!-- ── JS 가 없을 때 ───────────────────────────────────────────────
-       본문은 Lit 컴포넌트로 그려지므로 JS 없이는 비어 있다.
-       가리개를 걷고 최소한의 정적 내용을 대신 보여준다. -->
-  <noscript>
-    <style>
-      #load-screen { display: none !important; }
-      body { overflow: auto !important; }
-      .ns-wrap {
-        max-width: 48rem; margin: 0 auto; padding: 4rem 1.5rem 6rem;
-        font-family: "Pretendard Variable", -apple-system, sans-serif;
-        color: #e2e8f0; line-height: 1.7;
-      }
-      .ns-wrap a { color: #7dd3fc; text-decoration: none; }
-      .ns-wrap a:hover { text-decoration: underline; }
-      .ns-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .ns-note {
-        border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
-        padding: 0.9rem 1.1rem; font-size: 0.85rem; color: #94a3b8;
-        margin-bottom: 3rem; background: rgba(255,255,255,0.03);
-      }
-      .ns-h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 0.25rem; }
-      .ns-role { color: #7dd3fc; font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 1.5rem; }
-      .ns-h2 { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: #94a3b8;
-               margin: 3rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.09); }
-      .ns-list { list-style: none; margin: 0; padding: 0; }
-      .ns-list li { padding: 0.7rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
-      .ns-list .d { color: #94a3b8; font-size: 0.88rem; }
-    </style>
-    <div class="ns-wrap">
-      <p class="ns-note">
-        이 페이지는 JavaScript 로 그려집니다. 브라우저에서 JavaScript 를 켜면 전체 내용을 볼 수 있습니다.
-        아래는 핵심 정보만 추린 것입니다.
-      </p>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 
-      <h1 class="ns-h1">이택수</h1>
-      <p class="ns-role">Frontend Developer</p>
-      <p>
-        AI 에이전트로 일하다 불편한 게 보이면 도구로 만들어 씁니다.<br>
-        aiw와 sync-tmp 둘 다 그렇게 나왔습니다.<br>
-        프론트엔드가 주력이지만 서버와 배포까지 직접 굴립니다.
-      </p>
-
-      <h2 class="ns-h2">Works</h2>
-      <ul class="ns-list">
-        <li><a href="/ai-workflow/">AI Workflow</a> — <span class="d">AI 에이전트 도구 10종의 규칙·스킬·MCP 설정을 한 곳에서 관리하는 CLI</span></li>
-        <li><a href="https://sync-tmp.taeksoolee.com">sync-tmp</a> — <span class="d">tmp/ 작업 맥락을 PC 간에 옮기는 MCP 서버</span></li>
-        <li><a href="https://3d-tetris.taeksoolee.com">3D Tetris</a> — <span class="d">WebRTC 멀티플레이 3D 테트리스</span></li>
-        <li><a href="https://sijangajang.taeksoolee.com">시장가장</a> — <span class="d">시장 물가 기록·비교 앱 (Flutter PWA)</span></li>
-        <li><a href="/projects/3d-page/portfoilo/">3D Portfolio</a> — <span class="d">Three.js 스크롤 포트폴리오 데모</span></li>
-        <li><a href="https://blog.taeksoolee.com">My Blog</a> — <span class="d">개인 기술 블로그</span></li>
-        <li><a href="https://evcaro.taeksoolee.com">Evcaro</a> — <span class="d">전기차 보조금 조회 PWA</span></li>
-        <li><a href="https://jumpfit.taeksoolee.com">JumpFit</a> — <span class="d">피트니스 센터 예약관리 솔루션</span></li>
-      </ul>
-
-      <h2 class="ns-h2">Links</h2>
-      <ul class="ns-list ns-mono">
-        <li><a href="https://github.com/taeksoolee">github.com/taeksoolee</a></li>
-        <li><a href="https://www.npmjs.com/~taeksoolee">npmjs.com/~taeksoolee</a></li>
-        <li><a href="https://blog.taeksoolee.com">blog.taeksoolee.com</a></li>
-        <li><a href="/notes/">taeksoolee.com/notes</a></li>
-        <li><a href="mailto:leets1490@gmail.com">leets1490@gmail.com</a></li>
-      </ul>
+  <!-- ── 상단 바 ── -->
+  <header class="site-header" id="top">
+    <div class="site-header__inner">
+      <a class="site-logo" href="/">Taeksoo</a>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <a href="#about">소개</a>
+        <a href="#projects">작업</a>
+        <a href="/notes/">노트</a>
+        <button type="button" class="nav-search" data-open-projects aria-haspopup="dialog" aria-controls="projects-dialog" title="전체 프로젝트 검색">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="nav-search__label">전체 프로젝트</span>
+          <kbd class="nav-search__kbd" data-shortcut>⌘K</kbd>
+        </button>
+        <a class="nav-icon" href="https://github.com/taeksoolee" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-github"/></svg>
+        </a>
+      </nav>
     </div>
-  </noscript>
+  </header>
 
-  <!-- ── 로딩 스크린 ─────────────────────────────────────────────────── -->
-  <div id="load-screen"
-    style="position:fixed;inset:0;z-index:999999;background:#07071a;
-           display:flex;align-items:center;justify-content:center;
-           clip-path:inset(0 0 0 0);">
-    <div id="load-content" style="text-align:center;">
-      <div id="load-num"
-        style="font-family:'Sora',sans-serif;
-               font-size:clamp(96px,18vw,200px);
-               font-weight:800;color:#fff;
-               line-height:1;letter-spacing:-0.04em;">0</div>
-      <div style="font-size:10px;font-weight:700;letter-spacing:0.45em;
-                  color:#334155;text-transform:uppercase;margin-top:14px;">
-        taeksoolee.com
+  <main id="main">
+
+    <!-- ── 첫 화면 ── -->
+    <section class="hero">
+      <div class="wrap">
+        <p class="badge" data-reveal><span class="badge__dot" aria-hidden="true"></span>새로운 제안을 기다리고 있어요</p>
+        <h1 class="hero__title" data-reveal>쓰다가 불편하면,<br>직접 만듭니다.</h1>
+        <p class="hero__sub" data-reveal>
+          프론트엔드 개발자 이택수입니다.<br>
+          AI 에이전트와 일하다 걸리는 지점을 도구로 바꾸고,<br>
+          서버와 배포까지 직접 운영합니다.
+        </p>
+        <div class="hero__actions" data-reveal>
+          <a class="btn btn--primary" href="#projects">작업 보기</a>
+          <a class="btn btn--ghost" href="#about">소개</a>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- ── 앰비언트 오브 ────────────────────────────────────────────────── -->
-  <div style="position:fixed;top:-15%;left:-10%;width:55vw;height:55vw;
-              background:radial-gradient(circle,rgba(37,99,235,0.1) 0%,transparent 70%);
-              border-radius:50%;pointer-events:none;z-index:0;
-              animation:orbDrift1 22s ease-in-out infinite;"></div>
-  <div style="position:fixed;bottom:-15%;right:-10%;width:60vw;height:60vw;
-              background:radial-gradient(circle,rgba(14,165,233,0.07) 0%,transparent 70%);
-              border-radius:50%;pointer-events:none;z-index:0;
-              animation:orbDrift2 28s ease-in-out infinite;"></div>
+    <!-- ── 소개 ── -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="wrap">
+        <h2 class="section__title" id="about-title" data-reveal>소개</h2>
 
-  <!-- ── 필름 그레인 ─────────────────────────────────────────────────── -->
-  <div class="grain-overlay"></div>
+        <div class="about">
+          <article class="card profile" data-reveal>
+            <div class="profile__head">
+              <img class="profile__photo" src="/images/my-profile-img.png" alt="이택수 프로필 사진" width="420" height="420">
+              <div>
+                <p class="profile__name">이택수</p>
+                <p class="profile__role">프론트엔드 개발자</p>
+              </div>
+            </div>
+            <p class="profile__bio">
+              AI 에이전트로 일하다 불편한 게 보이면 도구로 만들어 씁니다.
+              aiw와 sync-tmp 둘 다 그렇게 나왔습니다.
+              프론트엔드가 주력이지만 서버와 배포까지 직접 굴립니다.
+            </p>
+            <dl class="profile__facts">
+              <div>
+                <dt>위치</dt>
+                <dd>서울</dd>
+              </div>
+              <div>
+                <dt>이메일</dt>
+                <dd><a href="mailto:leets1490@gmail.com">leets1490@gmail.com</a></dd>
+              </div>
+              <div>
+                <dt>관심 분야</dt>
+                <dd>웹 · 앱 · 개발 도구</dd>
+              </div>
+            </dl>
+          </article>
 
-  <!-- ── 앱 컴포넌트 ─────────────────────────────────────────────────── -->
-  <projects-overlay></projects-overlay>
-  <app-header></app-header>
+          <article class="card" data-reveal>
+            <h3 class="card__title">주로 쓰는 기술</h3>
+            <ul class="tags tags--lg">
+              <li>React</li>
+              <li>Next.js</li>
+              <li>TypeScript</li>
+              <li>Three.js</li>
+              <li>GSAP</li>
+              <li>Flutter</li>
+            </ul>
+          </article>
 
-  <main class="max-w-6xl mx-auto px-6 space-y-40 pb-40">
+          <article class="card" data-reveal>
+            <h3 class="card__title">링크</h3>
+            <ul class="links">
+              <li>
+                <a href="https://github.com/taeksoolee" target="_blank" rel="noopener">
+                  <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-github"/></svg>
+                  <span>github.com/taeksoolee</span>
+                  <svg class="icon links__out" width="16" height="16" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.npmjs.com/~taeksoolee" target="_blank" rel="noopener">
+                  <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-npm"/></svg>
+                  <span>npmjs.com/~taeksoolee</span>
+                  <svg class="icon links__out" width="16" height="16" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://blog.taeksoolee.com" target="_blank" rel="noopener">
+                  <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg>
+                  <span>blog.taeksoolee.com</span>
+                  <svg class="icon links__out" width="16" height="16" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                </a>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    <hero-banner-section></hero-banner-section>
+    <!-- ── 숫자로 보면 ── -->
+    <section class="section section--tight" aria-labelledby="stats-title">
+      <div class="wrap">
+        <h2 class="section__title" id="stats-title" data-reveal>숫자로 보면</h2>
+        <ul class="stats" data-reveal>
+          <li class="stat">
+            <p class="stat__label">프론트엔드 개발 경력</p>
+            <p class="stat__value"><span data-count="3">3</span>년+</p>
+            <p class="stat__desc">2022년부터</p>
+          </li>
+          <li class="stat">
+            <p class="stat__label">공개한 프로젝트</p>
+            <p class="stat__value"><span data-count="8">8</span>개</p>
+            <p class="stat__desc">아래 ‘만든 것들’에 모두 있어요</p>
+          </li>
+          <li class="stat">
+            <p class="stat__label">npm 패키지</p>
+            <p class="stat__value"><span data-count="2">2</span>개</p>
+            <p class="stat__desc">aiw · sync-tmp-mcp</p>
+          </li>
+          <li class="stat">
+            <p class="stat__label">직접 운영하는 서버</p>
+            <p class="stat__value"><span data-count="3">3</span>대</p>
+            <p class="stat__desc">API · 시그널링 · 동기화</p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-    <div class="space-y-8">
-      <profile-section></profile-section>
-    </div>
+    <!-- ── 만든 것들 ──
+         id="projects" 는 예전 링크(#projects) 호환을 위해 그대로 둔다. -->
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="wrap">
+        <div class="section__head" data-reveal>
+          <h2 class="section__title" id="projects-title">만든 것들</h2>
+          <p class="section__lead">2022년부터 만든 것 중 8개를 골랐습니다.</p>
+        </div>
 
-    <stats-section></stats-section>
+        <ul class="projects">
+          <li data-reveal>
+            <a class="project" href="/ai-workflow/" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/docs-common-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">CLI 도구</p>
+              <h3 class="project__title">AI Workflow</h3>
+              <p class="project__desc">Claude Code, Cursor, Copilot, Codex 등 AI 에이전트 도구 10종의 규칙과 스킬, MCP 설정을 <code>.ai-workflow/</code> 한 곳에서 관리하는 CLI입니다. 원본은 한 곳에만 두고, 도구별 설정 파일은 전부 여기서 만들어 냅니다.</p>
+              <ul class="tags">
+                <li>Node.js</li><li>ESM</li><li>npm package</li><li>MCP</li>
+              </ul>
+              <p class="project__meta"><span>npm registry · GitHub Pages</span><span class="project__host">taeksoolee.com/ai-workflow/<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
 
-    <div class="space-y-16">
-      <project-section></project-section>
-    </div>
+          <li data-reveal>
+            <a class="project" href="https://sync-tmp.taeksoolee.com" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/sync-tmp-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">MCP 서버</p>
+              <h3 class="project__title">sync-tmp</h3>
+              <p class="project__desc">AI와 작업하며 <code>tmp/</code>에 쌓인 맥락(조사 노트·계획·중간 산출물)을 다른 PC로 옮겨 주는 MCP 서버입니다. push할 때마다 출발 버전을 함께 보내 오래된 PC가 덮어쓰지 못하게 막고, 원래 있던 <code>tmp/</code>는 그대로 둡니다.</p>
+              <ul class="tags">
+                <li>MCP</li><li>Node.js</li><li>Zod</li><li>npm package</li>
+              </ul>
+              <p class="project__meta"><span>Cloudflare Workers</span><span class="project__host">sync-tmp.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://3d-tetris.taeksoolee.com" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/3d-tetris-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">게임</p>
+              <h3 class="project__title">3D Tetris</h3>
+              <p class="project__desc">Three.js로 만든 3D 테트리스입니다. PeerJS(WebRTC) 데이터 채널로 1:1 대전을 붙였고, 시그널링 서버는 직접 운영합니다. 카메라를 돌리고 당겨 쌓인 블록을 입체로 볼 수 있습니다.</p>
+              <ul class="tags">
+                <li>Three.js</li><li>WebRTC</li><li>PeerJS</li><li>Vite</li>
+              </ul>
+              <p class="project__meta"><span>Oracle Cloud · Cloudflare</span><span class="project__host">3d-tetris.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://sijangajang.taeksoolee.com" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/sijangajang-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">모바일 앱</p>
+              <h3 class="project__title">시장가장</h3>
+              <p class="project__desc">시장에서 본 가격을 그 자리에서 적어 두고 시장별로 비교하는 장보기 도구입니다. Flutter로 만든 설치형 웹앱(PWA)이고, 가격·시장·장보기 목록을 다루는 REST API 서버도 OpenAPI 문서와 함께 직접 운영합니다. 네이티브 앱은 출시를 준비하고 있습니다.</p>
+              <ul class="tags">
+                <li>Flutter</li><li>Dart</li><li>Isar</li><li>PWA</li><li>Next.js</li>
+              </ul>
+              <p class="project__meta"><span>Cloudflare</span><span class="project__host">sijangajang.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="/projects/3d-page/portfoilo/" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/3d-portfolio-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">데모</p>
+              <h3 class="project__title">3D Portfolio</h3>
+              <p class="project__desc">Three.js와 GSAP ScrollTrigger로 만든 3D 스크롤 포트폴리오 데모입니다. 화면에 고정된 3D 캔버스 배경 위에 유리 질감 카드와 네온 빛 효과를 얹었습니다.</p>
+              <ul class="tags">
+                <li>Three.js</li><li>GSAP</li><li>ScrollTrigger</li><li>WebGL</li>
+              </ul>
+              <p class="project__meta"><span>GitHub Pages</span><span class="project__host">taeksoolee.com/projects/3d-page/portfoilo/<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://blog.taeksoolee.com" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/blog-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">블로그</p>
+              <h3 class="project__title">My Blog</h3>
+              <p class="project__desc">개인 기술 블로그입니다. 웹 개발과 프로젝트를 하며 알게 된 것을 적고, 글은 AI와 함께 씁니다.</p>
+              <ul class="tags">
+                <li>Astro</li><li>Tailwind CSS</li><li>htmx</li><li>Cloudflare Pages</li><li>Cloudflare D1</li>
+              </ul>
+              <p class="project__meta"><span>Cloudflare</span><span class="project__host">blog.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://evcaro.taeksoolee.com" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/evcaro-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">PWA</p>
+              <h3 class="project__title">Evcaro</h3>
+              <p class="project__desc">전기차 보조금을 조회하는 PWA입니다. 여러 곳에 흩어진 공공 데이터를 모아 지역별 보조금, 남은 대수, 예상 차량 가격을 보여 줍니다. 전체를 다시 만들면서 Next.js + PocketBase 구성으로 바꿨습니다.</p>
+              <ul class="tags">
+                <li>Next.js</li><li>React</li><li>Tailwind CSS</li><li>PocketBase</li>
+              </ul>
+              <p class="project__meta"><span>Vercel · GitHub Actions</span><span class="project__host">evcaro.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://jumpfit.taeksoolee.com" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/jumpfit-thumb-3.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">SaaS</p>
+              <h3 class="project__title">JumpFit</h3>
+              <p class="project__desc">피트니스 센터의 예약과 일정을 한곳에서 관리하는 B2B 솔루션입니다.</p>
+              <ul class="tags">
+                <li>React</li><li>Tailwind CSS</li><li>Next.js</li><li>Django</li><li>DRF</li><li>Docker</li><li>Postgres</li>
+              </ul>
+              <p class="project__meta"><span>Vercel · render.io · Neon</span><span class="project__host">jumpfit.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+        </ul>
+
+        <!-- 그 밖의 작업 — 전체 프로젝트 검색 창에 있는 21개 중 위 카드에 없는 것.
+             JS 없이도 보이도록 HTML 로 둔다. -->
+        <div class="more" data-reveal>
+          <div class="more__head">
+            <h3 class="more__title">그 밖의 작업</h3>
+            <button type="button" class="more__open" data-open-projects aria-haspopup="dialog" aria-controls="projects-dialog">
+              <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg>
+              전체 프로젝트 검색
+            </button>
+          </div>
+          <ul class="mini-list">
+            <li><a href="/projects/background-remover-app/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">B</span><span class="mini-list__text"><strong>Background Remover</strong><span>AI 온디바이스 배경 제거</span></span><span class="mini-list__cat">앱</span></a></li>
+            <li><a href="/projects/mobile-app-template/home.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">M</span><span class="mini-list__text"><strong>Mobile Template</strong><span>모바일 앱 UI 템플릿</span></span><span class="mini-list__cat">UI</span></a></li>
+            <li><a href="/projects/profile-card/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>Profile Card</strong><span>인터랙티브 프로필 카드</span></span><span class="mini-list__cat">UI</span></a></li>
+            <li><a href="/projects/resume/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">R</span><span class="mini-list__text"><strong>Resume</strong><span>이력서 페이지</span></span><span class="mini-list__cat">UI</span></a></li>
+            <li><a href="/projects/pdf-convert/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>PDF Converter</strong><span>이미지 → PDF 변환</span></span><span class="mini-list__cat">도구</span></a></li>
+            <li><a href="/projects/tools/color-picker.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">C</span><span class="mini-list__text"><strong>Color Picker</strong><span>RGB ↔ Hex 변환기</span></span><span class="mini-list__cat">도구</span></a></li>
+            <li><a href="/projects/digital-clock/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">D</span><span class="mini-list__text"><strong>Digital Clock</strong><span>실시간 디지털 시계</span></span><span class="mini-list__cat">도구</span></a></li>
+            <li><a href="/projects/image-services/imgbb.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">I</span><span class="mini-list__text"><strong>Image Services</strong><span>ImgBB 이미지 업로드</span></span><span class="mini-list__cat">도구</span></a></li>
+            <li><a href="/projects/pokemon/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>Pokemon Explorer</strong><span>PokeAPI 포켓몬 탐색기</span></span><span class="mini-list__cat">데모</span></a></li>
+            <li><a href="/projects/with-speech/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">W</span><span class="mini-list__text"><strong>With Speech</strong><span>음성 명령 텍스트 리더</span></span><span class="mini-list__cat">데모</span></a></li>
+            <li><a href="/projects/scroll-snap/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">S</span><span class="mini-list__text"><strong>Scroll Snap</strong><span>CSS 스크롤 스냅 데모</span></span><span class="mini-list__cat">데모</span></a></li>
+            <li><a href="/projects/music/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">M</span><span class="mini-list__text"><strong>Music Synth</strong><span>웹 신시사이저</span></span><span class="mini-list__cat">데모</span></a></li>
+            <li><a href="/projects/cursor-eyes/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">C</span><span class="mini-list__text"><strong>Cursor Eyes</strong><span>마우스 추적 눈 효과</span></span><span class="mini-list__cat">데모</span></a></li>
+            <li><a href="/projects/vibe-coding/firework.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">V</span><span class="mini-list__text"><strong>Vibe Coding</strong><span>파티클 폭죽 &amp; 테트리스</span></span><span class="mini-list__cat">재미</span></a></li>
+            <li><a href="/projects/my-gifts/white-day-candy.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">W</span><span class="mini-list__text"><strong>White Day Candy</strong><span>화이트데이 캔디 페이지</span></span><span class="mini-list__cat">재미</span></a></li>
+            <li><a href="/projects/boo_snot/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">B</span><span class="mini-list__text"><strong>Boo Snot</strong><span>캐릭터 루프 애니메이션</span></span><span class="mini-list__cat">재미</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 연락하기 ── -->
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact__grid">
+        <div class="contact__intro" data-reveal>
+          <h2 class="section__title" id="contact-title">연락하기</h2>
+          <p class="section__lead">프로젝트 제안, 채용, 만든 도구 이야기 모두 반갑습니다.</p>
+          <ul class="contact__links">
+            <li>
+              <a href="mailto:leets1490@gmail.com">
+                <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-mail"/></svg>
+                leets1490@gmail.com
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/taeksoolee" target="_blank" rel="noopener">
+                <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-github"/></svg>
+                github.com/taeksoolee
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 문의 폼 — 동작은 assets/js/home.js. JS 가 없으면 메일 링크를 쓰면 된다. -->
+        <form class="card contact-form" id="contact-form" novalidate data-reveal>
+          <div class="contact-form__row">
+            <div class="field">
+              <label for="cf-name">이름</label>
+              <input id="cf-name" name="name" type="text" required maxlength="80" placeholder="이름" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="cf-email">이메일</label>
+              <input id="cf-email" name="email" type="email" required placeholder="답장받을 주소" autocomplete="email">
+            </div>
+          </div>
+          <div class="field">
+            <label for="cf-message">내용</label>
+            <textarea id="cf-message" name="message" rows="5" required maxlength="4000" placeholder="어떤 이야기든 편하게 적어 주세요."></textarea>
+          </div>
+
+          <!-- 스팸 봇 유인용 칸 — 사람에게는 보이지 않는다 -->
+          <div class="honeypot" aria-hidden="true">
+            <label for="cf-website">website</label>
+            <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <button type="submit" class="btn btn--primary contact-form__submit">보내기</button>
+          <div class="contact-form__status" aria-live="polite">
+            <p class="form-note">보내 주신 이메일은 답장에만 씁니다.</p>
+          </div>
+        </form>
+      </div>
+    </section>
 
   </main>
 
-  <app-footer></app-footer>
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>© <span data-year>2026</span> 이택수 Taeksoo Lee</p>
+      <a href="#top">맨 위로</a>
+    </div>
+  </footer>
+
+  <!-- ── 전체 프로젝트 검색 창 (⌘K / Ctrl+K) ──
+       목록은 home.js 가 그린다. -->
+  <dialog class="palette" id="projects-dialog" aria-labelledby="palette-title">
+    <div class="palette__panel">
+      <h2 class="sr-only" id="palette-title">전체 프로젝트</h2>
+      <div class="palette__search">
+        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg>
+        <input class="palette__input" type="text" placeholder="프로젝트 검색" autocomplete="off" spellcheck="false" aria-label="프로젝트 검색" aria-controls="palette-list">
+        <button type="button" class="palette__close" data-close-projects aria-label="닫기">
+          <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="palette__cats" role="group" aria-label="분류"></div>
+      <p class="palette__count" aria-live="polite"></p>
+      <ul class="palette__list" id="palette-list"></ul>
+    </div>
+  </dialog>
 
 </body>
 </html>
