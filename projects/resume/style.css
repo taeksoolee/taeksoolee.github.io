@@ -1,217 +1,625 @@
-@font-face {
-  font-family: 'NotoSansKR';
-  src: url(/assets/fonts/NotoSansKR-Regular.otf);
-}
-
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ─────────────────────────────────────────────
+   이택수 이력서 — 책상 위에 놓인 종이 한 장
+   · 화면: 옅은 책상 바탕 위 A4 비율 종이, 모서리 바깥에 재단선
+   · 다크: 책상만 어두워지고 종이는 밝은 채로
+   · 인쇄: A4 한 쪽, 책상·그림자·버튼은 숨김
+   ───────────────────────────────────────────── */
 
 :root {
-  --bg:      #07071a;
-  --surface: rgba(255,255,255,0.04);
-  --border:  rgba(255,255,255,0.08);
-  --primary: #2563eb;
-  --sky:     #0ea5e9;
-  --text:    #f8fafc;
-  --muted:   #94a3b8;
-  --dim:     #475569;
+  /* 종이와 먹 — 종이 위 색은 테마와 상관없이 고정 */
+  --paper:      #fcfbf7;   /* 순백보다 살짝 따뜻한 미색 */
+  --ink:        #1f1d1a;   /* 먹색 */
+  --ink-2:      #4a4640;   /* 보조 글 */
+  --ink-3:      #8b867d;   /* 흐린 글·라벨 */
+  --rule:       #dcd7cd;   /* 가는 괘선 */
+  --rule-ink:   #1f1d1a;   /* 굵은 괘선 */
+  --accent:     #c4451c;   /* 주홍 — 번호·현재·각주에만 */
+  --bar:        #3b3833;   /* 연표 막대 */
+
+  /* 책상 */
+  --desk:       #e9e7e2;
+  --desk-ink:   #5d5a54;   /* 책상 위 버튼 글 */
+  --crop:       #a39f96;   /* 재단선 */
+  --paper-shadow:
+    0 1px 1px rgba(40, 32, 20, 0.05),
+    0 3px 6px rgba(40, 32, 20, 0.05),
+    0 18px 40px -12px rgba(40, 32, 20, 0.18);
+
+  /* 글꼴 */
+  --serif: "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, "Batang", serif;
+  --sans:  "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+           "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+  /* 종이 판형 — 화면 기준. 인쇄에서는 아래 @media print 가 바꾼다 */
+  --paper-w:  860px;
+  --pad-y:    68px;
+  --pad-x:    76px;
+
+  /* 3단 그리드: [절 라벨] [날짜·소제목] [내용] */
+  --label-w:  8.5rem;
+  --date-w:   7.25rem;
+  --gap:      1.5rem;
+
+  /* 글 크기 (rem 기준 — 화면 14px, 인쇄 10pt) */
+  --fs-name:  4.1rem;
+  --fs-lede:  1.12rem;
+  --fs-org:   1.22rem;
+  --fs-body:  1rem;
+  --fs-small: 0.86rem;
+  --fs-tiny:  0.74rem;
 }
 
-html, body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Inter', 'NotoSansKR', sans-serif;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk:     #171716;
+    --desk-ink: #b7b2a8;
+    --crop:     #5a5750;
+    --paper-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.5),
+      0 24px 60px -16px rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* ── 바탕 ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 14px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--fs-body);
   line-height: 1.6;
+  font-feature-settings: "ss06";   /* Pretendard: 가독성 좋은 l */
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── 책상 ── */
+.desk {
+  position: relative;
   min-height: 100vh;
+  padding: 84px 24px 96px;
 }
 
-a { color: inherit; text-decoration: none; }
+/* 인쇄 버튼 — 책상 오른쪽 위에 놓인 작은 버튼 */
+.print-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--desk-ink) 35%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--desk-ink);
+  font: 500 13px/1 var(--sans);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
 
-/* orbs */
-.orb {
-  position: fixed; border-radius: 50%;
-  pointer-events: none; z-index: 0;
-}
-.orb-1 {
-  top: -15%; left: -10%; width: 50vw; height: 50vw;
-  background: radial-gradient(circle, rgba(37,99,235,0.1) 0%, transparent 70%);
-}
-.orb-2 {
-  bottom: -15%; right: -10%; width: 55vw; height: 55vw;
-  background: radial-gradient(circle, rgba(14,165,233,0.07) 0%, transparent 70%);
+.print-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
-/* page */
-.page {
-  position: relative; z-index: 1;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 60px 24px 80px;
+/* ── 종이 ── */
+.paper {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  width: 100%;
+  max-width: var(--paper-w);
+  aspect-ratio: 210 / 297;          /* A4 — 내용이 넘치면 늘어난다 */
+  margin: 0 auto;
+  padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) * 0.6);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--paper-shadow);
+  color-scheme: light;
 }
 
-/* header */
-.r-header {
-  padding-bottom: 40px;
-  border-bottom: 1px solid var(--border);
+/* 재단선 — 모서리에서 8px 떨어져 바깥으로 22px 뻗는 가는 선 */
+.crop {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
 }
-.r-profile {
+
+.crop::before,
+.crop::after {
+  content: "";
+  position: absolute;
+  background: var(--crop);
+}
+
+.crop::before { left: 0;  bottom: 0; width: 22px; height: 1px; }
+.crop::after  { right: 0; top: 0;    width: 1px;  height: 22px; }
+
+.crop--tl { top: -30px;    left: -30px; }
+.crop--tr { top: -30px;    right: -30px;  transform: scaleX(-1); }
+.crop--bl { bottom: -30px; left: -30px;   transform: scaleY(-1); }
+.crop--br { bottom: -30px; right: -30px;  transform: scale(-1); }
+
+/* ── 머리 ── */
+.head__meta {
   display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
-}
-.r-avatar {
-  width: 90px; height: 90px;
-  border-radius: 50%;
-  border: 2px solid rgba(37,99,235,0.4);
-  overflow: hidden;
-  flex-shrink: 0;
-  background: rgba(37,99,235,0.1);
-  display: flex; align-items: center; justify-content: center;
-  position: relative;
-}
-.r-avatar img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
-.r-avatar-init {
-  font-family: 'Sora', sans-serif;
-  font-size: 36px; font-weight: 800;
-  color: #2563eb;
-}
-.r-name {
-  font-family: 'Sora', sans-serif;
-  font-size: clamp(28px, 5vw, 40px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text);
-  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
-}
-.r-name-en {
-  font-size: 0.55em; font-weight: 600;
-  color: var(--muted); letter-spacing: 0.02em;
-}
-.r-title {
-  font-size: 15px; font-weight: 600;
-  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-  margin-top: 4px;
-}
-.r-contact {
-  display: flex; gap: 16px; flex-wrap: wrap;
-  margin-top: 10px;
-}
-.r-contact a {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 13px; font-weight: 500;
-  color: var(--muted);
-  transition: color 0.2s;
-}
-.r-contact a:hover { color: #60a5fa; }
-
-/* main */
-.r-main { display: flex; flex-direction: column; gap: 40px; }
-
-/* section */
-.r-section { display: flex; flex-direction: column; gap: 20px; }
-.r-section-title {
-  font-size: 13px; font-weight: 700;
-  letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--muted);
-  display: flex; align-items: center; gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.r-section-title i { color: var(--primary); font-size: 12px; }
-
-.r-bio {
-  font-size: 15px; color: var(--muted); line-height: 1.75;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.7rem;
+  border-bottom: 1.5px solid var(--rule-ink);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink);
 }
 
-/* timeline */
-.r-timeline {
-  display: flex; flex-direction: column; gap: 28px;
-  position: relative;
-  padding-left: 20px;
+.head__meta-en {
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
-.r-timeline::before {
-  content: '';
-  position: absolute; top: 8px; left: 5px; bottom: 8px;
-  width: 1px;
-  background: linear-gradient(180deg, #2563eb, transparent);
+
+.head__main {
+  display: grid;
+  grid-template-columns: calc(var(--label-w) + var(--gap) + var(--date-w)) 1fr;
+  column-gap: var(--gap);
+  align-items: end;
+  padding: 2.6rem 0 2.2rem;
 }
-.r-tl-item {
-  position: relative;
-  display: flex; gap: 20px;
+
+.name {
+  font-family: var(--serif);
+  font-size: var(--fs-name);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  margin-left: -0.04em;            /* 큰 글자의 왼쪽 여백 보정 */
 }
-.r-tl-dot {
-  position: absolute; left: -20px; top: 6px;
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  background: var(--primary);
-  border: 2px solid var(--bg);
-  box-shadow: 0 0 0 2px rgba(37,99,235,0.3);
-  flex-shrink: 0;
+
+.name-en {
+  margin-top: 1.1rem;
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
-.r-tl-content { flex: 1; }
-.r-tl-header {
-  display: flex; align-items: baseline;
-  gap: 12px; flex-wrap: wrap;
-  margin-bottom: 4px;
+
+.role {
+  margin-top: 0.35rem;
+  font-size: var(--fs-body);
+  font-weight: 600;
 }
-.r-company {
-  font-size: 16px; font-weight: 700;
-  color: var(--text);
+
+.role__en {
+  margin-left: 0.6em;
+  font-weight: 400;
+  color: var(--ink-3);
 }
-.r-period {
-  font-size: 12px; font-weight: 500;
-  color: var(--dim);
+
+.contact {
+  display: grid;
+  gap: 0.15rem;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 절 ── */
+.sec {
+  display: grid;
+  grid-template-columns: var(--label-w) 1fr;
+  column-gap: var(--gap);
+  padding: 1.5rem 0 1.7rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sec__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+}
+
+.sec__no {
+  font-family: var(--sans);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
   letter-spacing: 0.04em;
-}
-.r-role {
-  font-size: 13px; font-weight: 600;
-  color: #60a5fa; margin-bottom: 10px;
-}
-.r-works {
-  list-style: none;
-  display: flex; flex-direction: column; gap: 4px;
-  margin-bottom: 12px;
-}
-.r-works li {
-  font-size: 14px; color: var(--muted);
-  display: flex; align-items: baseline; gap: 8px;
-}
-.r-works li::before { content: '–'; color: var(--dim); flex-shrink: 0; }
-
-.r-link {
-  font-size: 12px; font-weight: 600;
-  color: #60a5fa !important;
-  display: inline-flex; align-items: center; gap: 4px;
-  border-bottom: 1px solid rgba(96,165,250,0.3);
-  transition: border-color 0.2s;
-}
-.r-link:hover { border-color: #60a5fa; }
-.r-link i { font-size: 10px; }
-
-/* skills */
-.r-skills { display: flex; flex-direction: column; gap: 16px; }
-.r-skill-group { display: flex; flex-direction: column; gap: 8px; }
-.r-skill-label {
-  font-size: 11px; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--dim);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
-/* chips */
-.r-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 12px; font-weight: 600;
-  background: rgba(37,99,235,0.12);
-  border: 1px solid rgba(37,99,235,0.25);
-  color: #93c5fd;
-  letter-spacing: 0.02em;
+.sec__body {
+  display: grid;
+  gap: 1.35rem;
+  min-width: 0;
+}
+
+/* 소개 — 명조로 한 단락, 기사 첫머리처럼 */
+.lede {
+  font-family: var(--serif);
+  font-size: var(--fs-lede);
+  line-height: 1.85;
+  color: var(--ink);
+  max-width: 34em;
+}
+
+/* ── 연표 ── */
+.chrono {
+  --span: 96;   /* 2019.01 ~ 2026.12, 96개월 */
+  display: grid;
+  gap: 0.45rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.chrono__axis,
+.chrono__row {
+  display: grid;
+  grid-template-columns: var(--date-w) 1fr;
+  column-gap: var(--gap);
+  align-items: center;
+}
+
+
+.chrono__axis span {
+  padding-left: 4px;
+  border-left: 1px solid var(--rule);
+  font-size: var(--fs-tiny);
+  line-height: 1.5;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 축: 이름 칸(날짜 칸 + 간격) 뒤를 8등분 — 각 해의 이름표를 한 칸씩 */
+.chrono__axis {
+  grid-template-columns: calc(var(--date-w) + var(--gap)) repeat(8, 1fr);
+  column-gap: 0;
+  margin-bottom: 0.15rem;
+}
+
+.chrono__axis::before { content: ""; }   /* 이름 칸 자리 비움 */
+
+.chrono__name {
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.chrono__track {
+  position: relative;
+  height: 9px;
+  /* 해마다 가는 눈금 — 1년 = 전체의 1/8 */
+  background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px);
+  background-size: calc(100% / 8) 100%;
+  background-repeat: repeat-x;
+}
+
+.bar {
+  position: absolute;
+  top: 2px;
+  height: 5px;
+  left:  calc(var(--s) / var(--span) * 100%);
+  width: calc((var(--e) - var(--s)) / var(--span) * 100%);
+  background: var(--bar);
+}
+
+.bar--now { background: var(--accent); }
+
+/* 교육 — 속이 빈 막대 */
+.bar--edu {
+  background: transparent;
+  border: 1px solid var(--bar);
+}
+
+/* ── 경력·교육 항목 ── */
+.job {
+  display: grid;
+  grid-template-columns: var(--date-w) 1fr;
+  column-gap: var(--gap);
+}
+
+.job__when {
+  padding-top: 0.28rem;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.job__org {
+  font-family: var(--serif);
+  font-size: var(--fs-org);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+
+.job__org-note {
+  margin-left: 0.5em;
+  font-family: var(--sans);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.job__role {
+  margin-top: 0.1rem;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.job__list {
+  margin-top: 0.6rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.job__list li {
+  position: relative;
+  padding-left: 1.1em;
+}
+
+/* 줄머리표 — 짧은 가로줄 */
+.job__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 0.55em;
+  height: 1px;
+  background: var(--ink-3);
+}
+
+/* 각주가 붙는 링크 */
+.ref {
+  margin-left: 0.35em;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ref sup,
+.notes__no {
+  font-size: 0.68em;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref sup { margin-left: 0.15em; vertical-align: 0.5em; line-height: 0; }
+
+.job__stack {
+  margin-top: 0.7rem;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.job__stack span {
+  margin-right: 0.8em;
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+/* ── 기술 ── */
+.skills {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.skills > div {
+  display: grid;
+  grid-template-columns: var(--date-w) 1fr;
+  column-gap: var(--gap);
+  align-items: baseline;
+}
+
+.skills dt {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* ── 꼬리 ── */
+.foot {
+  margin-top: auto;               /* 종이 맨 아래로 */
+  padding-top: 2rem;
+}
+
+.notes {
+  padding-left: calc(var(--label-w) + var(--gap));
+  margin-bottom: 1.2rem;
+  font-size: var(--fs-tiny);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.notes li {
+  display: flex;
+  gap: 0.6em;
+}
+
+.notes__no { font-size: 1em; }
+
+.folio {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─────────────────────────────────────────────
+   좁은 화면 — 종이 비율을 버리고 한 칸으로 흐른다
+   ───────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .crop { display: none; }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --pad-y:   36px;
+    --pad-x:   24px;
+    --date-w:  4.6rem;
+    --gap:     0.9rem;
+    --fs-name: 3.2rem;
+  }
+
+  .desk { padding: 64px 10px 40px; }
+
+  .print-btn { top: 16px; right: 12px; }
+
+  .paper { aspect-ratio: auto; }
+
+  .head__main {
+    grid-template-columns: 1fr;
+    row-gap: 1.6rem;
+    padding: 2rem 0 1.6rem;
+  }
+
+  .sec {
+    grid-template-columns: 1fr;
+    row-gap: 1rem;
+    padding: 1.3rem 0 1.5rem;
+  }
+
+  .lede { font-size: 1.06rem; }
+
+  .chrono__axis span { padding-left: 2px; font-size: 0.64rem; letter-spacing: -0.02em; }
+
+  /* 항목은 날짜를 위에 작게 */
+  .job { grid-template-columns: 1fr; }
+  .job__when { padding-top: 0; margin-bottom: 0.15rem; font-size: var(--fs-tiny); }
+
+  .skills > div { grid-template-columns: 1fr; }
+
+  .notes { padding-left: 0; }
+  .notes li { display: block; }
+  .notes__no { margin-right: 0.5em; }
+}
+
+/* ─────────────────────────────────────────────
+   인쇄 — A4 한 쪽
+   ───────────────────────────────────────────── */
+/* 쪽 꼬리말은 인쇄 여백 칸에 찍는다 — 쪽이 늘어나도 쪽 번호가 맞는다.
+   세 칸 모두 위에 가는 괘선을 그어 한 줄로 잇는다. */
+@page {
+  size: A4;
+  margin: 14mm 16mm 17mm;
+
+  @bottom-center {
+    content: "";
+    vertical-align: top;
+    border-top: 0.5pt solid #dcd7cd;
+  }
+
+  @bottom-left {
+    content: "이택수 — 이력서";
+    vertical-align: top;
+    border-top: 0.5pt solid #dcd7cd;
+    padding-top: 4mm;
+    font: 7pt "Pretendard Variable", Pretendard, sans-serif;
+    letter-spacing: 0.08em;
+    color: #8b867d;
+  }
+
+  @bottom-right {
+    content: "2026 · " counter(page) " / " counter(pages);
+    vertical-align: top;
+    border-top: 0.5pt solid #dcd7cd;
+    padding-top: 4mm;
+    font: 7pt "Pretendard Variable", Pretendard, sans-serif;
+    letter-spacing: 0.08em;
+    color: #8b867d;
+  }
+}
+
+@media print {
+  :root {
+    --paper: #ffffff;
+    --label-w: 8.5rem;
+    --date-w:  7.25rem;
+    --gap:     1.5rem;
+  }
+
+  html { font-size: 9.4pt; }
+
+  body {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-btn,
+  .crop,
+  .folio { display: none !important; }
+
+  .desk {
+    min-height: 0;
+    padding: 0;
+  }
+
+  /* 종이 자체가 인쇄 용지가 된다 — 판형·그림자·여백은 @page 에 맡김 */
+  .paper {
+    display: block;
+    max-width: none;
+    aspect-ratio: auto;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .foot { padding-top: 1.4rem; }
+  .notes { margin-bottom: 0; }
+
+  a:hover { color: inherit; text-decoration: none; }
+
+  /* 쪽 사이에서 어색하게 잘리지 않게 */
+  .head, .job, .chrono, .skills > div, .lede, .foot { break-inside: avoid; }
+  .sec__label { break-after: avoid; }
 }
