@@ -181,6 +181,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .video:hover { color: var(--ink); text-decoration-color: currentColor; }
 
+/* 사이드 프로젝트 — 왼쪽 칸에 이름, 오른쪽에 한 줄 설명과 주소 */
+.side .item + .item { margin-top: 12px; }
+.side .item__when { color: var(--ink); font-weight: 600; }
+.side__link { color: var(--ink-3); font-size: 13px; }
+
 /* 기술 — 라벨 칸은 경력의 날짜 칸과 같은 폭 */
 .skills .item + .item { margin-top: 8px; }
 .skills .item__when { color: var(--ink-2); }
