@@ -1,0 +1,198 @@
+/* ── 사이트 공용 기본값 ──
+   메인(/), 노트(/notes/), 404 가 함께 쓴다.
+   색·글꼴·여백 값은 여기서만 정하고, 각 페이지 CSS 는 변수만 가져다 쓴다.
+   빌드 없이 쓰려고 손으로 쓴 CSS. */
+
+:root {
+  color-scheme: light dark;
+
+  /* 회색 단계 — 숫자가 클수록 진하다 */
+  --gray-50:  #f9fafb;
+  --gray-100: #f2f4f6;
+  --gray-200: #e5e8eb;
+  --gray-300: #d1d6db;
+  --gray-400: #b0b8c1;
+  --gray-500: #8b95a1;
+  --gray-600: #6b7684;
+  --gray-700: #4e5968;
+  --gray-800: #333d4b;
+  --gray-900: #191f28;
+
+  --blue:      #3182f6;
+  --blue-dark: #1b64da;
+  --blue-soft: #e8f3ff;
+  --red:       #f04452;
+
+  /* 쓰임새 이름 — 페이지 CSS 는 이쪽을 쓴다 */
+  --bg:          #ffffff;
+  --surface:     var(--gray-50);    /* 카드·면 */
+  --surface-2:   var(--gray-100);   /* 면 위의 면, 눌림 */
+  --line:        var(--gray-200);
+  --text-strong: var(--gray-900);
+  --text:        var(--gray-800);
+  --text-sub:    var(--gray-600);
+  --text-faint:  var(--gray-500);
+  --accent:      var(--blue);
+  --accent-hover: var(--blue-dark);
+  --accent-soft: var(--blue-soft);
+  --on-accent:   #ffffff;
+  --header-bg:   rgba(255, 255, 255, 0.82);
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+               "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-sm: 10px;
+  --radius:    16px;
+  --radius-lg: 24px;
+
+  --wrap:    1080px;   /* 메인 본문 폭 */
+  --gutter:  24px;
+  --header-h: 60px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:          #17171c;
+    --surface:     #202027;
+    --surface-2:   #2c2c35;
+    --line:        #34343e;
+    --text-strong: #ffffff;
+    --text:        #e4e4e7;
+    --text-sub:    #a1a1aa;
+    --text-faint:  #7d7d87;
+    --accent:      #4c9aff;
+    --accent-hover: #6fb0ff;
+    --accent-soft: rgba(76, 154, 255, 0.14);
+    --header-bg:   rgba(23, 23, 28, 0.82);
+  }
+}
+
+@media (max-width: 640px) {
+  :root { --gutter: 20px; }
+}
+
+/* ── 초기화 ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection { background: var(--accent-soft); color: var(--text-strong); }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── 상단 바 ──
+   <header class="site-header">
+     <div class="site-header__inner">
+       <a class="site-logo" href="/">Taeksoo</a>
+       <nav class="site-nav"> <a>…</a> </nav>
+     </div>
+   </header> */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  height: var(--header-h);
+  background: var(--header-bg);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.site-header.is-scrolled { border-bottom-color: var(--line); }
+
+.site-header__inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: 100%;
+  max-width: calc(var(--wrap) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.site-logo {
+  font-size: 19px; font-weight: 800; letter-spacing: -0.04em;
+  color: var(--text-strong);
+}
+
+.site-nav { display: flex; align-items: center; gap: 4px; }
+.site-nav a,
+.site-nav button {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 12px;
+  border: 0; border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 15px; font-weight: 500;
+  color: var(--text-sub);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.site-nav a:hover,
+.site-nav button:hover { background: var(--surface-2); color: var(--text-strong); }
+.site-nav a[aria-current="page"] { color: var(--text-strong); font-weight: 600; }
+
+/* ── 버튼 ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 24px;
+  border: 0; border-radius: 14px;
+  font-size: 17px; font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent-hover); }
+.btn--ghost { background: var(--surface-2); color: var(--text); }
+.btn--ghost:hover { background: var(--line); }
+.btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
