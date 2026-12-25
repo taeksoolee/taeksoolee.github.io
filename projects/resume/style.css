@@ -237,6 +237,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .intro { margin-top: 18px; font-size: 10pt; }
   .sec { margin-top: 22px; }
   .side .item + .item { margin-top: 8px; }
+  /* 기술 줄과 주소를 한 줄로 붙여 쪽 수를 줄인다 */
+  .side .item__stack { display: inline; font-size: 8.5pt; }
+  .side__link { display: inline; font-size: 8.5pt; }
+  .side .item__stack + .side__link::before { content: " · "; }
+  .side .item__body > p:first-child { margin-bottom: 1px; }
   .skills .item + .item { margin-top: 2px; }
   .sec__title { margin-bottom: 10px; }
   .item + .item { margin-top: 14px; }
