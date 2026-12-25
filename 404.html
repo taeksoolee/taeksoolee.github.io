@@ -1,117 +1,119 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 | Page Not Found</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>페이지를 찾을 수 없어요 | Taeksoo Lee</title>
+  <link rel="icon" type="image/png" href="/images/my-profile-img.png">
 
-  <link rel="icon" type="image/x-icon" href="/images/my-profile-img.png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 404 는 어느 주소에서나 뜨므로 경로는 모두 / 로 시작한다 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
 
   <style>
-    body {
-      font-family: "Pretendard Variable", sans-serif;
-      background-color: #f8fafc;
-      overflow: hidden;
+    .nf {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: calc(100vh - var(--header-h));
+      min-height: calc(100svh - var(--header-h));
+      padding: 48px var(--gutter) 96px;
+      text-align: center;
     }
-
-    .font-sora {
-      font-family: 'Sora', sans-serif;
+    .nf-code {
+      font-size: clamp(88px, 22vw, 144px); font-weight: 800;
+      line-height: 1; letter-spacing: -0.05em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
     }
-
-    /* 배경에 깔리는 거대한 텍스트 */
-    .bg-text {
-      position: absolute;
-      font-size: 40vw;
-      font-weight: 900;
-      color: rgba(37, 99, 235, 0.03);
-      user-select: none;
-      z-index: -1;
-      line-height: 1;
+    .nf-title {
+      margin-top: 28px;
+      font-size: clamp(24px, 5vw, 32px); font-weight: 700;
+      line-height: 1.35; letter-spacing: -0.035em;
+      color: var(--text-strong);
     }
-
-    /* 마우스 스포트라이트 (포트폴리오와 동일) */
-    .spotlight {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(600px circle at var(--x) var(--y), rgba(37, 99, 235, 0.07), transparent 40%);
-      pointer-events: none;
-      z-index: 10;
+    .nf-desc {
+      margin-top: 12px;
+      font-size: 17px; line-height: 1.7;
+      color: var(--text-sub);
     }
-
-    /* 404 숫자 글리치 애니메이션 */
-    .glitch {
-      animation: glitch 3s infinite;
+    .nf-path {
+      display: inline-block; max-width: 100%;
+      margin-top: 20px; padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      font-family: var(--font-mono); font-size: 14px;
+      color: var(--text-sub);
+      overflow-wrap: anywhere;
     }
+    .nf-path:empty { display: none; }
+    .nf-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin-top: 40px;
+    }
+    .nf-actions .btn { min-width: 140px; }
+    .nf-back {
+      margin-top: 20px; padding: 8px 12px;
+      border: 0; border-radius: var(--radius-sm);
+      background: transparent;
+      font-size: 15px; font-weight: 500;
+      color: var(--text-faint);
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nf-back:hover { color: var(--text-strong); background: var(--surface-2); }
+    .nf-back[hidden] { display: none; }
 
-    @keyframes glitch {
-      0% {
-        transform: translate(0);
-      }
-
-      2% {
-        transform: translate(-2px, 2px);
-      }
-
-      4% {
-        transform: translate(2px, -2px);
-      }
-
-      6% {
-        transform: translate(0);
-      }
+    @media (max-width: 640px) {
+      .nf-actions { flex-direction: column; align-self: stretch; }
+      .nf-actions .btn { width: 100%; }
     }
   </style>
 </head>
+<body>
 
-<body class="flex items-center justify-center h-screen">
-  <div class="spotlight" id="spotlight"></div>
-  <div class="bg-text font-sora">404</div>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-logo" href="/">Taeksoo</a>
+      <nav class="site-nav" aria-label="사이트">
+        <a href="/#about">소개</a>
+        <a href="/#projects">작업</a>
+        <a href="/notes/">노트</a>
+      </nav>
+    </div>
+  </header>
 
-  <main class="text-center space-y-8 px-6 relative z-20">
-    <div class="space-y-2">
-      <p class="text-blue-600 font-sora font-extrabold text-xl tracking-widest uppercase">Error Code: 404</p>
-      <h1 class="text-7xl md:text-9xl font-sora font-extrabold text-slate-900 tracking-tighter glitch">
-        Lost in <span class="text-blue-600 italic">Space?</span>
-      </h1>
+  <main class="nf">
+    <p class="nf-code" aria-hidden="true">404</p>
+    <h1 class="nf-title">찾는 페이지가 없어요</h1>
+    <p class="nf-desc">주소가 바뀌었거나 사라진 페이지예요.</p>
+    <p class="nf-path" id="nf-path"></p>
+
+    <div class="nf-actions">
+      <a class="btn btn--primary" href="/">홈으로</a>
+      <a class="btn btn--ghost" href="/notes/">노트 보기</a>
     </div>
 
-    <div class="space-y-4">
-      <p class="text-slate-500 text-lg md:text-xl font-medium">
-        죄송합니다. 요청하신 페이지가 존재하지 않거나 이동되었습니다. <br class="hidden md:block">
-        아래 버튼을 클릭하여 다시 안전한 곳으로 돌아가세요.
-      </p>
-
-      <div class="inline-block px-4 py-2 bg-slate-100 rounded-lg font-mono text-sm text-slate-400">
-        const status = <span class="text-blue-500">"PAGE_NOT_FOUND"</span>;
-      </div>
-    </div>
-
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
-      <a href="/" class="btn bg-blue-600 hover:bg-blue-700 border-none text-white px-10 rounded-2xl h-14 min-h-[3.5rem] font-bold shadow-xl shadow-blue-200 transition-all hover:scale-105 flex items-center justify-center">
-        <i class="fa-solid fa-house-chimney mr-2"></i> 메인으로 돌아가기
-      </a>
-      <button onclick="history.back()" class="btn btn-ghost text-slate-400 hover:text-blue-600 font-bold px-10 rounded-2xl">
-        이전 페이지
-      </button>
-    </div>
+    <!-- 예전 404 의 "이전 페이지" 기능. 돌아갈 곳이 있을 때만 보인다. -->
+    <button type="button" class="nf-back" id="nf-back" hidden>이전 페이지로</button>
   </main>
 
   <script>
-    const spotlight = document.getElementById('spotlight');
-    window.addEventListener('mousemove', e => {
-      spotlight.style.setProperty('--x', `${e.clientX}px`);
-      spotlight.style.setProperty('--y', `${e.clientY}px`);
-    });
+    (() => {
+      // 사용자가 연 주소를 보여 준다(오타 확인용).
+      // /404.html 을 직접 연 경우에는 보이지 않는다.
+      let path = location.pathname;
+      try { path = decodeURI(path); } catch (e) { /* 깨진 주소는 그대로 */ }
+      if (!/^\/404(\.html)?$/.test(path)) {
+        document.getElementById('nf-path').textContent = path;
+      }
+
+      const back = document.getElementById('nf-back');
+      if (history.length > 1) {
+        back.hidden = false;
+        back.addEventListener('click', () => history.back());
+      }
+    })();
   </script>
 </body>
-
 </html>
