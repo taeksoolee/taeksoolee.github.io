@@ -72,7 +72,6 @@
     { title: '3D Portfolio',       url: '/projects/3d-page/portfoilo/',             cat: 'demo', desc: '3D 스크롤 포트폴리오' },
     { title: 'Mobile Template',    url: '/projects/mobile-app-template/home.html',  cat: 'ui',   desc: '모바일 앱 UI 템플릿' },
     { title: 'Profile Card',       url: '/projects/profile-card/',                  cat: 'ui',   desc: '인터랙티브 프로필 카드' },
-    { title: 'Resume',             url: '/projects/resume/',                        cat: 'ui',   desc: '이력서 페이지' },
     { title: 'PDF Converter',      url: '/projects/pdf-convert/',                   cat: 'tool', desc: '이미지 → PDF 변환' },
     { title: 'Color Picker',       url: '/projects/tools/color-picker.html',        cat: 'tool', desc: 'RGB ↔ Hex 변환기' },
     { title: 'Digital Clock',      url: '/projects/digital-clock/',                 cat: 'tool', desc: '실시간 디지털 시계' },
