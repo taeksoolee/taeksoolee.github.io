@@ -3,156 +3,178 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 사이트 어디에서도 링크하지 않는 개인용 페이지 — 검색에 잡히지 않게 한다 -->
+  <meta name="robots" content="noindex">
+  <!-- 종이는 늘 밝게, 바깥 책상만 어두워진다 -->
+  <meta name="color-scheme" content="light dark">
   <title>이택수 이력서</title>
-  <link rel="icon" type="image/x-icon" href="/images/my-profile-img.png">
+  <link rel="icon" type="image/png" href="/images/my-profile-img.png">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap">
+
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
 </head>
 <body>
-  <!-- orbs -->
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
 
-  <div class="page">
+  <!-- 화면 전용 — 인쇄하면 숨는다 -->
+  <button class="print-btn" type="button" onclick="window.print()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M6 14h12v7H6z"/>
+    </svg>
+    인쇄 · PDF 저장
+  </button>
 
-    <!-- ── 헤더 ── -->
-    <header class="r-header">
-      <div class="r-profile">
-        <div class="r-avatar">
-          <img src="./assets/images/my-profile-img.png" alt="이택수" onerror="this.style.display='none'">
-          <span class="r-avatar-init">T</span>
-        </div>
-        <div class="r-profile-text">
-          <h1 class="r-name">이택수 <span class="r-name-en">Taeksoo Lee</span></h1>
-          <p class="r-title">Frontend Developer</p>
-          <div class="r-contact">
-            <a href="https://github.com/taeksoolee" target="_blank">
-              <i class="fa-brands fa-github"></i> taeksoolee
-            </a>
-            <a href="/" >
-              <i class="fa-solid fa-house"></i> Portfolio
-            </a>
-          </div>
-        </div>
-      </div>
-    </header>
+  <main class="desk">
+    <article class="paper" aria-label="이택수 이력서">
+      <!-- 재단선 — 종이 네 모서리 바깥에 찍히는 인쇄용 표시 (화면에서만) -->
+      <span class="crop crop--tl" aria-hidden="true"></span>
+      <span class="crop crop--tr" aria-hidden="true"></span>
+      <span class="crop crop--bl" aria-hidden="true"></span>
+      <span class="crop crop--br" aria-hidden="true"></span>
 
-    <main class="r-main">
-
-      <!-- ── 소개 ── -->
-      <section class="r-section">
-        <h2 class="r-section-title"><i class="fa-solid fa-user"></i> About</h2>
-        <p class="r-bio">
-          Three.js, GSAP, Web Components 등 최신 웹 기술을 활용하는 프론트엔드 개발자입니다.
-          복잡한 데이터를 직관적인 인터페이스로 시각화하고, 사용자 경험 중심의 UI를 구현하는 것을 즐깁니다.
+      <!-- ── 머리 ── -->
+      <header class="head">
+        <p class="head__meta">
+          <span>이력서</span>
+          <span class="head__meta-en">Curriculum Vitae</span>
         </p>
+
+        <div class="head__main">
+          <div>
+            <h1 class="name">이택수</h1>
+            <p class="name-en">Taeksoo Lee</p>
+            <p class="role">프론트엔드 개발자<span class="role__en">Frontend Developer</span></p>
+          </div>
+
+          <ul class="contact">
+            <li><a href="mailto:leets1490@gmail.com">leets1490@gmail.com</a></li>
+            <li><a href="https://github.com/taeksoolee" target="_blank" rel="noopener">github.com/taeksoolee</a></li>
+            <li><a href="https://taeksoolee.com/">taeksoolee.com</a></li>
+          </ul>
+        </div>
+      </header>
+
+      <!-- ── 01 소개 ── -->
+      <section class="sec" aria-labelledby="sec-about">
+        <h2 class="sec__label" id="sec-about"><span class="sec__no">01</span>소개</h2>
+        <div class="sec__body">
+          <p class="lede">
+            Three.js, GSAP, Web Components로 화면을 만드는 프론트엔드 개발자입니다.
+            복잡한 데이터를 한눈에 읽히는 화면으로 옮기고,
+            쓰는 사람의 경험을 중심에 둔 UI를 만드는 일을 좋아합니다.
+          </p>
+        </div>
       </section>
 
-      <!-- ── 경력 ── -->
-      <section class="r-section">
-        <h2 class="r-section-title"><i class="fa-solid fa-briefcase"></i> Career</h2>
+      <!-- ── 02 경력 ── -->
+      <section class="sec" aria-labelledby="sec-career">
+        <h2 class="sec__label" id="sec-career"><span class="sec__no">02</span>경력</h2>
+        <div class="sec__body">
 
-        <div class="r-timeline">
+          <!-- 연표 — 한 칸이 1년. 막대 위치는 2019년 1월부터 센 달 수(--s 시작, --e 끝)로 정한다 -->
+          <figure class="chrono" aria-label="경력·교육 연표, 2019년부터 2026년까지">
+            <div class="chrono__axis" aria-hidden="true">
+              <span>2019</span><span>2020</span><span>2021</span><span>2022</span>
+              <span>2023</span><span>2024</span><span>2025</span><span>2026</span>
+            </div>
+            <div class="chrono__row">
+              <span class="chrono__name">HAEZOOM</span>
+              <span class="chrono__track"><span class="bar bar--now" style="--s: 37; --e: 96"></span></span>
+            </div>
+            <div class="chrono__row">
+              <span class="chrono__name">NextCore</span>
+              <span class="chrono__track"><span class="bar" style="--s: 17; --e: 36"></span></span>
+            </div>
+            <div class="chrono__row">
+              <span class="chrono__name">itwill</span>
+              <span class="chrono__track"><span class="bar bar--edu" style="--s: 9; --e: 16"></span></span>
+            </div>
+          </figure>
 
-          <div class="r-tl-item">
-            <div class="r-tl-dot"></div>
-            <div class="r-tl-content">
-              <div class="r-tl-header">
-                <span class="r-company">HAEZOOM</span>
-                <span class="r-period">2022.02 ~</span>
-              </div>
-              <p class="r-role">Frontend Developer</p>
-              <ul class="r-works">
+          <div class="job">
+            <p class="job__when"><time datetime="2022-02">2022.02</time> – 현재</p>
+            <div class="job__what">
+              <h3 class="job__org">HAEZOOM</h3>
+              <p class="job__role">Frontend Developer</p>
+              <ul class="job__list">
                 <li>태양광 발전량 예측 시스템 프론트엔드 개발</li>
-                <li>사내 공통 UI 컴포넌트 라이브러리 구축 및 유지보수</li>
-                <li>대시보드 데이터 시각화 (차트, 지도 연동)</li>
+                <li>사내 공통 UI 컴포넌트 라이브러리 구축·유지보수</li>
+                <li>대시보드 데이터 시각화 — 차트, 지도 연동</li>
               </ul>
             </div>
           </div>
 
-          <div class="r-tl-item">
-            <div class="r-tl-dot"></div>
-            <div class="r-tl-content">
-              <div class="r-tl-header">
-                <span class="r-company">NextCore Technology</span>
-                <span class="r-period">2020.06 ~ 2021.12</span>
-              </div>
-              <p class="r-role">Frontend Developer</p>
-              <ul class="r-works">
+          <div class="job">
+            <p class="job__when"><time datetime="2020-06">2020.06</time> – <time datetime="2021-12">2021.12</time></p>
+            <div class="job__what">
+              <h3 class="job__org">NextCore Technology</h3>
+              <p class="job__role">Frontend Developer</p>
+              <ul class="job__list">
                 <li>
                   3D 안전관리 플랫폼 개발
-                  <a href="https://www.youtube.com/watch?v=LzQGx4Sy5xk" target="_blank" class="r-link">
-                    소개 영상 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                  </a>
+                  <a class="ref" href="https://www.youtube.com/watch?v=LzQGx4Sy5xk" target="_blank" rel="noopener">소개 영상<sup>1</sup></a>
                 </li>
                 <li>Factory Management System</li>
-                <li>Smart Home System / MUSE App</li>
+                <li>Smart Home System · MUSE 앱</li>
               </ul>
-              <div class="r-chips">
-                <span class="chip">Three.JS</span>
-                <span class="chip">amcharts4</span>
-                <span class="chip">Vue.js</span>
-              </div>
+              <p class="job__stack"><span>사용 기술</span>Three.js · amCharts 4 · Vue.js</p>
             </div>
           </div>
 
         </div>
       </section>
 
-      <!-- ── 교육 ── -->
-      <section class="r-section">
-        <h2 class="r-section-title"><i class="fa-solid fa-graduation-cap"></i> Education</h2>
-        <div class="r-timeline">
-          <div class="r-tl-item">
-            <div class="r-tl-dot"></div>
-            <div class="r-tl-content">
-              <div class="r-tl-header">
-                <span class="r-company">국비지원 교육 itwill</span>
-                <span class="r-period">2019.10 ~ 2020.04</span>
-              </div>
-              <p class="r-role">웹 프론트엔드 / 자바 개발 과정</p>
+      <!-- ── 03 교육 ── -->
+      <section class="sec" aria-labelledby="sec-edu">
+        <h2 class="sec__label" id="sec-edu"><span class="sec__no">03</span>교육</h2>
+        <div class="sec__body">
+          <div class="job">
+            <p class="job__when"><time datetime="2019-10">2019.10</time> – <time datetime="2020-04">2020.04</time></p>
+            <div class="job__what">
+              <h3 class="job__org">itwill <span class="job__org-note">국비지원 교육</span></h3>
+              <p class="job__role">웹 프론트엔드·자바 개발 과정</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ── 기술 ── -->
-      <section class="r-section">
-        <h2 class="r-section-title"><i class="fa-solid fa-code"></i> Tech Stack</h2>
-        <div class="r-skills">
-          <div class="r-skill-group">
-            <span class="r-skill-label">Frontend</span>
-            <div class="r-chips">
-              <span class="chip">JavaScript (ES6+)</span>
-              <span class="chip">TypeScript</span>
-              <span class="chip">Vue.js</span>
-              <span class="chip">React</span>
-              <span class="chip">Lit Web Components</span>
+      <!-- ── 04 기술 ── -->
+      <section class="sec" aria-labelledby="sec-skills">
+        <h2 class="sec__label" id="sec-skills"><span class="sec__no">04</span>기술</h2>
+        <div class="sec__body">
+          <dl class="skills">
+            <div>
+              <dt>Frontend</dt>
+              <dd>JavaScript (ES6+) · TypeScript · Vue.js · React · Lit Web Components</dd>
             </div>
-          </div>
-          <div class="r-skill-group">
-            <span class="r-skill-label">3D / Animation</span>
-            <div class="r-chips">
-              <span class="chip">Three.js</span>
-              <span class="chip">GSAP</span>
-              <span class="chip">Canvas API</span>
-              <span class="chip">WebGL</span>
+            <div>
+              <dt>3D · Animation</dt>
+              <dd>Three.js · GSAP · Canvas API · WebGL</dd>
             </div>
-          </div>
-          <div class="r-skill-group">
-            <span class="r-skill-label">Tools</span>
-            <div class="r-chips">
-              <span class="chip">Vite</span>
-              <span class="chip">Git</span>
-              <span class="chip">Tailwind CSS</span>
-              <span class="chip">Figma</span>
+            <div>
+              <dt>Tools</dt>
+              <dd>Vite · Git · Tailwind CSS · Figma</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </section>
 
-    </main>
-  </div>
+      <!-- ── 꼬리 — 각주와 쪽 정보 ── -->
+      <footer class="foot">
+        <ol class="notes">
+          <li><span class="notes__no">1</span>3D 안전관리 플랫폼 소개 영상 — youtube.com/watch?v=LzQGx4Sy5xk</li>
+        </ol>
+        <p class="folio">
+          <span>이택수 — 이력서</span>
+          <span class="folio__page">2026 · 1 / 1</span>
+        </p>
+      </footer>
+    </article>
+  </main>
 
 </body>
 </html>
