@@ -128,31 +128,55 @@
       <h2 class="sec__title">사이드 프로젝트</h2>
 
       <div class="item">
+        <p class="item__when">온새미로 UI</p>
+        <div class="item__body">
+          <p>디자인 시스템의 Vue 구현체. 컴포넌트를 패키지로 설치하지 않고 소스를 복사해 쓰는 방식으로, 복사·갱신·버전 확인용 CLI와 문서 사이트, AI 도구가 컴포넌트를 찾아 쓰는 MCP 서버를 함께 만듦</p>
+          <p class="item__stack">Vue 3, Tailwind CSS v4, TypeScript, Cloudflare Workers</p>
+          <a class="side__link" href="https://www.npmjs.com/package/onsaemiro" target="_blank" rel="noopener">npmjs.com/package/onsaemiro</a>
+        </div>
+      </div>
+      <div class="item">
+        <p class="item__when">render-box</p>
+        <div class="item__body">
+          <p>AI로 만든 HTML 시안을 올리면 주소 하나로 팀원과 공유하는 셀프 호스팅 도구. 올린 HTML은 별도 호스트의 격리된 환경에서 띄우고, 바꿀 때마다 버전을 남기며, AI 에이전트가 MCP로 바로 올릴 수 있음</p>
+          <p class="item__stack">Hono, HTMX, Drizzle, Cloudflare Workers·D1, Playwright</p>
+          <a class="side__link" href="https://github.com/taeksoolee/render-box" target="_blank" rel="noopener">github.com/taeksoolee/render-box</a>
+        </div>
+      </div>
+      <div class="item">
         <p class="item__when">AI Workflow</p>
         <div class="item__body">
-          <p>AI 에이전트 도구 10종(Claude Code, Cursor, Copilot, Codex 등)의 규칙·스킬·MCP 설정을 한 곳에서 관리하고 도구별 설정 파일을 만들어 내는 CLI</p>
-          <a class="side__link" href="https://www.npmjs.com/~taeksoolee" target="_blank" rel="noopener">npm 공개 CLI</a>
+          <p>AI 에이전트 도구 10종(Claude Code, Cursor, Copilot, Codex 등)의 규칙·스킬·MCP 설정을 한 곳에서 관리하고 도구별 설정 파일을 만들어 내는 CLI. 저장소 안 문서로 일감·브랜치 전략·작업 교훈을 관리하는 에이전트 스킬 4종도 공개</p>
+          <p class="item__stack">Node.js (의존성 없는 ESM), npm 공개</p>
+          <a class="side__link" href="https://github.com/taeksoolee" target="_blank" rel="noopener">github.com/taeksoolee</a>
         </div>
       </div>
       <div class="item">
         <p class="item__when">sync-tmp</p>
         <div class="item__body">
-          <p>AI와 작업하며 쌓인 작업 맥락을 PC 사이에서 옮기는 MCP 서버. push마다 출발 버전을 함께 보내 오래된 PC의 덮어쓰기를 막음 (Cloudflare Workers, npm 공개)</p>
+          <p>AI와 작업하며 쌓인 작업 맥락을 PC 사이에서 옮기는 MCP 서버. push마다 출발 버전을 함께 보내 오래된 PC의 덮어쓰기를 막음</p>
+          <p class="item__stack">Hono, Drizzle, Zod, Cloudflare Workers, MCP SDK</p>
           <a class="side__link" href="https://sync-tmp.taeksoolee.com" target="_blank" rel="noopener">sync-tmp.taeksoolee.com</a>
-        </div>
-      </div>
-      <div class="item">
-        <p class="item__when">시장가장</p>
-        <div class="item__body">
-          <p>시장 가격을 기록하고 시장별로 비교하는 장보기 앱. Flutter 설치형 웹앱과 REST API 서버를 OpenAPI 문서와 함께 직접 운영</p>
-          <a class="side__link" href="https://sijangajang.taeksoolee.com" target="_blank" rel="noopener">sijangajang.taeksoolee.com</a>
         </div>
       </div>
       <div class="item">
         <p class="item__when">Evcaro</p>
         <div class="item__body">
-          <p>흩어진 공공 데이터를 모아 지역별 전기차 보조금과 남은 대수를 보여 주는 PWA. Next.js + PocketBase로 다시 만듦</p>
+          <p>공공 데이터를 하루 네 번 수집해 지역별 전기차 보조금과 남은 대수, 예상 차량 가격을 보여 주는 서비스</p>
+          <p class="item__stack">Next.js 16, PocketBase, Puppeteer, GitHub Actions, Vercel</p>
           <a class="side__link" href="https://evcaro.taeksoolee.com" target="_blank" rel="noopener">evcaro.taeksoolee.com</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="sec__title">글</h2>
+
+      <div class="item">
+        <p class="item__when">2026.10</p>
+        <div class="item__body">
+          <p>AI 에이전트에게 맡기면 React·Vue·Svelte·Angular는 어떻게 다른가 — 같은 앱을 네 프레임워크로 8라운드 개발·채점한 연구</p>
+          <a class="side__link" href="https://taeksoolee.com/notes/frontend/ai-framework-study/" target="_blank" rel="noopener">taeksoolee.com/notes</a>
         </div>
       </div>
     </section>

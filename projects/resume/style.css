@@ -185,6 +185,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .side .item + .item { margin-top: 12px; }
 .side .item__when { color: var(--ink); font-weight: 600; }
 .side__link { color: var(--ink-3); font-size: 13px; }
+.side .item__stack { margin-top: 2px; font-size: 13px; }
 
 /* 기술 — 라벨 칸은 경력의 날짜 칸과 같은 폭 */
 .skills .item + .item { margin-top: 8px; }
@@ -234,7 +235,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .name { font-size: 22pt; }
   .head { padding-bottom: 20px; }
   .intro { margin-top: 18px; font-size: 10pt; }
-  .sec { margin-top: 28px; }
+  .sec { margin-top: 22px; }
+  .side .item + .item { margin-top: 8px; }
+  .skills .item + .item { margin-top: 2px; }
   .sec__title { margin-bottom: 10px; }
   .item + .item { margin-top: 14px; }
   .item--proj + .item--proj { margin-top: 14px; }
