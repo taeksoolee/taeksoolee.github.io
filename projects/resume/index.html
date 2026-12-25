@@ -31,22 +31,76 @@
     </header>
 
     <p class="intro">
-      데이터가 많은 화면을 주로 만들어 왔습니다. 태양광 발전량 예측 시스템과
-      3D 안전관리 플랫폼을 개발했고, 요즘은 AI 에이전트와 일하며 필요한 도구를 직접 만들어 씁니다.
+      전력 거래 서비스의 운영 화면을 만들어 왔습니다. 해줌에서 입찰·관제·정산 웹인 해줌V를
+      첫 커밋부터 세워 지금까지 맡고 있고, AI 코딩 도구를 팀의 개발 규칙으로 정착시키고 있습니다.
     </p>
 
     <section class="sec">
       <h2 class="sec__title">경력</h2>
 
-      <div class="item">
+      <div class="item item--org">
         <p class="item__when"><time datetime="2022-02">2022.02</time> – 현재</p>
         <div class="item__body">
           <h3 class="item__title">HAEZOOM</h3>
-          <p class="item__sub">Frontend Developer</p>
+          <p class="item__sub">Frontend Developer · VPP개발팀</p>
+        </div>
+      </div>
+
+      <!-- 회사 안의 일은 제품별로. 날짜 칸은 그 제품을 맡은 기간 -->
+      <div class="item item--proj">
+        <p class="item__when"><time datetime="2023-05">2023.05</time> – 현재</p>
+        <div class="item__body">
+          <h4 class="proj__title">해줌V</h4>
+          <p class="proj__desc">전력시장 입찰 VPP 운영 웹. 사내용(입찰·관제·제어·정산)과 발전소 소유주용 고객 웹</p>
           <ul class="item__list">
-            <li>태양광 발전량 예측 시스템 프론트엔드 개발</li>
-            <li>사내 공통 UI 컴포넌트 라이브러리 구축·유지보수</li>
-            <li>대시보드 데이터 시각화 (차트, 지도 연동)</li>
+            <li>사내용 프론트엔드를 첫 커밋부터 혼자 구축해 2023년 12월 운영 배포. 고객 웹도 2025년에 직접 세움</li>
+            <li>UI 프레임워크 후보 8개를 비교해 ant-design-vue 도입, Vue CLI에서 Vite로 전환</li>
+            <li>실시간 관제 데이터: WebSocket을 Web Worker로 분리하고 Zod로 검증, 탭마다 열리던 연결을 SharedWorker 하나로 통합, 이후 주기 요청으로 바꿔 운영 화면 안정화</li>
+            <li>2026년 4월 제도 개선에 맞춰 관제·제어 대시보드를 기한 안에 개편, 통합 관제 개편 때 옛 화면 약 1.8만 줄 정리</li>
+            <li>데스크톱 전용이던 관제 웹에 조회 전용 모바일 웹을 기획서부터 만들어 2주 간격으로 두 버전 출시</li>
+            <li>E2E를 Cypress에서 Playwright로 옮기고, 목업 서버로 실제 백엔드 없이 PR마다 돌게 함. <code>any</code> 0건을 린트로 강제, 유닛 테스트 파일 60개 → 365개</li>
+          </ul>
+          <p class="item__stack">Vue 3, TypeScript, Pinia, TanStack Query, ant-design-vue, Highcharts, Vitest, Playwright, MSW</p>
+        </div>
+      </div>
+
+      <div class="item item--proj">
+        <p class="item__when"><time datetime="2022-09">2022.09</time> – <time datetime="2023-09">2023.09</time></p>
+        <div class="item__body">
+          <h4 class="proj__title">예측제도 VPP</h4>
+          <p class="proj__desc">발전량 예측 기반 VPP의 운영자 관리 화면과 고객 화면</p>
+          <ul class="item__list">
+            <li>고객 화면을 JavaScript에서 TypeScript로 전환(파일 163개), 같은 요청의 중복 호출을 막고 캐시 정책 정리</li>
+            <li>로그인 정보의 사업자 유형(중개사업자·협력사)으로 화면을 나눠 4개 회사에 맞춘 고객 화면 제공</li>
+            <li>운영자 화면의 정산관리·자원 등록·협력사 관리·출력제어를 기획 검토부터 배포까지 개발</li>
+            <li>환경마다 브랜치를 체리픽으로 맞추던 방식을, API 주소를 실행 시점에 정하는 방식으로 바꿈</li>
+          </ul>
+          <p class="item__stack">Vue 2, TypeScript, Vuex, Storybook, Jest</p>
+        </div>
+      </div>
+
+      <div class="item item--proj">
+        <p class="item__when"><time datetime="2022-04">2022.04</time> – <time datetime="2023-06">2023.06</time></p>
+        <div class="item__body">
+          <h4 class="proj__title">RE100 플랫폼</h4>
+          <p class="proj__desc">기업의 재생에너지 사용 실적을 관리하는 웹 서비스</p>
+          <ul class="item__list">
+            <li>사용자·관리자 웹을 처음부터 구축(저장소 초기 설정, 개발 환경, S3·CloudFront 배포 가이드)</li>
+            <li>성과관리·실시간 전력현황 화면과 엑셀형·틀고정 테이블 같은 공용 컴포넌트 개발, 운영 시작 후 이슈 대응</li>
+            <li>Storybook 자동 배포를 붙여 디자이너가 컴포넌트 단위로 확인하게 하고, 프론트엔드 일감을 나눠 동료에게 배분</li>
+          </ul>
+          <p class="item__stack">React 18, MUI, react-query, Recoil</p>
+        </div>
+      </div>
+
+      <div class="item item--proj">
+        <p class="item__when">그 밖에</p>
+        <div class="item__body">
+          <ul class="item__list item__list--flush">
+            <li>제로에너지건축(ZEB) 관련 서비스의 공개 웹·CMS·관리자 세 사이트를 혼자 개발, 바뀐 사이트만 배포하는 GitHub Actions 구성 (2025)</li>
+            <li>사내 Vue 3 디자인 시스템을 제안해 세우고(2022), 다시 정비(2024). Storybook을 사내에 배포해 디자이너와 컴포넌트 단위로 확인</li>
+            <li>AI 코딩 도구용 작업 규칙·스킬·MCP 설정·워크트리 스크립트를 만들어 두 저장소의 개발 방식으로 적용 (2026)</li>
+            <li>PR 리뷰 규칙과 브랜치 운영안 제안, 새 동료 온보딩, 운영 배포 담당</li>
           </ul>
         </div>
       </div>
@@ -86,16 +140,24 @@
 
       <dl class="skills">
         <div class="item">
-          <dt class="item__when">Frontend</dt>
-          <dd class="item__body">JavaScript (ES6+), TypeScript, Vue.js, React, Lit Web Components</dd>
+          <dt class="item__when">언어·프레임워크</dt>
+          <dd class="item__body">TypeScript, Vue 3 (Pinia, TanStack Query), Vue 2 (Vuex), React (MUI, Recoil, react-query)</dd>
         </div>
         <div class="item">
-          <dt class="item__when">3D · Animation</dt>
-          <dd class="item__body">Three.js, GSAP, Canvas API, WebGL</dd>
+          <dt class="item__when">UI·시각화</dt>
+          <dd class="item__body">ant-design-vue, Highcharts, ECharts, Storybook, Three.js, Canvas API</dd>
         </div>
         <div class="item">
-          <dt class="item__when">Tools</dt>
-          <dd class="item__body">Vite, Git, Tailwind CSS, Figma</dd>
+          <dt class="item__when">테스트·품질</dt>
+          <dd class="item__body">Vitest, Playwright, Cypress, MSW, Zod, ESLint</dd>
+        </div>
+        <div class="item">
+          <dt class="item__when">빌드·운영</dt>
+          <dd class="item__body">Vite, GitHub Actions, AWS S3·CloudFront, Sentry, Datadog</dd>
+        </div>
+        <div class="item">
+          <dt class="item__when">AI 개발</dt>
+          <dd class="item__body">Claude Code, Cursor, MCP</dd>
         </div>
       </dl>
     </section>

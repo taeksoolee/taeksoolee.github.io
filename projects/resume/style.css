@@ -97,7 +97,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font-size: 15px;
   line-height: 1.75;
   color: var(--ink);
-  max-width: 34em;
+  max-width: 40em;
 }
 
 /* ── 절 ── */
@@ -146,6 +146,30 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .item__stack {
   margin-top: 10px;
   color: var(--ink-3);
+}
+
+/* 회사 줄 아래에 제품별 블록이 이어진다 */
+.item--org + .item--proj { margin-top: 18px; }
+.item--proj + .item--proj { margin-top: 22px; }
+.item--proj + .item--org { margin-top: 32px; }
+.item--proj .item__when { font-size: 13px; padding-top: 1px; }
+
+.proj__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.proj__desc { color: var(--ink-3); font-size: 13px; }
+.item--proj .item__list { margin-top: 8px; }
+.item__list--flush { margin-top: 0 !important; }
+
+.item__list code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #f2f4f6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
 }
 
 .video {
@@ -197,11 +221,23 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* 다크 모드 폰: 종이가 화면 전체라 어두운 바탕이 보일 곳이 없다 — 종이는 그대로 흰색 */
 
 /* ── 인쇄 ── */
-@page { size: A4; margin: 18mm 20mm; }
+@page { size: A4; margin: 14mm 16mm; }
 
 @media print {
   html, body { background: #fff; }
-  body { padding: 0; font-size: 10pt; }
+  body { padding: 0; font-size: 9pt; line-height: 1.55; }
+  .name { font-size: 22pt; }
+  .head { padding-bottom: 20px; }
+  .intro { margin-top: 18px; font-size: 10pt; }
+  .sec { margin-top: 28px; }
+  .sec__title { margin-bottom: 10px; }
+  .item + .item { margin-top: 14px; }
+  .item--proj + .item--proj { margin-top: 14px; }
+  .item--org + .item--proj { margin-top: 10px; }
+  .item__title { font-size: 12pt; }
+  .proj__title { font-size: 10.5pt; }
+  .proj__desc, .item--proj .item__when { font-size: 8.5pt; }
+  .item__list li + li { margin-top: 1px; }
   .paper {
     max-width: none;
     min-height: 0;
