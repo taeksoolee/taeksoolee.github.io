@@ -8,25 +8,23 @@
 
 ## 메인 포트폴리오
 
-**`/`** — Lit Web Components 기반 포트폴리오 사이트.
+**`/`** — 빌드 없이 손으로 쓴 HTML · CSS · JS 포트폴리오. 밝고 단순한 화면에 내용이 바로 보이도록 만들었습니다.
 
 | 스택 | |
 |---|---|
-| 컴포넌트 | Lit Web Components |
-| 스타일 | Tailwind CSS, DaisyUI |
-| 3D | Three.js (파티클 컨스텔레이션 배경) |
-| 애니메이션 | GSAP 3 + ScrollTrigger |
-| 폰트 | Pretendard, Sora |
+| 마크업 | 순수 HTML — 내용을 `index.html` 에 직접 적어 JS 없이도 전부 보임 |
+| 스타일 | 직접 쓴 CSS — 공용 `assets/css/base.css` + 메인 전용 `assets/css/home.css` |
+| 스크립트 | 순수 JS 한 파일 (`assets/js/home.js`, 라이브러리 없음) |
+| 폰트 | Pretendard (Variable, dynamic subset) |
+| 아이콘 | 인라인 SVG |
 
 **주요 기능**
-- Three.js 파티클 컨스텔레이션 Hero 배경 (마우스 시차)
-- 로딩 스크린 (0→100 카운터 + clipPath 전환)
-- 커스텀 듀얼 링 커서 (mix-blend-mode difference)
-- GSAP 텍스트 스크램블 효과 (글자 플리커 후 확정)
-- CTA 마그네틱 버튼 + 스크롤 진행도 바
-- ScrollTrigger 기반 stagger 카드 등장 / 3D tilt ProjectCard
-- 통계 카운트업 섹션 (StatsSection)
-- 앰비언트 오브 + 필름 그레인 오버레이
+- 시스템 설정에 따라 다크 모드 자동 전환 (`base.css` 의 색 변수)
+- 소개 · 숫자로 보면 · 만든 것들(대표 8개 + 그 밖의 작업) · 연락하기 구성
+- 전체 프로젝트 21개 검색 창 (`<dialog>`, ⌘K / Ctrl+K, 분류 필터, ↑↓ · Enter)
+- 문의 폼 — PocketBase `common_contacts` 로 전송, 검증 · 허니팟 · 재시도 · 10초 쿨다운
+- 스크롤할 때 살짝 떠오르는 등장 연출과 숫자 올라가기 (움직임 줄이기 설정이면 끔)
+- 390px 폰 폭부터 데스크톱까지 반응형
 
 ---
 
@@ -286,20 +284,18 @@ taeksoolee.github.io/
 ├── sitemap.xml
 ├── robots.txt
 ├── CNAME                   # taeksoolee.com
-├── lib/                    # Lit 공유 라이브러리
-├── assets/                 # 폰트 등 정적 에셋
-├── images/                 # 프로젝트 썸네일 등
-├── v1/v1.0.2/              # 포트폴리오 컴포넌트 소스
-│   └── components/
-│       ├── AppCursor.mjs
-│       ├── AppHeader.mjs
-│       ├── AppFoooter.mjs
-│       ├── HeroBannerSection.mjs
-│       ├── ProfileSection.mjs
-│       ├── StatsSection.mjs
-│       ├── ProjectSection.mjs
-│       ├── SpotLight.mjs
-│       └── ui/ProjectCard.mjs
+├── assets/
+│   ├── css/
+│   │   ├── base.css        # 사이트 공용 기본값 (색 · 글꼴 · 상단 바 · 버튼, 다크 모드)
+│   │   └── home.css        # 메인 전용 스타일
+│   ├── js/
+│   │   └── home.js         # 메인 동작 (등장 연출 · 검색 창 · 문의 폼)
+│   └── fonts/              # 폰트 등 정적 에셋
+├── images/                 # 프로필 사진 · 프로젝트 썸네일
+├── notes/                  # 개발 노트
+├── lib/                    # Lit 공유 라이브러리 (예전 버전용)
+├── v1/v1.0.2/              # 예전 버전 보관 (Lit 컴포넌트 메인, 지금은 쓰지 않음)
+├── v0/                     # 예전 버전 보관
 └── projects/               # 개별 프로젝트
     ├── 3d-tetris/
     ├── 3d-page/
