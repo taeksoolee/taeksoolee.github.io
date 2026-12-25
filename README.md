@@ -175,15 +175,7 @@ PokéAPI 연동 포켓몬 탐색기. AngularJS SPA.
 ---
 
 ### 📋 Resume
-**`/projects/resume/`**
-
-HTML/CSS로 작성된 이력서 페이지.
-
-- 경력 타임라인 (NextCore Technology, HAEZOOM)
-- 프로젝트별 기술 스택 기재
-- Three.js, amcharts4 활용 프로젝트 포함
-
-**스택:** HTML5, CSS, Font Awesome
+**`/projects/resume/`** — 이력서 페이지. 사이트에서는 링크하지 않는다.
 
 ---
 
