@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <title>AI 에이전트 × 4 프레임워크 8라운드 실험 | Taeksoo Lee</title>
   <meta name="description" content="AI 코딩 에이전트로 같은 앱을 React·Vue·Svelte·Angular로 8라운드 개발·채점한 연구의 결론 요약.">
   <link rel="canonical" href="https://taeksoolee.com/notes/frontend/ai-framework-study/">
@@ -13,22 +13,28 @@
   <meta property="og:url" content="https://taeksoolee.com/notes/frontend/ai-framework-study/">
   <link rel="icon" type="image/png" href="/images/my-profile-img.png">
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/notes/notes.css">
 </head>
 <body>
 
-  <header class="n-bar">
-    <a href="/" class="n-logo">Taeksoo</a>
-    <nav class="n-crumbs"><a href="/notes/">notes</a> / frontend</nav>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-logo" href="/">Taeksoo</a>
+      <nav class="site-nav" aria-label="사이트">
+        <a href="/#about">소개</a>
+        <a href="/#projects">작업</a>
+        <a href="/notes/">노트</a>
+      </nav>
+    </div>
   </header>
 
   <div class="n-wrap">
     <div class="n-doc">
       <article class="n-article">
 
-        <p class="n-kicker">Frontend · AI · Research</p>
+        <p class="n-kicker"><a href="/notes/">노트</a><span class="n-kicker-sep" aria-hidden="true">›</span><span>Frontend · AI · Research</span></p>
         <h1 class="n-title">AI 에이전트에게 맡기면 React · Vue · Svelte · Angular는 어떻게 다른가</h1>
         <p class="n-lead">
           같은 앱을 네 프레임워크로 짓게 하고, 기획서를 바꿔 가며 여덟 라운드 동안 고쳐 나가게 한 뒤 매번 채점했다.
@@ -295,6 +301,15 @@
         });
       }, { rootMargin: '-80px 0px -70% 0px' });
       heads.forEach((h) => io.observe(h));
+    })();
+  </script>
+  <script>
+    // 스크롤하면 상단 바 아래에 얇은 줄을 보인다.
+    (() => {
+      const bar = document.querySelector('.site-header');
+      const sync = () => bar.classList.toggle('is-scrolled', window.scrollY > 4);
+      sync();
+      window.addEventListener('scroll', sync, { passive: true });
     })();
   </script>
 </body>

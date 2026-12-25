@@ -3,21 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <title>Notes | Taeksoo Lee</title>
   <meta name="description" content="이택수의 개발 노트 — 아키텍처, 백엔드, 프론트엔드 정리.">
   <link rel="canonical" href="https://taeksoolee.com/notes/">
   <link rel="icon" type="image/png" href="/images/my-profile-img.png">
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/notes/notes.css">
 </head>
 <body>
 
-  <header class="n-bar">
-    <a href="/" class="n-logo">Taeksoo</a>
-    <nav class="n-crumbs">notes</nav>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-logo" href="/">Taeksoo</a>
+      <nav class="site-nav" aria-label="사이트">
+        <a href="/#about">소개</a>
+        <a href="/#projects">작업</a>
+        <a href="/notes/" aria-current="page">노트</a>
+      </nav>
+    </div>
   </header>
 
   <main class="n-wrap">
@@ -59,5 +65,14 @@
     </div>
   </main>
 
+  <script>
+    // 스크롤하면 상단 바 아래에 얇은 줄을 보인다.
+    (() => {
+      const bar = document.querySelector('.site-header');
+      const sync = () => bar.classList.toggle('is-scrolled', window.scrollY > 4);
+      sync();
+      window.addEventListener('scroll', sync, { passive: true });
+    })();
+  </script>
 </body>
 </html>
