@@ -643,6 +643,44 @@ html.js-reveal .case.is-in .cf-line { transition: stroke-dashoffset 1.6s var(--e
 .toc a.is-active::after { width: 26px; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .toc a::after, .toc a span { transition: none; } }
 
+/* ── 대표 카드 분류 탭 ── */
+.ptabs {
+  display: flex; gap: 2px;
+  margin: 0 0 36px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto; scrollbar-width: none;
+}
+.ptabs::-webkit-scrollbar { display: none; }
+.ptabs[hidden] { display: none; }
+.ptabs button {
+  position: relative;
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 12px 14px 14px;
+  border: 0; background: none;
+  font: 700 17px/1.2 var(--font-sans); letter-spacing: -0.02em;
+  color: var(--text-faint);
+  white-space: nowrap; cursor: pointer;
+  transition: color 0.15s ease;
+}
+.ptabs button span { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.ptabs button:hover { color: var(--text); }
+.ptabs button[aria-pressed="true"] { color: var(--text-strong); }
+.ptabs button[aria-pressed="true"] span { color: var(--accent); }
+.ptabs button::after {
+  content: "";
+  position: absolute; left: 14px; right: 14px; bottom: -1px;
+  height: 2px; border-radius: 2px;
+  background: var(--text-strong);
+  transform: scaleX(0);
+  transition: transform 0.25s var(--ease-out);
+}
+.ptabs button[aria-pressed="true"]::after { transform: scaleX(1); }
+.projects > li[hidden] { display: none; }
+.projects > li.is-entering { animation: card-in 0.45s var(--ease-out) both; }
+.projects > li.is-entering:nth-child(even) { animation-delay: 0.05s; }
+@keyframes card-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .projects > li.is-entering { animation: none; } .ptabs button::after { transition: none; } }
+
 /* ── 카드 업데이트 날짜 ── */
 .project__updated { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .project__updated::before { content: "·"; margin-right: 8px; }

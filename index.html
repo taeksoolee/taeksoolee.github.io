@@ -310,29 +310,37 @@
           </figure>
         </article>
 
+        <!-- 분류 탭 — 고른 분류만 보인다(JS). 주소 #projects/<분류> 로 공유된다. JS 가 없으면 전부 보인다. -->
+        <div class="ptabs" role="group" aria-label="프로젝트 분류" data-ptabs hidden>
+          <button type="button" data-pcat="all" aria-pressed="true">전체<span></span></button>
+          <button type="button" data-pcat="productivity" aria-pressed="false">생산성<span></span></button>
+          <button type="button" data-pcat="life" aria-pressed="false">생활<span></span></button>
+          <button type="button" data-pcat="game" aria-pressed="false">게임<span></span></button>
+          <button type="button" data-pcat="lab" aria-pressed="false">기록·실험<span></span></button>
+        </div>
+
         <ul class="projects">
-          <li data-reveal>
-            <a class="project" href="https://hedge-escape.taeksoolee.com" data-repo="hedge-escape" data-updated="2026-12-20T15:13:05+09:00" target="_blank" rel="noopener">
+          <li data-reveal data-cat="lab">
+            <a class="project" href="https://blog.taeksoolee.com" data-repo="astro-blog" data-updated="2026-12-26T17:29:33+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
-                <img src="/images/projects/hedge-escape-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+                <img src="/images/projects/blog-thumb-3.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">게임<span class="project__updated"><time class="project__time" datetime="2026-12-20T15:13:05+09:00">2026.12.20 15:13</time> 업데이트</span></p>
-              <h3 class="project__title">Hedge Escape</h3>
-              <p class="project__desc">생울타리 미로에 직접 들어간 듯한 3D 미로 탈출 웹 게임입니다. 허브 신전에서 테마 관문을 지나 11개 테마의 미로를 고르고, 설치 없이 PC·모바일 브라우저에서 바로 플레이합니다. 1인칭·3인칭 시점과 캐릭터 꾸미기가 있습니다.</p>
+              <p class="project__cat">블로그<span class="project__updated"><time class="project__time" datetime="2026-12-26T17:29:33+09:00">2026.12.26 17:29</time> 업데이트</span></p>
+              <h3 class="project__title">TSL. 블로그</h3>
+              <p class="project__desc">개인 기술 블로그입니다. 웹 개발과 프로젝트를 하며 알게 된 것을 적고, 연구 카테고리에는 같은 앱을 AI 에이전트로 네 프레임워크에서 만들어 비교한 실험을 올렸습니다.</p>
               <ul class="tags">
-                <li>React Three Fiber</li><li>Three.js</li><li>Zustand</li><li>Vite</li>
-      
-        </ul>
-              <p class="project__meta"><span>Cloudflare</span><span class="project__host">hedge-escape.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+                <li>Astro</li><li>MDX</li><li>Tailwind CSS</li><li>htmx</li><li>Cloudflare D1</li>
+              </ul>
+              <p class="project__meta"><span>Cloudflare Workers</span><span class="project__host">blog.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
 
-          <li data-reveal>
-            <a class="project" href="https://eagle-eye.taeksoolee.com" data-repo="eagle-eye" data-updated="2026-12-26T17:03:34+09:00" target="_blank" rel="noopener">
+          <li data-reveal data-cat="game">
+            <a class="project" href="https://eagle-eye.taeksoolee.com" data-repo="eagle-eye" data-updated="2026-12-26T17:24:50+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/eagle-eye-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">모바일 앱 · 웹 알파<span class="project__updated"><time class="project__time" datetime="2026-12-26T17:03:34+09:00">2026.12.26 17:03</time> 업데이트</span></p>
+              <p class="project__cat">모바일 앱 · 웹 알파<span class="project__updated"><time class="project__time" datetime="2026-12-26T17:24:50+09:00">2026.12.26 17:24</time> 업데이트</span></p>
               <h3 class="project__title">눈썰미 탐정</h3>
               <p class="project__desc">AI가 계속 새 문제를 만들어 주는 틀린 그림·숨은 그림 찾기 앱입니다. Android·iOS 출시가 목표이고, 지금은 Flutter 웹 빌드로 알파판을 먼저 열어 두었습니다. 문제 생성 배치, API, 관리자 웹까지 한 저장소에서 만들고 무료 한도 안에서 돌립니다.</p>
               <ul class="tags">
@@ -342,12 +350,12 @@
             </a>
           </li>
 
-          <li data-reveal>
-            <a class="project" href="https://traveler.taeksoolee.com" data-repo="traveler" data-updated="2026-12-26T16:42:05+09:00" target="_blank" rel="noopener">
+          <li data-reveal data-cat="life">
+            <a class="project" href="https://traveler.taeksoolee.com" data-repo="traveler" data-updated="2026-12-26T17:12:32+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/traveler-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">웹 앱<span class="project__updated"><time class="project__time" datetime="2026-12-26T16:42:05+09:00">2026.12.26 16:42</time> 업데이트</span></p>
+              <p class="project__cat">웹 앱<span class="project__updated"><time class="project__time" datetime="2026-12-26T17:12:32+09:00">2026.12.26 17:12</time> 업데이트</span></p>
               <h3 class="project__title">Traveler</h3>
               <p class="project__desc">가고 싶은 곳을 모아 날짜별로 일정을 짜는 여행 노트입니다. 식당·관광지를 영업시간과 함께 저장해 여행 날짜에 넣고, 숙소·차편 예약과 다녀온 곳의 별점·메모·일기까지 남깁니다. Google 로그인으로 사용자별로 저장합니다.</p>
               <ul class="tags">
@@ -357,67 +365,7 @@
             </a>
           </li>
 
-          <li data-reveal>
-            <a class="project" href="https://taeksoolee.com/ai-workflow/" data-repo="ai-workflow" data-updated="2026-09-26T01:35:08+09:00" target="_blank" rel="noopener">
-              <div class="project__thumb">
-                <img src="/images/projects/docs-common-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
-              </div>
-              <p class="project__cat">CLI 도구<span class="project__updated"><time class="project__time" datetime="2026-09-26T01:35:08+09:00">2026.09.26 01:35</time> 업데이트</span></p>
-              <h3 class="project__title">AI Workflow</h3>
-              <p class="project__desc">Claude Code, Cursor, Copilot, Codex 등 AI 에이전트 도구 10종의 규칙과 스킬, MCP 설정을 <code>.ai-workflow/</code> 한 곳에서 관리하는 CLI입니다. 원본은 한 곳에만 두고, 도구별 설정 파일은 전부 여기서 만들어 냅니다.</p>
-              <ul class="tags">
-                <li>Node.js</li><li>ESM</li><li>npm package</li><li>MCP</li>
-              </ul>
-              <p class="project__meta"><span>npm registry · GitHub Pages</span><span class="project__host">taeksoolee.com/ai-workflow/<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
-            </a>
-          </li>
-
-          <li data-reveal>
-            <a class="project" href="https://sync-tmp.taeksoolee.com" data-repo="sync-tmp" data-updated="2026-09-30T22:19:00+09:00" target="_blank" rel="noopener">
-              <div class="project__thumb">
-                <img src="/images/projects/sync-tmp-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
-              </div>
-              <p class="project__cat">MCP 서버<span class="project__updated"><time class="project__time" datetime="2026-09-30T22:19:00+09:00">2026.09.30 22:19</time> 업데이트</span></p>
-              <h3 class="project__title">sync-tmp</h3>
-              <p class="project__desc">AI와 작업하며 <code>tmp/</code>에 쌓인 맥락(조사 노트·계획·중간 산출물)을 다른 PC로 옮겨 주는 MCP 서버입니다. push할 때마다 출발 버전을 함께 보내 오래된 PC가 덮어쓰지 못하게 막고, 원래 있던 <code>tmp/</code>는 그대로 둡니다.</p>
-              <ul class="tags">
-                <li>Hono</li><li>Drizzle</li><li>Zod</li><li>MCP SDK</li>
-              </ul>
-              <p class="project__meta"><span>Cloudflare Workers</span><span class="project__host">sync-tmp.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
-            </a>
-          </li>
-
-          <li data-reveal>
-            <a class="project" href="https://3d-tetris.taeksoolee.com" data-repo="3d-tetris" data-updated="2026-06-07T00:28:29+09:00" target="_blank" rel="noopener">
-              <div class="project__thumb">
-                <img src="/images/projects/3d-tetris-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
-              </div>
-              <p class="project__cat">게임<span class="project__updated"><time class="project__time" datetime="2026-06-07T00:28:29+09:00">2026.06.07 00:28</time> 업데이트</span></p>
-              <h3 class="project__title">3D Tetris</h3>
-              <p class="project__desc">Three.js로 만든 3D 테트리스입니다. PeerJS(WebRTC) 데이터 채널로 1:1 대전을 붙였고, 시그널링 서버는 직접 운영합니다. 카메라를 돌리고 당겨 쌓인 블록을 입체로 볼 수 있습니다.</p>
-              <ul class="tags">
-                <li>Three.js</li><li>WebRTC</li><li>PeerJS</li><li>Vite</li>
-              </ul>
-              <p class="project__meta"><span>Oracle Cloud · Cloudflare</span><span class="project__host">3d-tetris.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
-            </a>
-          </li>
-
-          <li data-reveal>
-            <a class="project" href="https://sijangajang.taeksoolee.com" data-repo="sijangajang" data-updated="2026-10-24T17:05:42+09:00" target="_blank" rel="noopener">
-              <div class="project__thumb">
-                <img src="/images/projects/sijangajang-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
-              </div>
-              <p class="project__cat">모바일 앱<span class="project__updated"><time class="project__time" datetime="2026-10-24T17:05:42+09:00">2026.10.24 17:05</time> 업데이트</span></p>
-              <h3 class="project__title">시장가장</h3>
-              <p class="project__desc">시장에서 본 가격을 그 자리에서 적어 두고 시장별로 비교하는 장보기 도구입니다. Flutter로 만든 설치형 웹앱(PWA)이고, 가격·시장·장보기 목록을 다루는 REST API 서버도 OpenAPI 문서와 함께 직접 운영합니다. 네이티브 앱은 출시를 준비하고 있습니다.</p>
-              <ul class="tags">
-                <li>Flutter</li><li>Riverpod</li><li>Hono</li><li>Drizzle</li><li>Next.js</li>
-              </ul>
-              <p class="project__meta"><span>Cloudflare</span><span class="project__host">sijangajang.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
-            </a>
-          </li>
-
-          <li data-reveal>
+          <li data-reveal data-cat="lab">
             <a class="project" href="/projects/3d-page/portfoilo/" data-repo="taeksoolee.github.io:projects/3d-page" data-updated="2026-12-26T17:00:52+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/3d-portfolio-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
@@ -432,22 +380,7 @@
             </a>
           </li>
 
-          <li data-reveal>
-            <a class="project" href="https://blog.taeksoolee.com" data-repo="astro-blog" data-updated="2026-12-26T16:55:46+09:00" target="_blank" rel="noopener">
-              <div class="project__thumb">
-                <img src="/images/projects/blog-thumb-3.jpg" alt="" width="1600" height="900" loading="lazy">
-              </div>
-              <p class="project__cat">블로그<span class="project__updated"><time class="project__time" datetime="2026-12-26T16:55:46+09:00">2026.12.26 16:55</time> 업데이트</span></p>
-              <h3 class="project__title">TSL. 블로그</h3>
-              <p class="project__desc">개인 기술 블로그입니다. 웹 개발과 프로젝트를 하며 알게 된 것을 적고, 연구 카테고리에는 같은 앱을 AI 에이전트로 네 프레임워크에서 만들어 비교한 실험을 올렸습니다.</p>
-              <ul class="tags">
-                <li>Astro</li><li>MDX</li><li>Tailwind CSS</li><li>htmx</li><li>Cloudflare D1</li>
-              </ul>
-              <p class="project__meta"><span>Cloudflare Workers</span><span class="project__host">blog.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
-            </a>
-          </li>
-
-          <li data-reveal>
+          <li data-reveal data-cat="life">
             <a class="project" href="https://evcaro.taeksoolee.com" data-repo="evcaro" data-updated="2026-12-25T20:01:17+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/evcaro-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
@@ -462,22 +395,37 @@
             </a>
           </li>
 
-          <li data-reveal>
-            <a class="project" href="https://jumpfit.taeksoolee.com" data-repo="jumpfit" data-updated="2026-03-20T15:58:30+09:00" target="_blank" rel="noopener">
+          <li data-reveal data-cat="game">
+            <a class="project" href="https://hedge-escape.taeksoolee.com" data-repo="hedge-escape" data-updated="2026-12-20T15:13:05+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
-                <img src="/images/projects/jumpfit-thumb-3.jpg" alt="" width="1600" height="900" loading="lazy">
+                <img src="/images/projects/hedge-escape-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">SaaS<span class="project__updated"><time class="project__time" datetime="2026-03-20T15:58:30+09:00">2026.03.20 15:58</time> 업데이트</span></p>
-              <h3 class="project__title">JumpFit</h3>
-              <p class="project__desc">피트니스 센터의 예약과 일정을 한곳에서 관리하는 B2B 솔루션입니다.</p>
+              <p class="project__cat">게임<span class="project__updated"><time class="project__time" datetime="2026-12-20T15:13:05+09:00">2026.12.20 15:13</time> 업데이트</span></p>
+              <h3 class="project__title">Hedge Escape</h3>
+              <p class="project__desc">생울타리 미로에 직접 들어간 듯한 3D 미로 탈출 웹 게임입니다. 허브 신전에서 테마 관문을 지나 11개 테마의 미로를 고르고, 설치 없이 PC·모바일 브라우저에서 바로 플레이합니다. 1인칭·3인칭 시점과 캐릭터 꾸미기가 있습니다.</p>
               <ul class="tags">
-                <li>Next.js</li><li>React</li><li>Tailwind CSS</li><li>Django</li><li>Docker</li>
+                <li>React Three Fiber</li><li>Three.js</li><li>Zustand</li><li>Vite</li>
               </ul>
-              <p class="project__meta"><span>Vercel · render.io · Neon</span><span class="project__host">jumpfit.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+              <p class="project__meta"><span>Cloudflare</span><span class="project__host">hedge-escape.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
 
-          <li data-reveal>
+          <li data-reveal data-cat="life">
+            <a class="project" href="https://sijangajang.taeksoolee.com" data-repo="sijangajang" data-updated="2026-10-24T17:05:42+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/sijangajang-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">모바일 앱<span class="project__updated"><time class="project__time" datetime="2026-10-24T17:05:42+09:00">2026.10.24 17:05</time> 업데이트</span></p>
+              <h3 class="project__title">시장가장</h3>
+              <p class="project__desc">시장에서 본 가격을 그 자리에서 적어 두고 시장별로 비교하는 장보기 도구입니다. Flutter로 만든 설치형 웹앱(PWA)이고, 가격·시장·장보기 목록을 다루는 REST API 서버도 OpenAPI 문서와 함께 직접 운영합니다. 네이티브 앱은 출시를 준비하고 있습니다.</p>
+              <ul class="tags">
+                <li>Flutter</li><li>Riverpod</li><li>Hono</li><li>Drizzle</li><li>Next.js</li>
+              </ul>
+              <p class="project__meta"><span>Cloudflare</span><span class="project__host">sijangajang.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal data-cat="life">
             <a class="project" href="https://clock-pet.taeksoolee.com" data-repo="clock-pet" data-updated="2026-10-19T09:25:40+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/clock-pet-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
@@ -489,6 +437,66 @@
                 <li>TypeScript</li><li>Vite</li><li>PWA</li>
               </ul>
               <p class="project__meta"><span>GitHub Pages</span><span class="project__host">clock-pet.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal data-cat="productivity">
+            <a class="project" href="https://sync-tmp.taeksoolee.com" data-repo="sync-tmp" data-updated="2026-09-30T22:19:00+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/sync-tmp-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">MCP 서버<span class="project__updated"><time class="project__time" datetime="2026-09-30T22:19:00+09:00">2026.09.30 22:19</time> 업데이트</span></p>
+              <h3 class="project__title">sync-tmp</h3>
+              <p class="project__desc">AI와 작업하며 <code>tmp/</code>에 쌓인 맥락(조사 노트·계획·중간 산출물)을 다른 PC로 옮겨 주는 MCP 서버입니다. push할 때마다 출발 버전을 함께 보내 오래된 PC가 덮어쓰지 못하게 막고, 원래 있던 <code>tmp/</code>는 그대로 둡니다.</p>
+              <ul class="tags">
+                <li>Hono</li><li>Drizzle</li><li>Zod</li><li>MCP SDK</li>
+              </ul>
+              <p class="project__meta"><span>Cloudflare Workers</span><span class="project__host">sync-tmp.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal data-cat="productivity">
+            <a class="project" href="https://taeksoolee.com/ai-workflow/" data-repo="ai-workflow" data-updated="2026-09-26T01:35:08+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/docs-common-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">CLI 도구<span class="project__updated"><time class="project__time" datetime="2026-09-26T01:35:08+09:00">2026.09.26 01:35</time> 업데이트</span></p>
+              <h3 class="project__title">AI Workflow</h3>
+              <p class="project__desc">Claude Code, Cursor, Copilot, Codex 등 AI 에이전트 도구 10종의 규칙과 스킬, MCP 설정을 <code>.ai-workflow/</code> 한 곳에서 관리하는 CLI입니다. 원본은 한 곳에만 두고, 도구별 설정 파일은 전부 여기서 만들어 냅니다.</p>
+              <ul class="tags">
+                <li>Node.js</li><li>ESM</li><li>npm package</li><li>MCP</li>
+              </ul>
+              <p class="project__meta"><span>npm registry · GitHub Pages</span><span class="project__host">taeksoolee.com/ai-workflow/<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal data-cat="game">
+            <a class="project" href="https://3d-tetris.taeksoolee.com" data-repo="3d-tetris" data-updated="2026-06-07T00:28:29+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/3d-tetris-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">게임<span class="project__updated"><time class="project__time" datetime="2026-06-07T00:28:29+09:00">2026.06.07 00:28</time> 업데이트</span></p>
+              <h3 class="project__title">3D Tetris</h3>
+              <p class="project__desc">Three.js로 만든 3D 테트리스입니다. PeerJS(WebRTC) 데이터 채널로 1:1 대전을 붙였고, 시그널링 서버는 직접 운영합니다. 카메라를 돌리고 당겨 쌓인 블록을 입체로 볼 수 있습니다.</p>
+              <ul class="tags">
+                <li>Three.js</li><li>WebRTC</li><li>PeerJS</li><li>Vite</li>
+              </ul>
+              <p class="project__meta"><span>Oracle Cloud · Cloudflare</span><span class="project__host">3d-tetris.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal data-cat="productivity">
+            <a class="project" href="https://jumpfit.taeksoolee.com" data-repo="jumpfit" data-updated="2026-03-20T15:58:30+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/jumpfit-thumb-3.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">SaaS<span class="project__updated"><time class="project__time" datetime="2026-03-20T15:58:30+09:00">2026.03.20 15:58</time> 업데이트</span></p>
+              <h3 class="project__title">JumpFit</h3>
+              <p class="project__desc">피트니스 센터의 예약과 일정을 한곳에서 관리하는 B2B 솔루션입니다.</p>
+              <ul class="tags">
+                <li>Next.js</li><li>React</li><li>Tailwind CSS</li><li>Django</li><li>Docker</li>
+              </ul>
+              <p class="project__meta"><span>Vercel · render.io · Neon</span><span class="project__host">jumpfit.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
         </ul>
@@ -504,21 +512,21 @@
             </button>
           </div>
           <ul class="mini-list">
-            <li><a href="/projects/background-remover-app/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">B</span><span class="mini-list__text"><strong>Background Remover</strong><span>AI 온디바이스 배경 제거</span></span><span class="mini-list__cat">앱</span></a></li>
-            <li><a href="/projects/mobile-app-template/home.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">M</span><span class="mini-list__text"><strong>Mobile Template</strong><span>모바일 앱 UI 템플릿</span></span><span class="mini-list__cat">UI</span></a></li>
-            <li><a href="/projects/profile-card/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>Profile Card</strong><span>인터랙티브 프로필 카드</span></span><span class="mini-list__cat">UI</span></a></li>
-            <li><a href="/projects/pdf-convert/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>PDF Converter</strong><span>이미지 → PDF 변환</span></span><span class="mini-list__cat">도구</span></a></li>
-            <li><a href="/projects/tools/color-picker.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">C</span><span class="mini-list__text"><strong>Color Picker</strong><span>RGB ↔ Hex 변환기</span></span><span class="mini-list__cat">도구</span></a></li>
-            <li><a href="/projects/digital-clock/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">D</span><span class="mini-list__text"><strong>Digital Clock</strong><span>실시간 디지털 시계</span></span><span class="mini-list__cat">도구</span></a></li>
-            <li><a href="/projects/image-services/imgbb.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">I</span><span class="mini-list__text"><strong>Image Services</strong><span>ImgBB 이미지 업로드</span></span><span class="mini-list__cat">도구</span></a></li>
-            <li><a href="/projects/pokemon/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>Pokemon Explorer</strong><span>PokeAPI 포켓몬 탐색기</span></span><span class="mini-list__cat">데모</span></a></li>
-            <li><a href="/projects/with-speech/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">W</span><span class="mini-list__text"><strong>With Speech</strong><span>음성 명령 텍스트 리더</span></span><span class="mini-list__cat">데모</span></a></li>
-            <li><a href="/projects/scroll-snap/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">S</span><span class="mini-list__text"><strong>Scroll Snap</strong><span>CSS 스크롤 스냅 데모</span></span><span class="mini-list__cat">데모</span></a></li>
-            <li><a href="/projects/music/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">M</span><span class="mini-list__text"><strong>Music Synth</strong><span>웹 신시사이저</span></span><span class="mini-list__cat">데모</span></a></li>
-            <li><a href="/projects/cursor-eyes/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">C</span><span class="mini-list__text"><strong>Cursor Eyes</strong><span>마우스 추적 눈 효과</span></span><span class="mini-list__cat">데모</span></a></li>
-            <li><a href="/projects/vibe-coding/firework.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">V</span><span class="mini-list__text"><strong>Vibe Coding</strong><span>파티클 폭죽 &amp; 테트리스</span></span><span class="mini-list__cat">재미</span></a></li>
-            <li><a href="/projects/my-gifts/white-day-candy.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">W</span><span class="mini-list__text"><strong>White Day Candy</strong><span>화이트데이 캔디 페이지</span></span><span class="mini-list__cat">재미</span></a></li>
-            <li><a href="/projects/boo_snot/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">B</span><span class="mini-list__text"><strong>Boo Snot</strong><span>캐릭터 루프 애니메이션</span></span><span class="mini-list__cat">재미</span></a></li>
+            <li><a href="/projects/background-remover-app/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">B</span><span class="mini-list__text"><strong>Background Remover</strong><span>AI 온디바이스 배경 제거</span></span><span class="mini-list__cat">생산성</span></a></li>
+            <li><a href="/projects/mobile-app-template/home.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">M</span><span class="mini-list__text"><strong>Mobile Template</strong><span>모바일 앱 UI 템플릿</span></span><span class="mini-list__cat">기록·실험</span></a></li>
+            <li><a href="/projects/profile-card/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>Profile Card</strong><span>인터랙티브 프로필 카드</span></span><span class="mini-list__cat">기록·실험</span></a></li>
+            <li><a href="/projects/pdf-convert/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>PDF Converter</strong><span>이미지 → PDF 변환</span></span><span class="mini-list__cat">생산성</span></a></li>
+            <li><a href="/projects/tools/color-picker.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">C</span><span class="mini-list__text"><strong>Color Picker</strong><span>RGB ↔ Hex 변환기</span></span><span class="mini-list__cat">생산성</span></a></li>
+            <li><a href="/projects/digital-clock/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">D</span><span class="mini-list__text"><strong>Digital Clock</strong><span>실시간 디지털 시계</span></span><span class="mini-list__cat">생활</span></a></li>
+            <li><a href="/projects/image-services/imgbb.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">I</span><span class="mini-list__text"><strong>Image Services</strong><span>ImgBB 이미지 업로드</span></span><span class="mini-list__cat">생산성</span></a></li>
+            <li><a href="/projects/pokemon/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>Pokemon Explorer</strong><span>PokeAPI 포켓몬 탐색기</span></span><span class="mini-list__cat">기록·실험</span></a></li>
+            <li><a href="/projects/with-speech/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">W</span><span class="mini-list__text"><strong>With Speech</strong><span>음성 명령 텍스트 리더</span></span><span class="mini-list__cat">기록·실험</span></a></li>
+            <li><a href="/projects/scroll-snap/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">S</span><span class="mini-list__text"><strong>Scroll Snap</strong><span>CSS 스크롤 스냅 데모</span></span><span class="mini-list__cat">기록·실험</span></a></li>
+            <li><a href="/projects/music/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">M</span><span class="mini-list__text"><strong>Music Synth</strong><span>웹 신시사이저</span></span><span class="mini-list__cat">기록·실험</span></a></li>
+            <li><a href="/projects/cursor-eyes/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">C</span><span class="mini-list__text"><strong>Cursor Eyes</strong><span>마우스 추적 눈 효과</span></span><span class="mini-list__cat">기록·실험</span></a></li>
+            <li><a href="/projects/vibe-coding/firework.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">V</span><span class="mini-list__text"><strong>Vibe Coding</strong><span>파티클 폭죽 &amp; 테트리스</span></span><span class="mini-list__cat">게임</span></a></li>
+            <li><a href="/projects/my-gifts/white-day-candy.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">W</span><span class="mini-list__text"><strong>White Day Candy</strong><span>화이트데이 캔디 페이지</span></span><span class="mini-list__cat">기록·실험</span></a></li>
+            <li><a href="/projects/boo_snot/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">B</span><span class="mini-list__text"><strong>Boo Snot</strong><span>캐릭터 루프 애니메이션</span></span><span class="mini-list__cat">기록·실험</span></a></li>
           </ul>
         </div>
       </div>

@@ -77,45 +77,44 @@
   ];
 
   var PROJECTS = [
-    { title: 'AI Workflow',        url: 'https://taeksoolee.com/ai-workflow/',      cat: 'tool', desc: 'AI 에이전트 설정 통합 CLI' },
-    { title: '온새미로 UI',        url: 'https://www.npmjs.com/package/onsaemiro',  cat: 'tool', desc: '소스를 복사해 쓰는 Vue 디자인 시스템' },
-    { title: 'render-box',         url: 'https://github.com/taeksoolee/render-box', cat: 'tool', desc: 'AI로 만든 HTML 시안 공유 도구' },
-    { title: 'Evcaro',             url: 'https://evcaro.taeksoolee.com',            cat: 'app',  desc: '지역별 전기차 보조금 현황' },
-    { title: 'JumpFit',            url: 'https://jumpfit.taeksoolee.com',           cat: 'app',  desc: '피트니스 센터 예약·일정 관리 B2B 솔루션' },
+    { title: 'AI Workflow',        url: 'https://taeksoolee.com/ai-workflow/',      cat: 'productivity', desc: 'AI 에이전트 설정 통합 CLI' },
+    { title: '온새미로 UI',        url: 'https://www.npmjs.com/package/onsaemiro',  cat: 'productivity', desc: '소스를 복사해 쓰는 Vue 디자인 시스템' },
+    { title: 'render-box',         url: 'https://github.com/taeksoolee/render-box', cat: 'productivity', desc: 'AI로 만든 HTML 시안 공유 도구' },
+    { title: 'Evcaro',             url: 'https://evcaro.taeksoolee.com',            cat: 'life',  desc: '지역별 전기차 보조금 현황' },
+    { title: 'JumpFit',            url: 'https://jumpfit.taeksoolee.com',           cat: 'productivity',  desc: '피트니스 센터 예약·일정 관리 B2B 솔루션' },
     { title: 'Hedge Escape',       url: 'https://hedge-escape.taeksoolee.com',      cat: 'game', desc: '3D 생울타리 미로 탈출 게임' },
-    { title: 'Clock Pet',          url: 'https://clock-pet.taeksoolee.com',         cat: 'tool', desc: '초 단위 시계와 고양이 PWA' },
-    { title: 'Traveler',           url: 'https://traveler.taeksoolee.com',          cat: 'app',  desc: '여행 일정·예약·기록 저널' },
-    { title: '눈썰미 탐정',        url: 'https://eagle-eye.taeksoolee.com',         cat: 'app',  desc: 'AI가 만드는 틀린 그림 찾기 (웹 알파)' },
-    { title: 'sync-tmp',           url: 'https://sync-tmp.taeksoolee.com',          cat: 'tool', desc: 'tmp/ 맥락 동기화 MCP 서버' },
-    { title: 'Background Remover', url: '/projects/background-remover-app/',        cat: 'app',  desc: 'AI 온디바이스 배경 제거' },
+    { title: 'Clock Pet',          url: 'https://clock-pet.taeksoolee.com',         cat: 'life', desc: '초 단위 시계와 고양이 PWA' },
+    { title: 'Traveler',           url: 'https://traveler.taeksoolee.com',          cat: 'life',  desc: '여행 일정·예약·기록 저널' },
+    { title: '눈썰미 탐정',        url: 'https://eagle-eye.taeksoolee.com',         cat: 'game',  desc: 'AI가 만드는 틀린 그림 찾기 (웹 알파)' },
+    { title: 'sync-tmp',           url: 'https://sync-tmp.taeksoolee.com',          cat: 'productivity', desc: 'tmp/ 맥락 동기화 MCP 서버' },
+    { title: 'Background Remover', url: '/projects/background-remover-app/',        cat: 'productivity',  desc: 'AI 온디바이스 배경 제거' },
     { title: '3D Tetris',          url: 'https://3d-tetris.taeksoolee.com',         cat: 'game', desc: 'WebRTC 멀티플레이 3D 테트리스' },
-    { title: '시장가장',            url: 'https://sijangajang.taeksoolee.com',       cat: 'app',  desc: '시장 물가 기록·비교 앱' },
-    { title: '하루의 태양',        url: '/projects/3d-page/portfoilo/',             cat: 'demo', desc: '태양광 컨셉 3D 스크롤 포트폴리오' },
-    { title: 'Mobile Template',    url: '/projects/mobile-app-template/home.html',  cat: 'ui',   desc: '모바일 앱 UI 템플릿' },
-    { title: 'Profile Card',       url: '/projects/profile-card/',                  cat: 'ui',   desc: '인터랙티브 프로필 카드' },
-    { title: 'PDF Converter',      url: '/projects/pdf-convert/',                   cat: 'tool', desc: '이미지 → PDF 변환' },
-    { title: 'Color Picker',       url: '/projects/tools/color-picker.html',        cat: 'tool', desc: 'RGB ↔ Hex 변환기' },
-    { title: 'Digital Clock',      url: '/projects/digital-clock/',                 cat: 'tool', desc: '실시간 디지털 시계' },
-    { title: 'Image Services',     url: '/projects/image-services/imgbb.html',      cat: 'tool', desc: 'ImgBB 이미지 업로드' },
-    { title: 'Pokemon Explorer',   url: '/projects/pokemon/',                       cat: 'demo', desc: 'PokeAPI 포켓몬 탐색기' },
-    { title: 'With Speech',        url: '/projects/with-speech/',                   cat: 'demo', desc: '음성 명령 텍스트 리더' },
-    { title: 'Scroll Snap',        url: '/projects/scroll-snap/',                   cat: 'demo', desc: 'CSS 스크롤 스냅 데모' },
-    { title: 'Music Synth',        url: '/projects/music/',                         cat: 'demo', desc: '웹 신시사이저' },
-    { title: 'Cursor Eyes',        url: '/projects/cursor-eyes/',                   cat: 'demo', desc: '마우스 추적 눈 효과' },
-    { title: 'Vibe Coding',        url: '/projects/vibe-coding/firework.html',      cat: 'fun',  desc: '파티클 폭죽 & 테트리스' },
-    { title: 'White Day Candy',    url: '/projects/my-gifts/white-day-candy.html',  cat: 'fun',  desc: '화이트데이 캔디 페이지' },
-    { title: 'Boo Snot',           url: '/projects/boo_snot/',                      cat: 'fun',  desc: '캐릭터 루프 애니메이션' },
+    { title: '시장가장',            url: 'https://sijangajang.taeksoolee.com',       cat: 'life',  desc: '시장 물가 기록·비교 앱' },
+    { title: '하루의 태양',        url: '/projects/3d-page/portfoilo/',             cat: 'lab', desc: '태양광 컨셉 3D 스크롤 포트폴리오' },
+    { title: 'Mobile Template',    url: '/projects/mobile-app-template/home.html',  cat: 'lab',   desc: '모바일 앱 UI 템플릿' },
+    { title: 'Profile Card',       url: '/projects/profile-card/',                  cat: 'lab',   desc: '인터랙티브 프로필 카드' },
+    { title: 'PDF Converter',      url: '/projects/pdf-convert/',                   cat: 'productivity', desc: '이미지 → PDF 변환' },
+    { title: 'Color Picker',       url: '/projects/tools/color-picker.html',        cat: 'productivity', desc: 'RGB ↔ Hex 변환기' },
+    { title: 'Digital Clock',      url: '/projects/digital-clock/',                 cat: 'life', desc: '실시간 디지털 시계' },
+    { title: 'Image Services',     url: '/projects/image-services/imgbb.html',      cat: 'productivity', desc: 'ImgBB 이미지 업로드' },
+    { title: 'Pokemon Explorer',   url: '/projects/pokemon/',                       cat: 'lab', desc: 'PokeAPI 포켓몬 탐색기' },
+    { title: 'With Speech',        url: '/projects/with-speech/',                   cat: 'lab', desc: '음성 명령 텍스트 리더' },
+    { title: 'Scroll Snap',        url: '/projects/scroll-snap/',                   cat: 'lab', desc: 'CSS 스크롤 스냅 데모' },
+    { title: 'Music Synth',        url: '/projects/music/',                         cat: 'lab', desc: '웹 신시사이저' },
+    { title: 'Cursor Eyes',        url: '/projects/cursor-eyes/',                   cat: 'lab', desc: '마우스 추적 눈 효과' },
+    { title: 'Vibe Coding',        url: '/projects/vibe-coding/firework.html',      cat: 'game',  desc: '파티클 폭죽 & 테트리스' },
+    { title: 'White Day Candy',    url: '/projects/my-gifts/white-day-candy.html',  cat: 'lab',  desc: '화이트데이 캔디 페이지' },
+    { title: 'Boo Snot',           url: '/projects/boo_snot/',                      cat: 'lab',  desc: '캐릭터 루프 애니메이션' },
   ];
 
+  // 대표 카드 탭과 같은 분류
   var CATS = [
-    { key: 'all',  label: '전체' },
-    { key: 'go',   label: '바로 가기' },
-    { key: 'app',  label: '앱' },
-    { key: 'game', label: '게임' },
-    { key: 'tool', label: '도구' },
-    { key: 'ui',   label: 'UI' },
-    { key: 'demo', label: '데모' },
-    { key: 'fun',  label: '재미' },
+    { key: 'all',          label: '전체' },
+    { key: 'go',           label: '바로 가기' },
+    { key: 'productivity', label: '생산성' },
+    { key: 'life',         label: '생활' },
+    { key: 'game',         label: '게임' },
+    { key: 'lab',          label: '기록·실험' },
   ];
   var CAT_LABEL = {};
   CATS.forEach(function (c) { CAT_LABEL[c.key] = c.label; });
@@ -848,6 +847,39 @@
     });
   }
 
+  /* ── 대표 카드 분류 탭 ── 고른 분류는 주소(#projects/life)에 남긴다 */
+  function initProjectTabs() {
+    var box = document.querySelector('[data-ptabs]');
+    var list = document.querySelector('.projects');
+    if (!box || !list) return;
+    var items = Array.prototype.slice.call(list.children);
+    var btns = Array.prototype.slice.call(box.querySelectorAll('[data-pcat]'));
+    btns.forEach(function (b) {
+      var k = b.getAttribute('data-pcat');
+      b.querySelector('span').textContent = String(k === 'all' ? items.length : items.filter(function (li) { return li.getAttribute('data-cat') === k; }).length);
+    });
+    function apply(cat, remember) {
+      if (!box.querySelector('[data-pcat="' + cat + '"]')) cat = 'all';
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pcat') === cat ? 'true' : 'false'); });
+      items.forEach(function (li) {
+        var show = cat === 'all' || li.getAttribute('data-cat') === cat;
+        li.hidden = !show;
+        if (!show) return;
+        li.classList.add('is-in'); // 등장 연출을 기다리지 않고 바로 보이게
+        li.classList.remove('is-entering');
+        if (!reduceMotion && remember) { void li.offsetWidth; li.classList.add('is-entering'); }
+      });
+      if (remember && history.replaceState) history.replaceState(null, '', cat === 'all' ? '#projects' : '#projects/' + cat);
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-pcat'), true); }); });
+    box.hidden = false;
+    var m = location.hash.match(/^#projects\/(\w+)/);
+    if (m) {
+      apply(m[1], false);
+      setTimeout(function () { document.getElementById('projects').scrollIntoView(); }, 60);
+    }
+  }
+
   /* ── 이 페이지 목차 — 화면 가운데 걸친 섹션을 표시 ── */
   function initToc() {
     var links = document.querySelectorAll('[data-toc]');
@@ -911,6 +943,7 @@
     initProjectDates();
     initShortcuts();
     initToc();
+    initProjectTabs();
     initLogoMenu();
     greet();
     initYear();
