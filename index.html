@@ -105,12 +105,12 @@
     <section class="hero" id="hero">
       <div class="wrap hero__grid">
         <div class="hero__text">
-          <p class="badge" data-reveal><span class="badge__dot" aria-hidden="true"></span>새로운 제안을 기다리고 있어요</p>
+          <p class="hero__eyebrow" data-reveal><span class="pulse" aria-hidden="true"></span>새로운 제안을 기다리는 중 · 서울</p>
           <!-- 제목은 줄마다 가림막 아래에서 올라온다(처음 한 번, 움직임 줄이기면 끔) -->
           <h1 class="hero__title"><span class="line"><span>쓰다가 불편하면,</span></span><span class="line"><span>직접 만듭니다.</span></span></h1>
           <p class="hero__sub" data-reveal>
             프론트엔드 개발자 이택수입니다.<br>
-            해줌에서 태양광 발전소를 묶는 VPP 운영 웹을 첫 커밋부터 만들고,<br>
+            해줌에서 <strong>태양광 발전소를 묶는 VPP 운영 웹</strong>을 첫 커밋부터 만들고,<br>
             쓰다가 불편한 건 도구로 만들어 씁니다.
           </p>
           <div class="hero__actions" data-reveal>
@@ -123,11 +123,19 @@
              일사량은 Open-Meteo 에서 받아 오고, 못 받으면 그 줄만 숨긴다. -->
         <a class="sun" href="/projects/3d-page/portfoilo/" data-reveal data-sun aria-label="지금 서울의 해. 누르면 태양광 발전소의 하루를 3D로 봅니다">
           <span class="sun__head">
-            <span class="sun__place">지금 서울</span>
+            <span class="sun__place"><span class="pulse pulse--amber" aria-hidden="true"></span>지금 서울의 해</span>
             <time class="sun__clock" data-sun-clock>--:--:--</time>
           </span>
           <svg class="sun__chart" viewBox="0 0 320 132" aria-hidden="true">
+            <defs>
+              <linearGradient id="sunFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f59f00" stop-opacity="0.32"/>
+                <stop offset="1" stop-color="#f59f00" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g class="sun__grid"><line x1="0" x2="320" y1="24" y2="24"/><line x1="0" x2="320" y1="48" y2="48"/><line x1="0" x2="320" y1="72" y2="72"/></g>
             <line class="sun__horizon" x1="0" x2="320" y1="96" y2="96"/>
+            <path class="sun__area" data-sun-area d=""/>
             <path class="sun__path" data-sun-path d=""/>
             <path class="sun__day" data-sun-day d=""/>
             <circle class="sun__dot" data-sun-dot cx="-20" cy="-20" r="6"/>
@@ -270,7 +278,7 @@
       <div class="wrap">
         <div class="section__head" data-reveal>
           <h2 class="section__title" id="projects-title">만든 것들</h2>
-          <p class="section__lead">본업 해줌V, 그리고 따로 만든 것 중 11개를 골랐습니다.</p>
+          <p class="section__lead">본업 해줌V, 그리고 따로 만든 것 중 12개를 골랐습니다.</p>
         </div>
 
         <!-- 본업 — 사내 화면이라 캡처 대신 관제 화면을 줄여 그린 도식 -->
@@ -320,17 +328,32 @@
           </li>
 
           <li data-reveal>
-            <a class="project" href="https://eagle-eye.taeksoolee.com" data-repo="eagle-eye" data-updated="2026-12-26T16:42:50+09:00" target="_blank" rel="noopener">
+            <a class="project" href="https://eagle-eye.taeksoolee.com" data-repo="eagle-eye" data-updated="2026-12-26T17:03:34+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/eagle-eye-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">모바일 앱 · 웹 알파<span class="project__updated"><time class="project__time" datetime="2026-12-26T16:42:50+09:00">2026.12.26 16:42</time> 업데이트</span></p>
+              <p class="project__cat">모바일 앱 · 웹 알파<span class="project__updated"><time class="project__time" datetime="2026-12-26T17:03:34+09:00">2026.12.26 17:03</time> 업데이트</span></p>
               <h3 class="project__title">눈썰미 탐정</h3>
               <p class="project__desc">AI가 계속 새 문제를 만들어 주는 틀린 그림·숨은 그림 찾기 앱입니다. Android·iOS 출시가 목표이고, 지금은 Flutter 웹 빌드로 알파판을 먼저 열어 두었습니다. 문제 생성 배치, API, 관리자 웹까지 한 저장소에서 만들고 무료 한도 안에서 돌립니다.</p>
               <ul class="tags">
                 <li>Flutter</li><li>Hono</li><li>Workers AI</li><li>Svelte 5</li>
               </ul>
               <p class="project__meta"><span>Cloudflare Workers · D1 · R2</span><span class="project__host">eagle-eye.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://traveler.taeksoolee.com" data-repo="traveler" data-updated="2026-12-26T16:42:05+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/traveler-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">웹 앱<span class="project__updated"><time class="project__time" datetime="2026-12-26T16:42:05+09:00">2026.12.26 16:42</time> 업데이트</span></p>
+              <h3 class="project__title">Traveler</h3>
+              <p class="project__desc">가고 싶은 곳을 모아 날짜별로 일정을 짜는 여행 노트입니다. 식당·관광지를 영업시간과 함께 저장해 여행 날짜에 넣고, 숙소·차편 예약과 다녀온 곳의 별점·메모·일기까지 남깁니다. Google 로그인으로 사용자별로 저장합니다.</p>
+              <ul class="tags">
+                <li>Next.js</li><li>TanStack Query</li><li>Hono</li><li>Drizzle</li>
+              </ul>
+              <p class="project__meta"><span>Vercel · Cloudflare Workers · D1 · R2</span><span class="project__host">traveler.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
 
@@ -481,7 +504,6 @@
             </button>
           </div>
           <ul class="mini-list">
-            <li><a href="https://traveler.taeksoolee.com" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">T</span><span class="mini-list__text"><strong>Traveler</strong><span>여행 일정·예약·기록을 남기는 여행 저널</span></span><span class="mini-list__cat">앱</span></a></li>
             <li><a href="/projects/background-remover-app/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">B</span><span class="mini-list__text"><strong>Background Remover</strong><span>AI 온디바이스 배경 제거</span></span><span class="mini-list__cat">앱</span></a></li>
             <li><a href="/projects/mobile-app-template/home.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">M</span><span class="mini-list__text"><strong>Mobile Template</strong><span>모바일 앱 UI 템플릿</span></span><span class="mini-list__cat">UI</span></a></li>
             <li><a href="/projects/profile-card/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>Profile Card</strong><span>인터랙티브 프로필 카드</span></span><span class="mini-list__cat">UI</span></a></li>

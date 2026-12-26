@@ -632,6 +632,8 @@
         d += 'L' + pt(end);
       }
       dayEl.setAttribute('d', d);
+      // 해가 떠 있던 만큼 곡선 아래를 채운다(오늘 지금까지의 일조)
+      q('[data-sun-area]').setAttribute('d', d ? d + 'L' + x(end).toFixed(1) + ' ' + HZ + 'L' + x(rise).toFixed(1) + ' ' + HZ + 'Z' : '');
       var hx = Math.max(H0, Math.min(H1, n.h));
       dot.setAttribute('cx', x(hx).toFixed(1));
       dot.setAttribute('cy', y(solar(n.doy, hx).elev).toFixed(1));
