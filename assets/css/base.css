@@ -1,10 +1,10 @@
 /* ── 사이트 공용 기본값 ──
-   메인(/), 노트(/notes/), 404 가 함께 쓴다.
+   메인(/)과 404 가 함께 쓴다.
    색·글꼴·여백 값은 여기서만 정하고, 각 페이지 CSS 는 변수만 가져다 쓴다.
    빌드 없이 쓰려고 손으로 쓴 CSS. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;   /* 밝은 화면 하나로만 간다(다크 모드 없음) */
 
   /* 회색 단계 — 숫자가 클수록 진하다 */
   --gray-50:  #f9fafb;
@@ -52,25 +52,6 @@
   --header-h: 60px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg:          #17171c;
-    --surface:     #202027;
-    --surface-2:   #2c2c35;
-    --line:        #34343e;
-    --text-strong: #ffffff;
-    --text:        #e4e4e7;
-    --text-sub:    #a1a1aa;
-    --text-faint:  #7d7d87;
-    --accent:      #4c9aff;
-    --accent-hover: #6fb0ff;
-    --accent-soft: rgba(76, 154, 255, 0.14);
-    --header-bg:   rgba(23, 23, 28, 0.82);
-    /* 어두운 바탕에선 그림자가 묻혀서 더 진하게 */
-    --header-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.35);
-  }
 }
 
 @media (max-width: 640px) {
