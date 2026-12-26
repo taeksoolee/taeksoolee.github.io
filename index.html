@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#17171c" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
 
   <title>이택수 | 프론트엔드 개발자</title>
   <meta name="description" content="프론트엔드 개발자 이택수의 포트폴리오. AI 에이전트와 일하다 걸리는 지점을 도구로 만들고, 서버와 배포까지 직접 운영합니다.">
@@ -76,9 +75,8 @@
     <div class="site-header__inner">
       <a class="site-logo" href="/">Taeksoo</a>
       <nav class="site-nav" aria-label="주 메뉴">
-        <a href="#about">소개</a>
-        <a href="#projects">작업</a>
-        <a href="/notes/">노트</a>
+        <a href="/projects/resume/">이력서</a>
+        <a href="https://blog.taeksoolee.com" target="_blank" rel="noopener">블로그</a>
         <button type="button" class="nav-search" data-open-projects aria-haspopup="dialog" aria-controls="projects-dialog" title="전체 프로젝트 검색">
           <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
           <span class="nav-search__label">전체 프로젝트</span>
@@ -91,22 +89,58 @@
     </div>
   </header>
 
+  <!-- 이 페이지 목차 — 넓은 화면에서만 오른쪽에 뜬다. 지금 보는 섹션 표시는 home.js -->
+  <nav class="toc" aria-label="이 페이지 목차">
+    <a href="#top" data-toc="hero"><span>처음</span></a>
+    <a href="#about" data-toc="about"><span>소개</span></a>
+    <a href="#stats" data-toc="stats"><span>숫자로 보면</span></a>
+    <a href="#projects" data-toc="projects"><span>만든 것들</span></a>
+    <a href="#more" data-toc="more"><span>그 밖의 작업</span></a>
+    <a href="#contact" data-toc="contact"><span>연락하기</span></a>
+  </nav>
+
   <main id="main">
 
     <!-- ── 첫 화면 ── -->
-    <section class="hero">
-      <div class="wrap">
-        <p class="badge" data-reveal><span class="badge__dot" aria-hidden="true"></span>새로운 제안을 기다리고 있어요</p>
-        <h1 class="hero__title" data-reveal>쓰다가 불편하면,<br>직접 만듭니다.</h1>
-        <p class="hero__sub" data-reveal>
-          프론트엔드 개발자 이택수입니다.<br>
-          AI 에이전트와 일하다 걸리는 지점을 도구로 바꾸고,<br>
-          서버와 배포까지 직접 운영합니다.
-        </p>
-        <div class="hero__actions" data-reveal>
-          <a class="btn btn--primary" href="#projects">작업 보기</a>
-          <a class="btn btn--ghost" href="#about">소개</a>
+    <section class="hero" id="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <p class="badge" data-reveal><span class="badge__dot" aria-hidden="true"></span>새로운 제안을 기다리고 있어요</p>
+          <!-- 제목은 줄마다 가림막 아래에서 올라온다(처음 한 번, 움직임 줄이기면 끔) -->
+          <h1 class="hero__title"><span class="line"><span>쓰다가 불편하면,</span></span><span class="line"><span>직접 만듭니다.</span></span></h1>
+          <p class="hero__sub" data-reveal>
+            프론트엔드 개발자 이택수입니다.<br>
+            해줌에서 태양광 발전소를 묶는 VPP 운영 웹을 첫 커밋부터 만들고,<br>
+            쓰다가 불편한 건 도구로 만들어 씁니다.
+          </p>
+          <div class="hero__actions" data-reveal>
+            <a class="btn btn--primary" href="#projects">작업 보기</a>
+            <a class="btn btn--ghost" href="/projects/resume/">이력서</a>
+          </div>
         </div>
+
+        <!-- 지금 서울의 해 — 시계·해 고도·오늘의 해 궤적은 home.js 가 계산해 그린다.
+             일사량은 Open-Meteo 에서 받아 오고, 못 받으면 그 줄만 숨긴다. -->
+        <a class="sun" href="/projects/3d-page/portfoilo/" data-reveal data-sun aria-label="지금 서울의 해. 누르면 태양광 발전소의 하루를 3D로 봅니다">
+          <span class="sun__head">
+            <span class="sun__place">지금 서울</span>
+            <time class="sun__clock" data-sun-clock>--:--:--</time>
+          </span>
+          <svg class="sun__chart" viewBox="0 0 320 132" aria-hidden="true">
+            <line class="sun__horizon" x1="0" x2="320" y1="96" y2="96"/>
+            <path class="sun__path" data-sun-path d=""/>
+            <path class="sun__day" data-sun-day d=""/>
+            <circle class="sun__dot" data-sun-dot cx="-20" cy="-20" r="6"/>
+            <g class="sun__ticks" data-sun-ticks></g>
+          </svg>
+          <span class="sun__facts" aria-hidden="true">
+            <span><em>해 고도</em><b data-sun-elev>-</b></span>
+            <span><em>해 뜨고 지는 시각</em><b data-sun-rise>-</b></span>
+            <span data-sun-wx hidden><em>일사량 · 기온</em><b data-sun-rad>-</b></span>
+            <span data-sun-wx hidden><em>1kW 패널이면 지금</em><b data-sun-kw>-</b></span>
+          </span>
+          <span class="sun__more">발전소의 하루를 3D로 보기 <span aria-hidden="true">→</span></span>
+        </a>
       </div>
     </section>
 
@@ -125,8 +159,8 @@
               </div>
             </div>
             <p class="profile__bio">
-              AI 에이전트로 일하다 불편한 게 보이면 도구로 만들어 씁니다.
-              aiw와 sync-tmp 둘 다 그렇게 나왔습니다.
+              해줌에서 태양광 VPP 운영 웹 해줌V를 첫 커밋부터 만들고 있습니다.
+              AI 에이전트로 일하다 불편한 게 보이면 도구로 만들어 씁니다. AI Workflow와 sync-tmp가 그렇게 나왔습니다.
               프론트엔드가 주력이지만 서버와 배포까지 직접 굴립니다.
             </p>
             <dl class="profile__facts">
@@ -136,11 +170,11 @@
               </div>
               <div>
                 <dt>이메일</dt>
-                <dd><a href="mailto:leets1490@gmail.com">leets1490@gmail.com</a></dd>
+                <dd><a href="mailto:leets1490@gmail.com">leets1490@gmail.com</a> <button type="button" class="copy" data-copy="leets1490@gmail.com" aria-label="이메일 주소 복사"><span>복사</span><span aria-hidden="true">복사됨</span></button></dd>
               </div>
               <div>
                 <dt>관심 분야</dt>
-                <dd>웹 · 앱 · 개발 도구</dd>
+                <dd>에너지 · 관제 화면 · 개발 도구</dd>
               </div>
             </dl>
           </article>
@@ -148,12 +182,14 @@
           <article class="card" data-reveal>
             <h3 class="card__title">주로 쓰는 기술</h3>
             <ul class="tags tags--lg">
-              <li>React</li>
-              <li>Next.js</li>
+              <li>Vue 3</li>
               <li>TypeScript</li>
+              <li>TanStack Query</li>
+              <li>React · Next.js</li>
+              <li>Hono</li>
+              <li>Cloudflare Workers</li>
+              <li>Playwright</li>
               <li>Three.js</li>
-              <li>GSAP</li>
-              <li>Flutter</li>
             </ul>
           </article>
 
@@ -184,33 +220,45 @@
             </ul>
           </article>
         </div>
+
+        <!-- GitHub 지난 1년 활동 — 받아 오면 보인다(못 받으면 숨긴 채로 둔다) -->
+        <article class="card gh" data-gh hidden>
+          <div class="gh__head">
+            <h3 class="card__title">GitHub 지난 1년</h3>
+            <p class="gh__total"><b data-gh-total>-</b>번 기여</p>
+          </div>
+          <div class="gh__grid" data-gh-grid role="img" aria-label="지난 1년 GitHub 활동 격자"></div>
+          <p class="gh__note">비공개 저장소 활동이 섞여 있습니다 · <a href="https://github.com/taeksoolee" target="_blank" rel="noopener">github.com/taeksoolee</a></p>
+        </article>
       </div>
     </section>
 
     <!-- ── 숫자로 보면 ── -->
-    <section class="section section--tight" aria-labelledby="stats-title">
+    <section class="section section--tight" id="stats" aria-labelledby="stats-title">
       <div class="wrap">
         <h2 class="section__title" id="stats-title" data-reveal>숫자로 보면</h2>
+        <!-- npm 숫자와 서버 상태는 home.js 가 실제 값으로 바꾼다. 마크업 숫자는 못 받았을 때 보이는 값. -->
         <ul class="stats" data-reveal>
           <li class="stat">
             <p class="stat__label">프론트엔드 개발 경력</p>
-            <p class="stat__value"><span data-count="3">3</span>년+</p>
-            <p class="stat__desc">2022년부터</p>
-          </li>
-          <li class="stat">
-            <p class="stat__label">공개한 프로젝트</p>
-            <p class="stat__value"><span data-count="8">8</span>개</p>
-            <p class="stat__desc">아래 ‘만든 것들’에 모두 있어요</p>
+            <p class="stat__value"><span data-count="6">6</span>년+</p>
+            <p class="stat__desc">2020년부터 · 해줌 2022년부터</p>
           </li>
           <li class="stat">
             <p class="stat__label">npm 패키지</p>
-            <p class="stat__value"><span data-count="2">2</span>개</p>
-            <p class="stat__desc">aiw · sync-tmp-mcp</p>
+            <p class="stat__value"><span data-count="6" data-npm-count>6</span>개</p>
+            <p class="stat__desc">onsaemiro · ai-workflow · sync-tmp-mcp 등</p>
+          </li>
+          <li class="stat">
+            <p class="stat__label">npm 지난달 다운로드</p>
+            <p class="stat__value"><span data-count="0" data-npm-dl>-</span></p>
+            <p class="stat__desc" data-npm-dl-note>npm 공개 통계</p>
           </li>
           <li class="stat">
             <p class="stat__label">직접 운영하는 서버</p>
             <p class="stat__value"><span data-count="3">3</span>대</p>
             <p class="stat__desc">API · 시그널링 · 동기화</p>
+            <p class="stat__live" data-live hidden></p>
           </li>
         </ul>
       </div>
@@ -222,16 +270,76 @@
       <div class="wrap">
         <div class="section__head" data-reveal>
           <h2 class="section__title" id="projects-title">만든 것들</h2>
-          <p class="section__lead">2022년부터 만든 것 중 8개를 골랐습니다.</p>
+          <p class="section__lead">본업 해줌V, 그리고 따로 만든 것 중 11개를 골랐습니다.</p>
         </div>
+
+        <!-- 본업 — 사내 화면이라 캡처 대신 관제 화면을 줄여 그린 도식 -->
+        <article class="case" data-reveal>
+          <div class="case__body">
+            <p class="project__cat">본업 · 해줌 · 2023 – 현재</p>
+            <h3 class="case__title">해줌V</h3>
+            <p class="case__desc">흩어진 태양광 발전소를 묶어 입찰·정산·제어·자원 관리를 한 곳에서 하는 VPP 운영 웹입니다. 사내용 프론트엔드를 첫 커밋부터 혼자 세워 2023년 12월에 운영 배포했고, 발전소 소유주용 고객 웹도 직접 세웠습니다.</p>
+            <ul class="case__facts">
+              <li><b>60→365</b><span>유닛 테스트 파일</span></li>
+              <li><b>1.8만 줄</b><span>통합 관제 개편 때 걷어 낸 옛 코드</span></li>
+              <li><b>1개</b><span>탭마다 열리던 실시간 연결을 SharedWorker 하나로</span></li>
+            </ul>
+            <p class="case__stack">Vue 3 · TypeScript · Pinia · TanStack Query · ant-design-vue · Highcharts · Playwright</p>
+          </div>
+          <figure class="case__fig" aria-hidden="true">
+            <svg viewBox="0 0 360 240">
+              <rect class="cf-frame" x="0.5" y="0.5" width="359" height="239" rx="12"/>
+              <rect class="cf-side" x="0.5" y="0.5" width="64" height="239" rx="12"/>
+              <g class="cf-nav"><rect x="14" y="22" width="36" height="6" rx="3"/><rect x="14" y="40" width="28" height="6" rx="3"/><rect x="14" y="58" width="32" height="6" rx="3"/><rect x="14" y="76" width="24" height="6" rx="3"/></g>
+              <g class="cf-kpi"><rect x="80" y="18" width="80" height="44" rx="8"/><rect x="170" y="18" width="80" height="44" rx="8"/><rect x="260" y="18" width="84" height="44" rx="8"/></g>
+              <g class="cf-kpi-t"><rect x="90" y="30" width="34" height="5" rx="2.5"/><rect x="90" y="44" width="52" height="9" rx="3"/><rect x="180" y="30" width="30" height="5" rx="2.5"/><rect x="180" y="44" width="46" height="9" rx="3"/><rect x="270" y="30" width="38" height="5" rx="2.5"/><rect x="270" y="44" width="56" height="9" rx="3"/></g>
+              <rect class="cf-panel" x="80" y="74" width="264" height="150" rx="8"/>
+              <g class="cf-grid"><line x1="96" x2="330" y1="104" y2="104"/><line x1="96" x2="330" y1="136" y2="136"/><line x1="96" x2="330" y1="168" y2="168"/><line x1="96" x2="330" y1="200" y2="200"/></g>
+              <g class="cf-bars"><rect x="104" y="184" width="10" height="16"/><rect x="122" y="176" width="10" height="24"/><rect x="140" y="160" width="10" height="40"/><rect x="158" y="140" width="10" height="60"/><rect x="176" y="126" width="10" height="74"/><rect x="194" y="120" width="10" height="80"/><rect x="212" y="124" width="10" height="76"/><rect x="230" y="138" width="10" height="62"/><rect x="248" y="156" width="10" height="44"/><rect x="266" y="174" width="10" height="26"/><rect x="284" y="186" width="10" height="14"/></g>
+              <path class="cf-line" d="M96 198 C 130 196, 150 150, 180 124 S 230 104, 250 140 S 300 196, 330 198"/>
+              <circle class="cf-now" cx="214" cy="118" r="4"/>
+            </svg>
+          </figure>
+        </article>
 
         <ul class="projects">
           <li data-reveal>
-            <a class="project" href="/ai-workflow/" target="_blank" rel="noopener">
+            <a class="project" href="https://hedge-escape.taeksoolee.com" data-repo="hedge-escape" data-updated="2026-12-20T15:13:05+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/hedge-escape-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">게임<span class="project__updated"><time class="project__time" datetime="2026-12-20T15:13:05+09:00">2026.12.20 15:13</time> 업데이트</span></p>
+              <h3 class="project__title">Hedge Escape</h3>
+              <p class="project__desc">생울타리 미로에 직접 들어간 듯한 3D 미로 탈출 웹 게임입니다. 허브 신전에서 테마 관문을 지나 11개 테마의 미로를 고르고, 설치 없이 PC·모바일 브라우저에서 바로 플레이합니다. 1인칭·3인칭 시점과 캐릭터 꾸미기가 있습니다.</p>
+              <ul class="tags">
+                <li>React Three Fiber</li><li>Three.js</li><li>Zustand</li><li>Vite</li>
+      
+        </ul>
+              <p class="project__meta"><span>Cloudflare</span><span class="project__host">hedge-escape.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://eagle-eye.taeksoolee.com" data-repo="eagle-eye" data-updated="2026-12-26T16:42:50+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/eagle-eye-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">모바일 앱 · 웹 알파<span class="project__updated"><time class="project__time" datetime="2026-12-26T16:42:50+09:00">2026.12.26 16:42</time> 업데이트</span></p>
+              <h3 class="project__title">눈썰미 탐정</h3>
+              <p class="project__desc">AI가 계속 새 문제를 만들어 주는 틀린 그림·숨은 그림 찾기 앱입니다. Android·iOS 출시가 목표이고, 지금은 Flutter 웹 빌드로 알파판을 먼저 열어 두었습니다. 문제 생성 배치, API, 관리자 웹까지 한 저장소에서 만들고 무료 한도 안에서 돌립니다.</p>
+              <ul class="tags">
+                <li>Flutter</li><li>Hono</li><li>Workers AI</li><li>Svelte 5</li>
+              </ul>
+              <p class="project__meta"><span>Cloudflare Workers · D1 · R2</span><span class="project__host">eagle-eye.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://taeksoolee.com/ai-workflow/" data-repo="ai-workflow" data-updated="2026-09-26T01:35:08+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/docs-common-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">CLI 도구</p>
+              <p class="project__cat">CLI 도구<span class="project__updated"><time class="project__time" datetime="2026-09-26T01:35:08+09:00">2026.09.26 01:35</time> 업데이트</span></p>
               <h3 class="project__title">AI Workflow</h3>
               <p class="project__desc">Claude Code, Cursor, Copilot, Codex 등 AI 에이전트 도구 10종의 규칙과 스킬, MCP 설정을 <code>.ai-workflow/</code> 한 곳에서 관리하는 CLI입니다. 원본은 한 곳에만 두고, 도구별 설정 파일은 전부 여기서 만들어 냅니다.</p>
               <ul class="tags">
@@ -242,26 +350,26 @@
           </li>
 
           <li data-reveal>
-            <a class="project" href="https://sync-tmp.taeksoolee.com" target="_blank" rel="noopener">
+            <a class="project" href="https://sync-tmp.taeksoolee.com" data-repo="sync-tmp" data-updated="2026-09-30T22:19:00+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
-                <img src="/images/projects/sync-tmp-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+                <img src="/images/projects/sync-tmp-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">MCP 서버</p>
+              <p class="project__cat">MCP 서버<span class="project__updated"><time class="project__time" datetime="2026-09-30T22:19:00+09:00">2026.09.30 22:19</time> 업데이트</span></p>
               <h3 class="project__title">sync-tmp</h3>
               <p class="project__desc">AI와 작업하며 <code>tmp/</code>에 쌓인 맥락(조사 노트·계획·중간 산출물)을 다른 PC로 옮겨 주는 MCP 서버입니다. push할 때마다 출발 버전을 함께 보내 오래된 PC가 덮어쓰지 못하게 막고, 원래 있던 <code>tmp/</code>는 그대로 둡니다.</p>
               <ul class="tags">
-                <li>MCP</li><li>Node.js</li><li>Zod</li><li>npm package</li>
+                <li>Hono</li><li>Drizzle</li><li>Zod</li><li>MCP SDK</li>
               </ul>
               <p class="project__meta"><span>Cloudflare Workers</span><span class="project__host">sync-tmp.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
 
           <li data-reveal>
-            <a class="project" href="https://3d-tetris.taeksoolee.com" target="_blank" rel="noopener">
+            <a class="project" href="https://3d-tetris.taeksoolee.com" data-repo="3d-tetris" data-updated="2026-06-07T00:28:29+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/3d-tetris-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">게임</p>
+              <p class="project__cat">게임<span class="project__updated"><time class="project__time" datetime="2026-06-07T00:28:29+09:00">2026.06.07 00:28</time> 업데이트</span></p>
               <h3 class="project__title">3D Tetris</h3>
               <p class="project__desc">Three.js로 만든 3D 테트리스입니다. PeerJS(WebRTC) 데이터 채널로 1:1 대전을 붙였고, 시그널링 서버는 직접 운영합니다. 카메라를 돌리고 당겨 쌓인 블록을 입체로 볼 수 있습니다.</p>
               <ul class="tags">
@@ -272,84 +380,99 @@
           </li>
 
           <li data-reveal>
-            <a class="project" href="https://sijangajang.taeksoolee.com" target="_blank" rel="noopener">
+            <a class="project" href="https://sijangajang.taeksoolee.com" data-repo="sijangajang" data-updated="2026-10-24T17:05:42+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/sijangajang-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">모바일 앱</p>
+              <p class="project__cat">모바일 앱<span class="project__updated"><time class="project__time" datetime="2026-10-24T17:05:42+09:00">2026.10.24 17:05</time> 업데이트</span></p>
               <h3 class="project__title">시장가장</h3>
               <p class="project__desc">시장에서 본 가격을 그 자리에서 적어 두고 시장별로 비교하는 장보기 도구입니다. Flutter로 만든 설치형 웹앱(PWA)이고, 가격·시장·장보기 목록을 다루는 REST API 서버도 OpenAPI 문서와 함께 직접 운영합니다. 네이티브 앱은 출시를 준비하고 있습니다.</p>
               <ul class="tags">
-                <li>Flutter</li><li>Dart</li><li>Isar</li><li>PWA</li><li>Next.js</li>
+                <li>Flutter</li><li>Riverpod</li><li>Hono</li><li>Drizzle</li><li>Next.js</li>
               </ul>
               <p class="project__meta"><span>Cloudflare</span><span class="project__host">sijangajang.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
 
           <li data-reveal>
-            <a class="project" href="/projects/3d-page/portfoilo/" target="_blank" rel="noopener">
+            <a class="project" href="/projects/3d-page/portfoilo/" data-repo="taeksoolee.github.io:projects/3d-page" data-updated="2026-12-26T17:00:52+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
-                <img src="/images/projects/3d-portfolio-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+                <img src="/images/projects/3d-portfolio-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">데모</p>
-              <h3 class="project__title">3D Portfolio</h3>
-              <p class="project__desc">Three.js와 GSAP ScrollTrigger로 만든 3D 스크롤 포트폴리오 데모입니다. 화면에 고정된 3D 캔버스 배경 위에 유리 질감 카드와 네온 빛 효과를 얹었습니다.</p>
+              <p class="project__cat">데모<span class="project__updated"><time class="project__time" datetime="2026-12-26T17:00:52+09:00">2026.12.26 17:00</time> 업데이트</span></p>
+              <h3 class="project__title">하루의 태양</h3>
+              <p class="project__desc">스크롤하면 새벽부터 밤까지 태양광 발전소의 하루가 흐르는 3D 포트폴리오입니다. 해를 따라 패널이 돌고 발전량 곡선이 관제 화면처럼 시각을 따라가며, 밤이 되면 발전소 위로 솟구쳐 한반도와 지구로 멀어집니다.</p>
               <ul class="tags">
-                <li>Three.js</li><li>GSAP</li><li>ScrollTrigger</li><li>WebGL</li>
+                <li>Three.js</li><li>WebGL</li><li>GLSL</li><li>SVG</li>
               </ul>
               <p class="project__meta"><span>GitHub Pages</span><span class="project__host">taeksoolee.com/projects/3d-page/portfoilo/<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
 
           <li data-reveal>
-            <a class="project" href="https://blog.taeksoolee.com" target="_blank" rel="noopener">
+            <a class="project" href="https://blog.taeksoolee.com" data-repo="astro-blog" data-updated="2026-12-26T16:55:46+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
-                <img src="/images/projects/blog-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
+                <img src="/images/projects/blog-thumb-3.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">블로그</p>
-              <h3 class="project__title">My Blog</h3>
-              <p class="project__desc">개인 기술 블로그입니다. 웹 개발과 프로젝트를 하며 알게 된 것을 적고, 글은 AI와 함께 씁니다.</p>
+              <p class="project__cat">블로그<span class="project__updated"><time class="project__time" datetime="2026-12-26T16:55:46+09:00">2026.12.26 16:55</time> 업데이트</span></p>
+              <h3 class="project__title">TSL. 블로그</h3>
+              <p class="project__desc">개인 기술 블로그입니다. 웹 개발과 프로젝트를 하며 알게 된 것을 적고, 연구 카테고리에는 같은 앱을 AI 에이전트로 네 프레임워크에서 만들어 비교한 실험을 올렸습니다.</p>
               <ul class="tags">
-                <li>Astro</li><li>Tailwind CSS</li><li>htmx</li><li>Cloudflare Pages</li><li>Cloudflare D1</li>
+                <li>Astro</li><li>MDX</li><li>Tailwind CSS</li><li>htmx</li><li>Cloudflare D1</li>
               </ul>
-              <p class="project__meta"><span>Cloudflare</span><span class="project__host">blog.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+              <p class="project__meta"><span>Cloudflare Workers</span><span class="project__host">blog.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
 
           <li data-reveal>
-            <a class="project" href="https://evcaro.taeksoolee.com" target="_blank" rel="noopener">
+            <a class="project" href="https://evcaro.taeksoolee.com" data-repo="evcaro" data-updated="2026-12-25T20:01:17+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/evcaro-thumb-2.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">PWA</p>
+              <p class="project__cat">PWA<span class="project__updated"><time class="project__time" datetime="2026-12-25T20:01:17+09:00">2026.12.25 20:01</time> 업데이트</span></p>
               <h3 class="project__title">Evcaro</h3>
               <p class="project__desc">전기차 보조금을 조회하는 PWA입니다. 여러 곳에 흩어진 공공 데이터를 모아 지역별 보조금, 남은 대수, 예상 차량 가격을 보여 줍니다. 전체를 다시 만들면서 Next.js + PocketBase 구성으로 바꿨습니다.</p>
               <ul class="tags">
-                <li>Next.js</li><li>React</li><li>Tailwind CSS</li><li>PocketBase</li>
+                <li>Next.js</li><li>TanStack Query</li><li>PocketBase</li><li>Puppeteer</li>
               </ul>
               <p class="project__meta"><span>Vercel · GitHub Actions</span><span class="project__host">evcaro.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
 
           <li data-reveal>
-            <a class="project" href="https://jumpfit.taeksoolee.com" target="_blank" rel="noopener">
+            <a class="project" href="https://jumpfit.taeksoolee.com" data-repo="jumpfit" data-updated="2026-03-20T15:58:30+09:00" target="_blank" rel="noopener">
               <div class="project__thumb">
                 <img src="/images/projects/jumpfit-thumb-3.jpg" alt="" width="1600" height="900" loading="lazy">
               </div>
-              <p class="project__cat">SaaS</p>
+              <p class="project__cat">SaaS<span class="project__updated"><time class="project__time" datetime="2026-03-20T15:58:30+09:00">2026.03.20 15:58</time> 업데이트</span></p>
               <h3 class="project__title">JumpFit</h3>
               <p class="project__desc">피트니스 센터의 예약과 일정을 한곳에서 관리하는 B2B 솔루션입니다.</p>
               <ul class="tags">
-                <li>React</li><li>Tailwind CSS</li><li>Next.js</li><li>Django</li><li>DRF</li><li>Docker</li><li>Postgres</li>
+                <li>Next.js</li><li>React</li><li>Tailwind CSS</li><li>Django</li><li>Docker</li>
               </ul>
               <p class="project__meta"><span>Vercel · render.io · Neon</span><span class="project__host">jumpfit.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
+            </a>
+          </li>
+
+          <li data-reveal>
+            <a class="project" href="https://clock-pet.taeksoolee.com" data-repo="clock-pet" data-updated="2026-10-19T09:25:40+09:00" target="_blank" rel="noopener">
+              <div class="project__thumb">
+                <img src="/images/projects/clock-pet-thumb.jpg" alt="" width="1600" height="900" loading="lazy">
+              </div>
+              <p class="project__cat">PWA<span class="project__updated"><time class="project__time" datetime="2026-10-19T09:25:40+09:00">2026.10.19 09:25</time> 업데이트</span></p>
+              <h3 class="project__title">Clock Pet</h3>
+              <p class="project__desc">아이폰 상태 바 시계에 초가 없어서 만든 작은 시계 PWA입니다. 초 단위 시계 옆의 고양이가 매 분 마지막 몇 초엔 들썩이고, 정각엔 축하하고, 밤엔 꾸벅꾸벅 좁니다.</p>
+              <ul class="tags">
+                <li>TypeScript</li><li>Vite</li><li>PWA</li>
+              </ul>
+              <p class="project__meta"><span>GitHub Pages</span><span class="project__host">clock-pet.taeksoolee.com<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></p>
             </a>
           </li>
         </ul>
 
         <!-- 그 밖의 작업 — 전체 프로젝트 검색 창에 있는 20개 중 위 카드에 없는 것.
              JS 없이도 보이도록 HTML 로 둔다. -->
-        <div class="more" data-reveal>
+        <div class="more" id="more" data-reveal>
           <div class="more__head">
             <h3 class="more__title">그 밖의 작업</h3>
             <button type="button" class="more__open" data-open-projects aria-haspopup="dialog" aria-controls="projects-dialog">
@@ -358,6 +481,7 @@
             </button>
           </div>
           <ul class="mini-list">
+            <li><a href="https://traveler.taeksoolee.com" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">T</span><span class="mini-list__text"><strong>Traveler</strong><span>여행 일정·예약·기록을 남기는 여행 저널</span></span><span class="mini-list__cat">앱</span></a></li>
             <li><a href="/projects/background-remover-app/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">B</span><span class="mini-list__text"><strong>Background Remover</strong><span>AI 온디바이스 배경 제거</span></span><span class="mini-list__cat">앱</span></a></li>
             <li><a href="/projects/mobile-app-template/home.html" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">M</span><span class="mini-list__text"><strong>Mobile Template</strong><span>모바일 앱 UI 템플릿</span></span><span class="mini-list__cat">UI</span></a></li>
             <li><a href="/projects/profile-card/" target="_blank" rel="noopener"><span class="mini-list__mark" aria-hidden="true">P</span><span class="mini-list__text"><strong>Profile Card</strong><span>인터랙티브 프로필 카드</span></span><span class="mini-list__cat">UI</span></a></li>
@@ -390,6 +514,7 @@
                 <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-mail"/></svg>
                 leets1490@gmail.com
               </a>
+              <button type="button" class="copy" data-copy="leets1490@gmail.com" aria-label="이메일 주소 복사"><span>복사</span><span aria-hidden="true">복사됨</span></button>
             </li>
             <li>
               <a href="https://github.com/taeksoolee" target="_blank" rel="noopener">
@@ -436,9 +561,38 @@
   <footer class="site-footer">
     <div class="wrap site-footer__inner">
       <p>© <span data-year>2026</span> 이택수 Taeksoo Lee</p>
-      <a href="#top">맨 위로</a>
+      <p class="site-footer__updated" data-last-commit hidden></p>
+      <p class="site-footer__keys"><button type="button" class="link-btn" data-open-keys>단축키 <kbd>?</kbd></button> · <a href="#top">맨 위로</a></p>
     </div>
   </footer>
+
+  <!-- ── 단축키 도움말 (?) ── -->
+  <dialog class="keys" id="keys-dialog" aria-labelledby="keys-title">
+    <div class="keys__panel">
+      <h2 class="keys__title" id="keys-title">단축키</h2>
+      <dl class="keys__list">
+        <div><dt><kbd data-shortcut>⌘K</kbd></dt><dd>검색 · 바로 가기</dd></div>
+        <div><dt><kbd>/</kbd></dt><dd>검색 열기</dd></div>
+        <div><dt><kbd>G</kbd> <kbd>A</kbd></dt><dd>소개로</dd></div>
+        <div><dt><kbd>G</kbd> <kbd>W</kbd></dt><dd>만든 것들로</dd></div>
+        <div><dt><kbd>G</kbd> <kbd>C</kbd></dt><dd>연락하기로</dd></div>
+        <div><dt><kbd>E</kbd></dt><dd>이메일 주소 복사</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>이 창 열고 닫기</dd></div>
+      </dl>
+      <form method="dialog"><button class="btn btn--ghost keys__close">닫기</button></form>
+    </div>
+  </dialog>
+
+  <!-- 로고 우클릭 메뉴 -->
+  <div class="logo-menu" id="logo-menu" popover>
+    <button type="button" data-copy="leets1490@gmail.com">이메일 주소 복사</button>
+    <a href="/projects/resume/">이력서</a>
+    <a href="/projects/3d-page/portfoilo/">하루의 태양 (3D)</a>
+    <a href="https://github.com/taeksoolee/taeksoolee.github.io" target="_blank" rel="noopener">이 사이트 소스 ↗</a>
+  </div>
+
+  <!-- 짧은 알림(복사됨 등) -->
+  <p class="toast" data-toast role="status" aria-live="polite"></p>
 
   <!-- ── 전체 프로젝트 검색 창 (⌘K / Ctrl+K) ──
        목록은 home.js 가 그린다. -->
@@ -447,7 +601,7 @@
       <h2 class="sr-only" id="palette-title">전체 프로젝트</h2>
       <div class="palette__search">
         <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg>
-        <input class="palette__input" type="text" placeholder="프로젝트 검색" autocomplete="off" spellcheck="false" aria-label="프로젝트 검색" aria-controls="palette-list">
+        <input class="palette__input" type="text" placeholder="프로젝트 검색 · 초성도 돼요 (ㅅㅈㄱㅈ)" autocomplete="off" spellcheck="false" aria-label="프로젝트 검색" aria-controls="palette-list">
         <button type="button" class="palette__close" data-close-projects aria-label="닫기">
           <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-close"/></svg>
         </button>

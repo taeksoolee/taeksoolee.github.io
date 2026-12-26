@@ -492,6 +492,252 @@
 .palette__item.is-active .mini-list__mark { background: var(--accent-soft); color: var(--accent); }
 .palette__empty { padding: 40px 0; text-align: center; color: var(--text-faint); }
 
+/* ── 첫 화면: 글 + 지금 서울의 해 ── */
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 56px;
+  align-items: end;
+}
+/* 제목 줄이 가림막 아래에서 올라온다 — html.js-reveal 은 움직임 줄이기면 안 붙는다 */
+.hero__title .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.hero__title .line > span { display: block; }
+html.js-reveal .hero__title .line > span { transform: translateY(108%); animation: line-up 0.95s var(--ease-out) 0.05s forwards; }
+html.js-reveal .hero__title .line + .line > span { animation-delay: 0.14s; }
+@keyframes line-up { to { transform: none; } }
+
+.sun {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 20px 22px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  transition: background 0.2s ease;
+}
+.sun:hover { background: var(--surface-2); }
+.sun__head { display: flex; justify-content: space-between; align-items: baseline; }
+.sun__place { font-size: 14px; font-weight: 600; color: var(--text-sub); }
+.sun__clock { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--text-strong); }
+.sun__chart { display: block; width: 100%; height: auto; overflow: visible; }
+.sun__horizon { stroke: var(--gray-300); stroke-width: 1; }
+.sun__path { fill: none; stroke: var(--gray-300); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.sun__day { fill: none; stroke: #f59f00; stroke-width: 2.5; stroke-linecap: round; }
+.sun__dot { fill: #f59f00; stroke: var(--surface); stroke-width: 3; transition: cx 0.6s var(--ease-out), cy 0.6s var(--ease-out); }
+.sun__ticks text { font-size: 10px; fill: var(--text-faint); font-variant-numeric: tabular-nums; }
+.sun__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.sun__facts > span { display: flex; flex-direction: column; gap: 2px; }
+.sun__facts > span[hidden] { display: none; }
+.sun__facts em { font-style: normal; font-size: 12px; color: var(--text-faint); }
+.sun__facts b { font-size: 15px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.sun__more { font-size: 13px; font-weight: 600; color: var(--accent); }
+.sun__more span { display: inline-block; transition: transform 0.2s var(--ease-out); }
+.sun:hover .sun__more span { transform: translateX(3px); }
+
+/* ── GitHub 지난 1년 ── */
+.gh { margin-top: 16px; padding: 28px 32px; }
+.gh[hidden] { display: none; }
+.gh__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.gh__head .card__title { margin-bottom: 0; }
+.gh__total { font-size: 14px; color: var(--text-sub); }
+.gh__total b { font-size: 20px; font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; margin-right: 2px; }
+.gh__grid {
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(9px, 1fr);
+  gap: 3px; margin-top: 18px; padding-bottom: 4px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.gh__grid::-webkit-scrollbar { display: none; }
+.gh__grid i { aspect-ratio: 1; border-radius: 3px; background: var(--gray-200); }
+.gh__grid i[data-l="1"] { background: #c9dfff; }
+.gh__grid i[data-l="2"] { background: #8dbbff; }
+.gh__grid i[data-l="3"] { background: #4b93f7; }
+.gh__grid i[data-l="4"] { background: #1b64da; }
+.gh__note { margin-top: 12px; font-size: 13px; color: var(--text-faint); }
+.gh__note a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── 숫자 칸: 실제 상태 ── */
+.stat__live { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.stat__live[hidden] { display: none; }
+.stat__live i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--gray-400); vertical-align: 1px; }
+.stat__live i.is-up { background: #12b886; box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.15); }
+
+/* ── 본업: 해줌V ── */
+.case {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 44px; align-items: center;
+  padding: 40px;
+  margin-bottom: 64px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.case__title { margin-top: 4px; font-size: 34px; font-weight: 800; line-height: 1.2; letter-spacing: -0.035em; color: var(--text-strong); }
+.case__desc { margin-top: 14px; font-size: 17px; line-height: 1.7; color: var(--text); }
+.case__facts { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+.case__facts li { padding-top: 14px; border-top: 1px solid var(--gray-300); }
+.case__facts b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.case__facts span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--text-sub); }
+.case__stack { margin-top: 22px; font-size: 13px; color: var(--text-faint); }
+.case__fig svg { display: block; width: 100%; height: auto; }
+.cf-frame { fill: var(--bg); stroke: var(--gray-200); }
+.cf-side { fill: var(--gray-50); stroke: var(--gray-200); }
+.cf-nav rect { fill: var(--gray-200); }
+.cf-nav rect:first-child { fill: var(--accent); }
+.cf-kpi rect { fill: var(--gray-50); stroke: var(--gray-200); }
+.cf-kpi-t rect { fill: var(--gray-200); }
+.cf-kpi-t rect:nth-child(even) { fill: var(--gray-700); }
+.cf-panel { fill: none; stroke: var(--gray-200); }
+.cf-grid line { stroke: var(--gray-100); }
+.cf-bars rect { fill: var(--blue-soft); }
+.cf-line { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 0; }
+.cf-now { fill: var(--accent); stroke: var(--bg); stroke-width: 2.5; }
+html.js-reveal .case:not(.is-in) .cf-line { stroke-dashoffset: 420; }
+html.js-reveal .case.is-in .cf-line { transition: stroke-dashoffset 1.6s var(--ease-out) 0.2s; }
+
+/* ── 복사 버튼 — 누르면 "복사됨"이 아래에서 밀고 올라온다 ── */
+.copy {
+  display: inline-grid; vertical-align: middle;
+  height: 26px; overflow: hidden;
+  margin-left: 6px; padding: 0 9px;
+  border: 0; border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text-sub);
+  font: 600 12px/26px var(--font-sans);
+  cursor: pointer;
+}
+.copy:hover { color: var(--text); }
+.copy span { grid-area: 1 / 1; transition: transform 0.28s var(--ease-out); }
+.copy span + span { transform: translateY(100%); color: var(--accent); }
+.copy.is-copied span:first-child { transform: translateY(-100%); }
+.copy.is-copied span + span { transform: none; }
+.contact__links li { display: flex; align-items: center; }
+.profile__facts dd .copy { margin-left: 8px; }
+
+/* ── 하나에 올리면 나머지는 흐려진다 ── */
+@media (hover: hover) {
+  .mini-list a, .projects .project { transition: opacity 0.2s ease, background 0.15s ease; }
+  .mini-list:has(a:hover) a:not(:hover) { opacity: 0.45; }
+  .projects:has(.project:hover) .project:not(:hover) { opacity: 0.55; }
+}
+.mini-list:has(a:focus-visible) a:not(:focus-visible) { opacity: 0.45; }
+
+/* ── 이 페이지 목차 (넓은 화면 오른쪽) ── */
+.toc {
+  position: fixed; right: 28px; top: 50%; z-index: 40;
+  display: none; flex-direction: column; align-items: flex-end; gap: 12px;
+  transform: translateY(-50%);
+}
+@media (min-width: 1240px) { .toc { display: flex; } }
+.toc a { display: flex; align-items: center; gap: 10px; padding: 2px 0; font-size: 12px; font-weight: 600; color: var(--text-faint); }
+.toc a::after { content: ""; width: 14px; height: 2px; border-radius: 2px; background: var(--gray-300); transition: width 0.2s var(--ease-out), background 0.2s ease; }
+.toc a span { opacity: 0; transform: translateX(4px); transition: opacity 0.2s ease, transform 0.2s var(--ease-out); white-space: nowrap; }
+.toc:hover a span, .toc a:focus-visible span, .toc a.is-active span { opacity: 1; transform: none; }
+.toc a:hover { color: var(--text); }
+.toc a.is-active { color: var(--text-strong); }
+.toc a.is-active::after { width: 26px; background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .toc a::after, .toc a span { transition: none; } }
+
+/* ── 카드 업데이트 날짜 ── */
+.project__updated { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.project__updated::before { content: "·"; margin-right: 8px; }
+
+/* ── 썸네일에 올리면 도면 십자 표시 ── */
+.project__thumb::before {
+  content: "";
+  position: absolute; inset: 12px; z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  mix-blend-mode: difference;
+  --c: rgba(255, 255, 255, 0.9);
+  background:
+    linear-gradient(var(--c), var(--c)) left top / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) left top / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 1.5px 14px no-repeat;
+}
+.project:hover .project__thumb::before, .project:focus-visible .project__thumb::before { opacity: 1; }
+
+/* ── 바닥글 보충 ── */
+.site-footer__updated { font-size: 13px; }
+.site-footer__updated a { color: var(--text-sub); }
+.site-footer__keys { white-space: nowrap; }
+.link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.link-btn:hover { color: var(--text); }
+
+kbd {
+  display: inline-block; min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  box-shadow: inset 0 -1px 0 var(--gray-300);
+  font: 600 12px/1.5 var(--font-sans);
+  color: var(--text);
+  text-align: center;
+}
+
+/* ── 단축키 도움말 ── */
+.keys { margin: auto; padding: 0; border: 0; background: transparent; }
+.keys::backdrop { background: rgba(25, 31, 40, 0.35); }
+.keys__panel { width: min(400px, calc(100vw - 32px)); padding: 28px; border-radius: 20px; background: var(--bg); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18); }
+.keys__title { font-size: 20px; font-weight: 700; color: var(--text-strong); }
+.keys__list { display: grid; gap: 10px; margin-top: 18px; }
+.keys__list div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.keys__list dd { font-size: 14px; color: var(--text-sub); }
+.keys__close { width: 100%; margin-top: 22px; }
+
+/* ── 로고 우클릭 메뉴 ── */
+.logo-menu {
+  position: fixed; inset: auto; margin: 0;
+  min-width: 210px; padding: 6px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+}
+.logo-menu a, .logo-menu button {
+  display: block; width: 100%;
+  padding: 9px 12px;
+  border: 0; border-radius: 9px;
+  background: none;
+  font: 500 14px/1.4 var(--font-sans);
+  color: var(--text); text-align: left;
+  cursor: pointer;
+}
+.logo-menu a:hover, .logo-menu button:hover, .logo-menu :focus-visible { background: var(--surface); }
+
+/* ── 짧은 알림 ── */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 300;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--gray-900); color: #fff;
+  font-size: 14px; font-weight: 600;
+  opacity: 0; transform: translate(-50%, 12px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-out);
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 900px) {
+  .hero__grid { grid-template-columns: 1fr; gap: 40px; }
+  .sun { max-width: 520px; }
+  .case { grid-template-columns: 1fr; gap: 28px; padding: 28px; }
+}
+@media (max-width: 640px) {
+  .case { padding: 22px; margin-bottom: 48px; }
+  .case__title { font-size: 28px; }
+  .case__desc { font-size: 16px; }
+  .case__facts { grid-template-columns: 1fr; gap: 0; }
+  .case__facts li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; }
+  .case__facts span { margin-top: 0; }
+  .gh { padding: 22px; }
+  .site-footer__inner { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun__dot, .copy span, .toast { transition: none; }
+}
+
 /* ── 스크롤 등장 ──
    html.js-reveal 은 head 의 인라인 스크립트가 붙인다(움직임 줄이기면 안 붙음).
    home.js 가 끝내 돌지 못하면 CSS 만으로 4초 뒤 드러낸다. */

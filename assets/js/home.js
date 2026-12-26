@@ -1,6 +1,7 @@
 /* ── 메인(/) 동작 ──
    내용은 전부 index.html 에 있다. 여기서는 없어도 되는 것만 얹는다:
-   스크롤 등장, 숫자 올라가기, 전체 프로젝트 검색 창, 문의 폼 전송. */
+   스크롤 등장, 숫자 올라가기, 전체 프로젝트 검색 창(바로 가기·초성 검색), 문의 폼 전송,
+   지금 서울의 해, npm·서버·GitHub 실제 값, 이메일 복사, 단축키, 로고 우클릭 메뉴. */
 (function () {
   'use strict';
 
@@ -46,7 +47,7 @@
       function frame(now) {
         var t = Math.min(1, (now - start) / duration);
         var eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = String(Math.round(target * eased));
+        el.textContent = Math.round(target * eased).toLocaleString('ko-KR');
         if (t < 1) requestAnimationFrame(frame);
       }
       el.textContent = '0';
@@ -63,13 +64,33 @@
   }
 
   /* ── 전체 프로젝트 검색 창 ── */
+  var EMAIL = 'leets1490@gmail.com';
+
+  // 바로 가기 — url 이 있으면 이동, run 이 있으면 실행. same 이면 같은 창에서 연다.
+  var ACTIONS = [
+    { title: '이메일 주소 복사', cat: 'go', desc: EMAIL,                       run: function () { copyText(EMAIL); } },
+    { title: '이력서',           cat: 'go', desc: '경력과 프로젝트 전체',        url: '/projects/resume/', same: true },
+    { title: '하루의 태양 (3D)', cat: 'go', desc: '태양광 발전소의 하루를 3D로', url: '/projects/3d-page/portfoilo/', same: true },
+    { title: '블로그',           cat: 'go', desc: 'blog.taeksoolee.com',         url: 'https://blog.taeksoolee.com' },
+    { title: '연락하기',         cat: 'go', desc: '문의 폼으로 이동',            url: '#contact', same: true },
+    { title: '단축키 보기',      cat: 'go', desc: '? 키로도 열려요',             run: function () { openKeys(); } },
+  ];
+
   var PROJECTS = [
-    { title: 'AI Workflow',        url: '/ai-workflow/',                            cat: 'tool', desc: 'AI 에이전트 설정 통합 CLI' },
+    { title: 'AI Workflow',        url: 'https://taeksoolee.com/ai-workflow/',      cat: 'tool', desc: 'AI 에이전트 설정 통합 CLI' },
+    { title: '온새미로 UI',        url: 'https://www.npmjs.com/package/onsaemiro',  cat: 'tool', desc: '소스를 복사해 쓰는 Vue 디자인 시스템' },
+    { title: 'render-box',         url: 'https://github.com/taeksoolee/render-box', cat: 'tool', desc: 'AI로 만든 HTML 시안 공유 도구' },
+    { title: 'Evcaro',             url: 'https://evcaro.taeksoolee.com',            cat: 'app',  desc: '지역별 전기차 보조금 현황' },
+    { title: 'JumpFit',            url: 'https://jumpfit.taeksoolee.com',           cat: 'app',  desc: '피트니스 센터 예약·일정 관리 B2B 솔루션' },
+    { title: 'Hedge Escape',       url: 'https://hedge-escape.taeksoolee.com',      cat: 'game', desc: '3D 생울타리 미로 탈출 게임' },
+    { title: 'Clock Pet',          url: 'https://clock-pet.taeksoolee.com',         cat: 'tool', desc: '초 단위 시계와 고양이 PWA' },
+    { title: 'Traveler',           url: 'https://traveler.taeksoolee.com',          cat: 'app',  desc: '여행 일정·예약·기록 저널' },
+    { title: '눈썰미 탐정',        url: 'https://eagle-eye.taeksoolee.com',         cat: 'app',  desc: 'AI가 만드는 틀린 그림 찾기 (웹 알파)' },
     { title: 'sync-tmp',           url: 'https://sync-tmp.taeksoolee.com',          cat: 'tool', desc: 'tmp/ 맥락 동기화 MCP 서버' },
     { title: 'Background Remover', url: '/projects/background-remover-app/',        cat: 'app',  desc: 'AI 온디바이스 배경 제거' },
     { title: '3D Tetris',          url: 'https://3d-tetris.taeksoolee.com',         cat: 'game', desc: 'WebRTC 멀티플레이 3D 테트리스' },
     { title: '시장가장',            url: 'https://sijangajang.taeksoolee.com',       cat: 'app',  desc: '시장 물가 기록·비교 앱' },
-    { title: '3D Portfolio',       url: '/projects/3d-page/portfoilo/',             cat: 'demo', desc: '3D 스크롤 포트폴리오' },
+    { title: '하루의 태양',        url: '/projects/3d-page/portfoilo/',             cat: 'demo', desc: '태양광 컨셉 3D 스크롤 포트폴리오' },
     { title: 'Mobile Template',    url: '/projects/mobile-app-template/home.html',  cat: 'ui',   desc: '모바일 앱 UI 템플릿' },
     { title: 'Profile Card',       url: '/projects/profile-card/',                  cat: 'ui',   desc: '인터랙티브 프로필 카드' },
     { title: 'PDF Converter',      url: '/projects/pdf-convert/',                   cat: 'tool', desc: '이미지 → PDF 변환' },
@@ -88,6 +109,7 @@
 
   var CATS = [
     { key: 'all',  label: '전체' },
+    { key: 'go',   label: '바로 가기' },
     { key: 'app',  label: '앱' },
     { key: 'game', label: '게임' },
     { key: 'tool', label: '도구' },
@@ -97,6 +119,19 @@
   ];
   var CAT_LABEL = {};
   CATS.forEach(function (c) { CAT_LABEL[c.key] = c.label; });
+
+  // 한글 초성 검색 — 'ㅅㅈㄱㅈ' 로 '시장가장' 을 찾는다
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function chosung(str) {
+    var out = '';
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      out += (c >= 0xAC00 && c <= 0xD7A3) ? CHO[Math.floor((c - 0xAC00) / 588)] : str[i];
+    }
+    return out;
+  }
+
+  var openPalette = function () {};
 
   function initPalette() {
     var dialog = document.getElementById('projects-dialog');
@@ -142,9 +177,14 @@
 
     function filtered() {
       var q = state.query.trim().toLowerCase();
-      return PROJECTS.filter(function (p) {
+      var choOnly = /^[ㄱ-ㅎ\s]+$/.test(q);
+      var qc = q.replace(/\s+/g, '');
+      // 검색어가 없을 땐 프로젝트만, 있을 땐 바로 가기도 함께
+      var pool = (q || state.cat === 'go') ? ACTIONS.concat(PROJECTS) : PROJECTS;
+      return pool.filter(function (p) {
         var okCat = state.cat === 'all' || p.cat === state.cat;
-        var okQ = !q || p.title.toLowerCase().indexOf(q) !== -1 || p.desc.toLowerCase().indexOf(q) !== -1;
+        var hay = (p.title + ' ' + p.desc).toLowerCase();
+        var okQ = !q || hay.indexOf(q) !== -1 || (choOnly && chosung(hay).replace(/\s+/g, '').indexOf(qc) !== -1);
         return okCat && okQ;
       });
     }
@@ -166,15 +206,14 @@
         var li = document.createElement('li');
         var a = document.createElement('a');
         a.className = 'palette__item' + (i === state.sel ? ' is-active' : '');
-        a.href = p.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
+        a.href = p.url || '#';
+        if (!p.same && !p.run) { a.target = '_blank'; a.rel = 'noopener'; }
         a.id = 'palette-item-' + i;
 
         var mark = document.createElement('span');
         mark.className = 'mini-list__mark';
         mark.setAttribute('aria-hidden', 'true');
-        mark.textContent = Array.from(p.title)[0].toUpperCase();
+        mark.textContent = p.cat === 'go' ? '→' : Array.from(p.title)[0].toUpperCase();
 
         var text = document.createElement('span');
         text.className = 'mini-list__text';
@@ -193,7 +232,10 @@
         a.appendChild(text);
         a.appendChild(cat);
         a.addEventListener('mouseenter', function () { select(i, false); });
-        a.addEventListener('click', function () { close(); });
+        a.addEventListener('click', function (e) {
+          if (p.run) { e.preventDefault(); close(); p.run(); return; }
+          close();
+        });
         li.appendChild(a);
         list.appendChild(li);
       });
@@ -229,6 +271,7 @@
     }
 
     function toggle() { dialog.open ? close() : open(); }
+    openPalette = open;
 
     // Esc 로 닫혀도, 버튼으로 닫혀도 여기로 모인다
     dialog.addEventListener('close', function () {
@@ -272,8 +315,11 @@
         var idx = state.sel >= 0 ? state.sel : (n ? 0 : -1);
         if (idx < 0) return;
         e.preventDefault();
-        window.open(state.items[idx].url, '_blank', 'noopener');
+        var it = state.items[idx];
         close();
+        if (it.run) it.run();
+        else if (it.same) location.href = it.url;
+        else window.open(it.url, '_blank', 'noopener');
       }
       // Esc 는 <dialog> 가 알아서 닫는다
     });
@@ -475,6 +521,374 @@
     if (left > 0) startCooldown(left);
   }
 
+  /* ── 짧은 알림 ── */
+  var toastTimer = 0;
+  function toast(msg) {
+    var el = document.querySelector('[data-toast]');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 1800);
+  }
+
+  /* ── 복사 ── data-copy 가 붙은 버튼은 어디에 있든 누르면 그 값을 복사한다 */
+  function copyText(text, btn) {
+    function done() {
+      toast('복사했어요 · ' + text);
+      if (btn && btn.classList.contains('copy')) {
+        btn.classList.add('is-copied');
+        setTimeout(function () { btn.classList.remove('is-copied'); }, 1600);
+      }
+    }
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했어요'); }
+      t.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+  function initCopy() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-copy]');
+      if (!b) return;
+      e.preventDefault();
+      copyText(b.getAttribute('data-copy'), b);
+      var pop = b.closest('[popover]');
+      if (pop && pop.hidePopover) pop.hidePopover();
+    });
+  }
+
+  /* ── 지금 서울의 해 ──
+     해 위치는 NOAA 간이식(적위·균시차·시간각)으로 직접 계산한다.
+     일사량·기온만 Open-Meteo 에서 받고, 못 받으면 그 두 줄을 숨긴 채로 둔다. */
+  var SEOUL = { lat: 37.5665, lon: 126.978 };
+  var RAD = Math.PI / 180;
+  function seoulNow() {
+    var d = new Date();
+    var k = new Date(d.getTime() + 9 * 3600e3); // UTC 필드로 읽으면 서울 시각
+    var doy = Math.floor((Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) - Date.UTC(k.getUTCFullYear(), 0, 0)) / 864e5);
+    return { h: k.getUTCHours() + k.getUTCMinutes() / 60 + k.getUTCSeconds() / 3600, doy: doy, k: k };
+  }
+  function solar(doy, h) {
+    var g = 2 * Math.PI / 365 * (doy - 1 + (h - 12) / 24);
+    var decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g)); // 분
+    var lat = SEOUL.lat * RAD;
+    var ha = ((h * 60 + eqt + 4 * SEOUL.lon - 540) / 4 - 180) * RAD;
+    var cosZ = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);
+    var elev = 90 - Math.acos(Math.max(-1, Math.min(1, cosZ))) / RAD;
+    var cosH0 = (Math.sin(-0.833 * RAD) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+    var H0 = Math.acos(Math.max(-1, Math.min(1, cosH0))) / RAD;
+    var noon = (720 - 4 * SEOUL.lon - eqt + 540) / 60;
+    return { elev: elev, rise: noon - H0 / 15, set: noon + H0 / 15 };
+  }
+  function hhmm(h) {
+    var m = Math.round(h * 60);
+    return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  }
+  function initSun() {
+    var box = document.querySelector('[data-sun]');
+    if (!box) return;
+    var q = function (s) { return box.querySelector(s); };
+    var clockEl = q('[data-sun-clock]'), pathEl = q('[data-sun-path]'), dayEl = q('[data-sun-day]'), dot = q('[data-sun-dot]');
+    var H0 = 4, H1 = 22, W = 320, HZ = 96;
+    var x = function (h) { return (h - H0) / (H1 - H0) * W; };
+    var scale = 1.08; // 그날 가장 높은 고도가 그래프 위쪽까지 닿도록 drawDay 에서 다시 정한다
+    var y = function (e) { return HZ - Math.max(-16, e) * scale; };
+
+    // 눈금
+    var ticks = q('[data-sun-ticks]');
+    [6, 12, 18].forEach(function (h) {
+      var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', x(h)); t.setAttribute('y', 128); t.setAttribute('text-anchor', 'middle');
+      t.textContent = String(h).padStart(2, '0');
+      ticks.appendChild(t);
+    });
+
+    var drawnDoy = -1, rise = 6, set = 18;
+    function drawDay(doy) {
+      scale = Math.min(2.4, 78 / Math.max(12, solar(doy, (solar(doy, 12).rise + solar(doy, 12).set) / 2).elev));
+      var d = '';
+      for (var h = H0; h <= H1 + 1e-6; h += 1 / 6) d += (d ? 'L' : 'M') + x(h).toFixed(1) + ' ' + y(solar(doy, h).elev).toFixed(1);
+      pathEl.setAttribute('d', d);
+      var s0 = solar(doy, 12);
+      rise = s0.rise; set = s0.set;
+      q('[data-sun-rise]').textContent = hhmm(rise) + ' · ' + hhmm(set);
+      drawnDoy = doy;
+    }
+    function update() {
+      var n = seoulNow();
+      if (n.doy !== drawnDoy) drawDay(n.doy);
+      var s = solar(n.doy, n.h);
+      // 해가 뜬 뒤부터 지금(또는 질 때)까지는 진하게
+      var end = Math.min(n.h, set), d = '';
+      var pt = function (h) { return x(h).toFixed(1) + ' ' + y(solar(n.doy, h).elev).toFixed(1); };
+      if (end > rise) {
+        for (var h = rise; h < end; h += 1 / 6) d += (d ? 'L' : 'M') + pt(h);
+        d += 'L' + pt(end);
+      }
+      dayEl.setAttribute('d', d);
+      var hx = Math.max(H0, Math.min(H1, n.h));
+      dot.setAttribute('cx', x(hx).toFixed(1));
+      dot.setAttribute('cy', y(solar(n.doy, hx).elev).toFixed(1));
+      q('[data-sun-elev]').textContent = (s.elev >= 0 ? '' : '−') + Math.abs(s.elev).toFixed(1) + '°' + (s.elev < -0.833 ? ' · 밤' : '');
+    }
+    function tick() {
+      var n = seoulNow();
+      var p2 = function (v) { return String(v).padStart(2, '0'); };
+      clockEl.textContent = p2(n.k.getUTCHours()) + ':' + p2(n.k.getUTCMinutes()) + ':' + p2(n.k.getUTCSeconds());
+      if (n.k.getUTCSeconds() % 30 === 0) update();
+      setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+    }
+    update();
+    tick();
+
+    // 일사량·기온
+    function weather() {
+      if (!window.fetch) return;
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,shortwave_radiation&timezone=Asia%2FSeoul')
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (j) {
+          var c = j.current || {};
+          if (typeof c.shortwave_radiation !== 'number') return;
+          q('[data-sun-rad]').textContent = Math.round(c.shortwave_radiation) + ' W/㎡ · ' + Math.round(c.temperature_2m) + '°';
+          // 1kW 패널 × 일사량/1000 × 손실 15% — 대략값
+          q('[data-sun-kw]').textContent = '약 ' + (c.shortwave_radiation / 1000 * 0.85).toFixed(2) + ' kW';
+          box.querySelectorAll('[data-sun-wx]').forEach(function (el) { el.hidden = false; });
+        })
+        .catch(function () {});
+    }
+    weather();
+    setInterval(weather, 15 * 60 * 1000);
+  }
+
+  /* ── 숫자 칸 실제 값 ── 못 받으면 마크업 값 그대로 */
+  function setCount(el, n) {
+    if (!el) return;
+    el.setAttribute('data-count', String(n));
+    el.textContent = n.toLocaleString('ko-KR');
+  }
+  function getJSON(url) {
+    return fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+  }
+  function initNpm() {
+    var cnt = document.querySelector('[data-npm-count]');
+    var dl = document.querySelector('[data-npm-dl]');
+    var note = document.querySelector('[data-npm-dl-note]');
+    if (!cnt || !dl || !window.fetch) return;
+    getJSON('https://registry.npmjs.org/-/v1/search?text=maintainer:taeksoolee&size=50')
+      .then(function (j) {
+        var names = (j.objects || []).map(function (o) { return o.package.name; });
+        if (!names.length) return Promise.reject();
+        setCount(cnt, names.length);
+        // 스코프 패키지는 묶어서 물을 수 없어 하나씩
+        return Promise.all(names.map(function (n) {
+          return getJSON('https://api.npmjs.org/downloads/point/last-month/' + n).catch(function () { return null; });
+        })).then(function (rs) {
+          var total = rs.reduce(function (sum, r) { return sum + ((r && r.downloads) || 0); }, 0);
+          setCount(dl, total);
+          if (note) note.textContent = '최근 30일 · 패키지 ' + names.length + '개 합계';
+        });
+      })
+      .catch(function () {
+        if (dl.textContent === '-') dl.closest('.stat').hidden = true;
+      });
+  }
+  function initLive() {
+    var box = document.querySelector('[data-live]');
+    if (!box || !window.fetch || !('IntersectionObserver' in window)) return;
+    // CORS 를 허용하는 곳은 응답 시간까지, 아닌 곳은 연결되는지만(no-cors) 본다
+    var targets = [
+      { name: 'API', url: 'https://pocketbase.taeksoolee.com/api/health', cors: true },
+      { name: '동기화', url: 'https://sync-tmp.taeksoolee.com/health', cors: false },
+    ];
+    function ping(t) {
+      var t0 = performance.now();
+      return fetch(t.url, { mode: t.cors ? 'cors' : 'no-cors', cache: 'no-store' })
+        .then(function (r) { return { ok: t.cors ? r.ok : true, ms: Math.round(performance.now() - t0) }; })
+        .catch(function () { return { ok: false }; });
+    }
+    var io = new IntersectionObserver(function (entries, obs) {
+      if (!entries[0].isIntersecting) return;
+      obs.disconnect();
+      Promise.all(targets.map(ping)).then(function (rs) {
+        box.textContent = '';
+        rs.forEach(function (r, i) {
+          var span = document.createElement('span'), dotEl = document.createElement('i');
+          if (r.ok) dotEl.className = 'is-up';
+          span.appendChild(dotEl);
+          span.appendChild(document.createTextNode(targets[i].name + ' ' + (r.ok ? (targets[i].cors ? r.ms + 'ms' : '응답 중') : '응답 없음')));
+          box.appendChild(span);
+        });
+        box.hidden = false;
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    io.observe(box.closest('.stat'));
+  }
+
+  /* ── GitHub 지난 1년 ── 화면 가까이 오면 받아 온다 */
+  function initGithub() {
+    var card = document.querySelector('[data-gh]');
+    if (!card || !window.fetch || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries, obs) {
+      if (!entries[0].isIntersecting) return;
+      obs.disconnect();
+      getJSON('https://github-contributions-api.jogruber.de/v4/taeksoolee?y=last').then(function (j) {
+        var days = j.contributions || [];
+        if (!days.length) return;
+        var grid = card.querySelector('[data-gh-grid]'), frag = document.createDocumentFragment();
+        var pad = new Date(days[0].date + 'T00:00:00').getDay(); // 첫 줄을 일요일부터
+        for (var i = 0; i < pad; i++) { var e = document.createElement('i'); e.style.visibility = 'hidden'; frag.appendChild(e); }
+        var total = 0;
+        days.forEach(function (d) {
+          var c = document.createElement('i');
+          c.setAttribute('data-l', String(d.level || 0));
+          c.title = d.date + ' · ' + d.count + '번';
+          total += d.count;
+          frag.appendChild(c);
+        });
+        grid.appendChild(frag);
+        card.querySelector('[data-gh-total]').textContent = ((j.total && j.total.lastYear) || total).toLocaleString('ko-KR');
+        card.hidden = false;
+        grid.scrollLeft = grid.scrollWidth; // 좁은 화면에선 최근 쪽이 보이게
+      }).catch(function () {});
+    }, { rootMargin: '400px 0px' });
+    io.observe(document.getElementById('about'));
+  }
+
+  /* ── 바닥글: 마지막 수정 ── */
+  function initUpdated() {
+    var el = document.querySelector('[data-last-commit]');
+    if (!el || !window.fetch) return;
+    function show(c) {
+      var mins = Math.max(0, Math.round((Date.now() - new Date(c.date).getTime()) / 60000));
+      var rel = mins < 2 ? '방금' : mins < 60 ? mins + '분 전' : mins < 1440 ? Math.round(mins / 60) + '시간 전' : Math.round(mins / 1440) + '일 전';
+      var a = document.createElement('a');
+      a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = rel + ' 고침';
+      el.textContent = '';
+      el.appendChild(a);
+      el.appendChild(document.createTextNode(' · ' + (c.msg.length > 36 ? c.msg.slice(0, 36) + '…' : c.msg)));
+      el.hidden = false;
+    }
+    try { var cached = JSON.parse(sessionStorage.getItem('last-commit') || 'null'); if (cached) return show(cached); } catch (e) {}
+    getJSON('https://api.github.com/repos/taeksoolee/taeksoolee.github.io/commits?per_page=1').then(function (j) {
+      if (!j[0]) return;
+      var c = { date: j[0].commit.committer.date, msg: j[0].commit.message.split('\n')[0], url: j[0].html_url };
+      try { sessionStorage.setItem('last-commit', JSON.stringify(c)); } catch (e) {}
+      show(c);
+    }).catch(function () {});
+  }
+
+  /* ── 카드 업데이트 날짜 ──
+     마크업 날짜는 scripts/project-dates.mjs 가 로컬 git 으로 채운 값.
+     공개 저장소는 GitHub 에서 더 최신 시각을 받으면 바꿔 쓴다(비공개는 그대로). */
+  function initProjectDates() {
+    var cards = document.querySelectorAll('.project[data-repo]');
+    if (!cards.length || !window.fetch) return;
+    function p2(v) { return String(v).padStart(2, '0'); }
+    function label(iso) {
+      var k = new Date(new Date(iso).getTime() + 9 * 3600e3);
+      return k.getUTCFullYear() + '.' + p2(k.getUTCMonth() + 1) + '.' + p2(k.getUTCDate()) + ' ' + p2(k.getUTCHours()) + ':' + p2(k.getUTCMinutes());
+    }
+    function apply(map) {
+      cards.forEach(function (c) {
+        var iso = map[c.getAttribute('data-repo')];
+        var t = c.querySelector('.project__time');
+        if (!iso || !t || new Date(iso) <= new Date(c.getAttribute('data-updated') || 0)) return;
+        c.setAttribute('data-updated', iso);
+        t.setAttribute('datetime', iso);
+        t.textContent = label(iso);
+      });
+    }
+    try { var cached = JSON.parse(sessionStorage.getItem('repo-dates') || 'null'); if (cached) return apply(cached); } catch (e) {}
+    Promise.all([
+      getJSON('https://api.github.com/users/taeksoolee/repos?per_page=100&sort=pushed').catch(function () { return []; }),
+      getJSON('https://api.github.com/repos/taeksoolee/taeksoolee.github.io/commits?path=projects/3d-page&per_page=1').catch(function () { return []; }),
+    ]).then(function (rs) {
+      var map = {};
+      rs[0].forEach(function (r) { map[r.name] = r.pushed_at; });
+      if (rs[1][0]) map['taeksoolee.github.io:projects/3d-page'] = rs[1][0].commit.committer.date;
+      try { sessionStorage.setItem('repo-dates', JSON.stringify(map)); } catch (e) {}
+      apply(map);
+    });
+  }
+
+  /* ── 단축키 ── 입력칸에 있을 땐 무시. 한글 자판에서도 되도록 e.code 로 본다 */
+  function openKeys() {
+    var d = document.getElementById('keys-dialog');
+    if (d && !d.open && typeof d.showModal === 'function') d.showModal();
+  }
+  function initShortcuts() {
+    var keys = document.getElementById('keys-dialog');
+    document.querySelectorAll('[data-open-keys]').forEach(function (b) { b.addEventListener('click', openKeys); });
+    var gAt = 0;
+    window.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      var help = e.key === '?' || (e.code === 'Slash' && e.shiftKey);
+      if (help) { e.preventDefault(); if (keys && keys.open) keys.close(); else openKeys(); return; }
+      if (document.querySelector('dialog[open]')) return;
+      if (e.code === 'Slash') { e.preventDefault(); openPalette(); return; }
+      if (e.code === 'KeyE') { copyText(EMAIL); return; }
+      if (e.code === 'KeyG') { gAt = Date.now(); return; }
+      if (Date.now() - gAt < 900) {
+        var id = { KeyA: 'about', KeyW: 'projects', KeyC: 'contact' }[e.code];
+        gAt = 0;
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); }
+      }
+    });
+  }
+
+  /* ── 이 페이지 목차 — 화면 가운데 걸친 섹션을 표시 ── */
+  function initToc() {
+    var links = document.querySelectorAll('[data-toc]');
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('data-toc')] = a; });
+    function mark(id) {
+      links.forEach(function (a) {
+        var on = a === byId[id];
+        a.classList.toggle('is-active', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    mark('hero');
+  }
+
+  /* ── 로고 우클릭 메뉴 ── */
+  function initLogoMenu() {
+    var menu = document.getElementById('logo-menu');
+    var logo = document.querySelector('.site-logo');
+    if (!menu || !logo || typeof menu.showPopover !== 'function') return;
+    logo.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      menu.style.left = Math.min(e.clientX, window.innerWidth - 230) + 'px';
+      menu.style.top = Math.min(e.clientY, window.innerHeight - 200) + 'px';
+      menu.showPopover();
+      var first = menu.querySelector('a, button');
+      if (first) first.focus();
+    });
+  }
+
+  /* ── 개발자 도구 콘솔 인사 ── */
+  function greet() {
+    try {
+      console.log('%c이택수 · taeksoolee.com%c  소스 https://github.com/taeksoolee/taeksoolee.github.io · ' + EMAIL,
+        'font: 700 13px Pretendard, sans-serif', 'font: 12px sans-serif; color: #6b7684');
+    } catch (e) {}
+  }
+
   /* ── 바닥글 연도 ── */
   function initYear() {
     var y = document.querySelector('[data-year]');
@@ -486,6 +900,17 @@
     initCountUp();
     initPalette();
     initContact();
+    initCopy();
+    initSun();
+    initNpm();
+    initLive();
+    initGithub();
+    initUpdated();
+    initProjectDates();
+    initShortcuts();
+    initToc();
+    initLogoMenu();
+    greet();
     initYear();
   }
 
