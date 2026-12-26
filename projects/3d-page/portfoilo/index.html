@@ -1,229 +1,1242 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Portfolio - Advanced Background</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
+  <title>하루의 태양 | 이택수</title>
+  <meta name="description" content="이택수 포트폴리오. 스크롤하면 05시부터 21시까지 하루가 흐르고, 시간대마다 해줌V·이전 경력·사이드 프로젝트를 보여 줍니다.">
+  <link rel="canonical" href="https://taeksoolee.com/projects/3d-page/portfoilo/">
+  <link rel="icon" type="image/png" href="/images/my-profile-img.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="하루의 태양 | 이택수">
+  <meta property="og:description" content="스크롤하면 태양광 발전소의 하루가 흐르고, 밤이 되면 한반도에서 지구로 멀어지는 3D 포트폴리오.">
+  <meta property="og:url" content="https://taeksoolee.com/projects/3d-page/portfoilo/">
+  <meta property="og:image" content="https://taeksoolee.com/images/projects/3d-portfolio-thumb-2.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+  </script>
+  <script>document.documentElement.classList.add('js');</script>
   <style>
+    /* ── 하루의 태양 ──
+       화면 뒤에 고정한 3D 장면(캔버스) 위로 시간대별 글을 바로 얹는다(상자 없음).
+       장마다 정한 시각(data-hour)이 있고, 장 사이를 스크롤하면 시각이 그 사이로 흐른다.
+       시각 → 해 위치·하늘색·패널 각도·카메라가 정해진다. 21시가 지나면 우주로 나가 한반도 → 지구.
+       글이 놓인 쪽 가장자리만 어둡게(.scrim) 하고, 진하기는 장면 밝기에 맞춘다(--scrim). */
+    :root {
+      --ink: #05070f;
+      --text-strong: #f6f3ee;
+      --text: #e7e8ec;
+      --text-sub: rgba(231, 232, 236, 0.72);
+      --rule: rgba(255, 255, 255, 0.18);
+      --amber: #ffb547;
+      --scrim: 0.5;
+      --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+      --serif: "Hahmlet", "Noto Serif KR", "AppleMyungjo", serif;
+      --display: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --bar-h: 72px;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      margin: 0;
-      background-color: #020202;
-      color: white;
-      font-family: 'Space Mono', monospace;
+      /* 3D 가 뜨기 전·실패했을 때 보이는 바탕 */
+      background: #070b1d linear-gradient(180deg, #0b1230 0%, #2b3566 45%, #b0705a 78%, #1a1426 100%) fixed;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15.5px;
+      line-height: 1.75;
+      letter-spacing: -0.005em;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    #scene { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; display: block; z-index: 0; opacity: 0; transition: opacity 0.9s ease; }
+    html.gl-ready #scene { opacity: 1; }
+
+    .scrim {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, rgba(4, 6, 14, var(--scrim)) 0%, rgba(4, 6, 14, calc(var(--scrim) * 0.6)) 26%, rgba(4, 6, 14, 0) 46%);
+      transition: opacity 0.6s ease;
+    }
+    .scrim--right { background: linear-gradient(270deg, rgba(4, 6, 14, var(--scrim)) 0%, rgba(4, 6, 14, calc(var(--scrim) * 0.6)) 26%, rgba(4, 6, 14, 0) 46%); opacity: 0; }
+    body.side-right .scrim--left { opacity: 0; }
+    body.side-right .scrim--right { opacity: 1; }
+
+    .vignette { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.38) 100%); }
+    .grain {
+      position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0.08; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
     }
 
-    canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      outline: none;
-      z-index: -1;
-    }
-
-    /* UI 레이어 (David 스타일로 조금 더 다듬음) */
-    section {
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      padding: 0 10%;
+    /* ── 위: 이름 + 링크 ── */
+    .top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 22px 6vw 40px;
+      background: linear-gradient(180deg, rgba(4, 6, 14, 0.5), rgba(4, 6, 14, 0));
       pointer-events: none;
     }
+    .top a { pointer-events: auto; text-decoration: none; color: var(--text-sub); transition: color 0.2s ease; }
+    .top a:hover { color: var(--text-strong); }
+    .top__name { font-family: var(--display); font-style: italic; font-size: 23px; color: var(--text-strong) !important; }
+    .top nav { display: flex; gap: 22px; font-size: 13px; }
 
-    section:nth-child(even) {
-      justify-content: flex-end;
+    /* ── 아래: 하루 발전 곡선 = 스크롤 진행 막대 ── */
+    .day {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+      height: var(--bar-h);
+      padding: 0 6vw 14px;
+      background: linear-gradient(0deg, rgba(4, 6, 14, 0.6), rgba(4, 6, 14, 0));
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    body.in-space .day { opacity: 0; }
+    .day__plot { position: relative; height: 100%; }
+    .day svg { position: absolute; left: 0; right: 0; bottom: 18px; width: 100%; height: 28px; overflow: visible; }
+    .day__dot { position: absolute; width: 7px; height: 7px; margin: 0 0 -3.5px -3.5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px rgba(255, 181, 71, 0.22); }
+    .day__ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--text-sub); }
+    .day__ticks span { position: absolute; transform: translateX(-50%); }
+    .day__ticks span:first-child { transform: none; }
+    .day__ticks span:last-child { transform: translateX(-100%); }
+    .day__now {
+      position: absolute; right: 0; bottom: 54px;
+      white-space: nowrap;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    .day__now b { color: var(--amber); font-weight: 500; margin-left: 10px; }
+    .day__now em { font-style: normal; color: var(--text-sub); margin-left: 10px; }
+
+    /* ── 시간대 장(章) ── */
+    main { position: relative; z-index: 5; }
+    .chapter {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex; align-items: center;
+      padding: 112px 6vw calc(var(--bar-h) + 48px);
+    }
+    .chapter--right { justify-content: flex-end; }
+    .chapter--end { min-height: 115vh; min-height: 115svh; }
+
+    .copy { width: 100%; max-width: 470px; text-shadow: 0 1px 16px rgba(0, 0, 0, 0.3); }
+    html.js .copy { opacity: 0; transform: translateY(18px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+    html.js .copy.is-in { opacity: 1; transform: none; }
+
+    .stamp { font-size: 13px; font-weight: 500; color: var(--amber); margin-bottom: 6px; }
+    .stamp time { font-family: var(--mono); font-weight: 400; margin-left: 8px; }
+    .hour {
+      font-family: var(--display); font-style: italic; font-weight: 400;
+      font-size: clamp(96px, 11vw, 168px); line-height: 0.84; letter-spacing: -0.035em;
+      color: #f4efe6;
+      margin: 0 0 20px -6px;
+    }
+    h1 { font-family: var(--serif); font-size: clamp(84px, 10.5vw, 152px); font-weight: 500; line-height: 0.98; letter-spacing: -0.03em; color: var(--text-strong); }
+    h2 { font-family: var(--serif); font-size: clamp(28px, 2.7vw, 34px); font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; color: var(--text-strong); }
+    .lead { margin-top: 26px; font-size: 19px; line-height: 1.6; color: var(--text-strong); letter-spacing: -0.015em; }
+    .copy h2 + p, .copy .lead + p { margin-top: 12px; }
+    .copy p + p { margin-top: 10px; }
+    .sub { color: var(--text-sub); }
+    .down { margin-top: 40px; font-size: 13px; color: var(--text-sub); }
+
+    .rows { list-style: none; margin-top: 22px; border-bottom: 1px solid var(--rule); }
+    .rows li { display: grid; grid-template-columns: 68px 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid var(--rule); line-height: 1.55; }
+    .rows .when { font-family: var(--mono); font-size: 11px; color: var(--amber); padding-top: 4px; }
+    .rows strong { display: block; color: var(--text-strong); font-size: 16px; font-weight: 600; }
+    .rows strong span { font-weight: 400; color: var(--text-sub); font-size: 13px; margin-left: 6px; }
+    .rows .note { display: block; color: var(--text-sub); font-size: 14px; }
+    .rows a { text-decoration: none; }
+    .rows a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    .rows--plain li { grid-template-columns: 1fr auto; }
+    .rows--plain .when { text-align: right; color: var(--text-sub); font-family: var(--font); font-size: 12px; }
+
+    .meta { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--amber); }
+    .figure { display: flex; align-items: baseline; gap: 12px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--rule); }
+    .figure b { font-family: var(--display); font-weight: 400; font-size: 56px; line-height: 0.95; letter-spacing: -0.02em; color: var(--text-strong); white-space: nowrap; }
+    .figure b small { font-size: 28px; margin-right: 4px; color: var(--text-sub); }
+    .figure span { font-size: 14px; color: var(--text-sub); }
+    .names { list-style: none; margin-top: 16px; }
+    .names li { font-family: var(--serif); font-size: 21px; font-weight: 400; line-height: 1.7; color: var(--text-strong); letter-spacing: -0.02em; }
+    .names li span { margin-left: 10px; font-family: var(--font); font-size: 13px; letter-spacing: 0; color: var(--text-sub); }
+
+
+    .mail { display: inline-block; margin-top: 26px; font-family: var(--display); font-style: italic; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.1; color: var(--text-strong); text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 1px; text-underline-offset: 8px; }
+    .mail:hover { color: var(--amber); }
+    .more { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 26px; font-size: 13px; }
+    .more a { color: var(--text-sub); text-decoration: none; }
+    .more a:hover { color: var(--text-strong); }
+    .more a.more__main { color: var(--text-strong); }
+
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+
+    @media (max-width: 760px) {
+      :root { --bar-h: 62px; }
+      .top { padding: 16px 20px 32px; }
+      .top nav a:not(:last-child) { display: none; }
+      .day { padding: 0 20px 10px; }
+      .day__now { bottom: 46px; }
+      .day__now em { display: none; }
+      .grain { display: none; }
+      .scrim--left, .scrim--right { background: linear-gradient(0deg, rgba(4, 6, 14, calc(var(--scrim) + 0.2)) 0%, rgba(4, 6, 14, var(--scrim)) 45%, rgba(4, 6, 14, 0) 75%); }
+      body.side-right .scrim--left { opacity: 1; }
+      body.side-right .scrim--right { opacity: 0; }
+      .chapter, .chapter--right { align-items: flex-end; justify-content: flex-start; padding: 104px 20px calc(var(--bar-h) + 32px); }
+      .hour { font-size: 84px; margin-bottom: 14px; }
+      h1 { font-size: 76px; }
+        .lead { font-size: 18px; }
+        .rows li { grid-template-columns: 60px 1fr; gap: 12px; }
+      .rows--plain li { grid-template-columns: 1fr auto; }
     }
 
-    /* 짝수 섹션은 오른쪽 정렬 */
-
-    .card {
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(5px);
-      padding: 2.5rem;
-      border-radius: 5px;
-      /* 각진 느낌 */
-      border: 1px solid rgba(0, 255, 255, 0.3);
-      /* 네온 느낌의 테두리 */
-      max-width: 450px;
-      opacity: 0;
-      transform: translateY(30px);
-      box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
-    }
-
-    h1 {
-      font-size: 2.5rem;
-      margin-top: 0;
-      color: #0ffff0;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-    }
-
-    p {
-      line-height: 1.8;
-      color: #e0e0e0;
-      font-size: 1rem;
-    }
-
-    .scroll-indicator {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.7rem;
-      opacity: 0.6;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 0.3;
-      }
-
-      50% {
-        opacity: 0.8;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      html.js .copy, #scene { transition: none; }
     }
   </style>
 </head>
-
 <body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="scrim scrim--left" aria-hidden="true"></div>
+  <div class="scrim scrim--right" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
-  <canvas id="bg"></canvas>
+  <header class="top">
+    <a class="top__name" href="/">Taeksoo Lee</a>
+    <nav aria-label="바로가기">
+      <a href="/projects/resume/">이력서</a>
+      <a href="https://github.com/taeksoolee" target="_blank" rel="noopener">GitHub<span class="sr-only"> (새 창)</span></a>
+      <a href="/">taeksoolee.com</a>
+    </nav>
+  </header>
 
-  <div class="scroll-indicator">Initializing System... Scroll to explore</div>
-
-  <section id="home">
-    <div class="card" id="card1">
-      <h1>Subject.DH</h1>
-      <p>> Loading Profile...<br>> Status: Creative Developer<br>> Expertise: 3D, Interactivity, Frontend.</p>
+  <!-- 하루 발전 곡선 — 지나간 시간만 호박색. 그림은 아래 스크립트가 그린다 -->
+  <div class="day" aria-hidden="true">
+    <div class="day__plot">
+      <p class="day__now"><span data-clock>05:30</span><b><span data-kw>0</span> kW</b><em>누적 <span data-kwh>0</span> kWh</em></p>
+      <svg viewBox="0 0 1000 28" preserveAspectRatio="none">
+        <defs><clipPath id="genClip"><rect data-clip x="0" y="-4" width="0" height="36"/></clipPath></defs>
+        <line x1="0" x2="1000" y1="28" y2="28" stroke="rgba(255,255,255,0.22)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <path data-curve-bg fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <path data-curve-line fill="none" stroke="#ffb547" stroke-width="1.5" clip-path="url(#genClip)" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span class="day__dot" data-dot></span>
+      <div class="day__ticks"><span style="left:0%">05</span><span style="left:25%">09</span><span style="left:50%">13</span><span style="left:75%">17</span><span style="left:100%">21</span></div>
     </div>
-  </section>
+  </div>
 
-  <section id="skills">
-    <div class="card" id="card2">
-      <h1>Core Tech</h1>
-      <p>> Accessing Skills_Matrix...<br>> [Three.js] || [GSAP] || [React]<br>> 배경에 바닥과 안개가 추가되어 공간감이 생겼습니다.</p>
-    </div>
-  </section>
+  <main>
+    <section class="chapter" data-hour="5.5" aria-labelledby="c-intro">
+      <div class="copy">
+        <p class="stamp">새벽<time datetime="05:30">05:30</time></p>
+        <h1 id="c-intro">이택수</h1>
+        <p class="lead">전력 거래 서비스의 운영 화면을 만듭니다.</p>
+        <p class="down" aria-hidden="true">스크롤 ↓</p>
+      </div>
+    </section>
 
-  <section id="work">
-    <div class="card" id="card3">
-      <h1>Transmission</h1>
-      <p>> Open for Collaboration.<br>> 캐릭터 모델(.glb)이 준비되면 이 파란 구체 자리에 넣으면 됩니다.</p>
-    </div>
-  </section>
+    <section class="chapter" data-hour="7" aria-labelledby="c-haezoomv">
+      <div class="copy">
+        <p class="stamp">해 뜰 무렵</p>
+        <p class="hour"><time datetime="07:00">07:00</time></p>
+        <h2 id="c-haezoomv">해줌V</h2>
+        <p>흩어진 태양광 발전소를 묶어 입찰·정산·제어·자원 관리를 한 곳에서 하는 VPP 운영 웹. 첫 커밋부터 만들고 있습니다.</p>
+        <p class="meta">해줌 · 2023 – 현재</p>
+      </div>
+    </section>
+
+    <section class="chapter" data-hour="12.5" aria-labelledby="c-noon">
+      <div class="copy">
+        <p class="stamp">한낮</p>
+        <p class="hour"><time datetime="12:30">12:30</time></p>
+        <h2 id="c-noon">관제 화면</h2>
+        <p>발전량이 가장 많은 시간에도 끊기지 않게 보여 주는 화면.</p>
+        <p class="figure"><b><small class="pre">60→</small>365</b><span>테스트 파일</span></p>
+      </div>
+    </section>
+
+    <section class="chapter" data-hour="15.5" aria-labelledby="c-before">
+      <div class="copy">
+        <p class="stamp">오후</p>
+        <p class="hour"><time datetime="15:30">15:30</time></p>
+        <h2 id="c-before">해줌V 이전</h2>
+        <ul class="names">
+          <li>예측제도 VPP<span>해줌</span></li>
+          <li>RE100 플랫폼<span>해줌</span></li>
+          <li>3D 안전관리 플랫폼<span>NextCore Technology</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="chapter chapter--right" data-hour="18.25" aria-labelledby="c-side">
+      <div class="copy">
+        <p class="stamp">해질녘</p>
+        <p class="hour"><time datetime="18:15">18:15</time></p>
+        <h2 id="c-side">퇴근하고 만든 것</h2>
+        <ul class="rows rows--plain">
+          <li><a href="https://www.npmjs.com/package/onsaemiro" target="_blank" rel="noopener"><strong>온새미로 UI</strong><span class="note">Vue 디자인 시스템</span><span class="sr-only"> (새 창)</span></a><span class="when">npm ↗</span></li>
+          <li><a href="https://github.com/taeksoolee/render-box" target="_blank" rel="noopener"><strong>render-box</strong><span class="note">HTML 시안 공유 도구</span><span class="sr-only"> (새 창)</span></a><span class="when">GitHub ↗</span></li>
+          <li><a href="https://taeksoolee.com/ai-workflow/"><strong>AI Workflow</strong><span class="note">AI 에이전트 설정 CLI</span></a><span class="when">문서</span></li>
+          <li><a href="https://evcaro.taeksoolee.com" target="_blank" rel="noopener"><strong>Evcaro</strong><span class="note">전기차 보조금 현황</span><span class="sr-only"> (새 창)</span></a><span class="when">웹 ↗</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="chapter chapter--right" data-hour="21" aria-labelledby="c-night">
+      <div class="copy">
+        <p class="stamp">밤</p>
+        <p class="hour" id="c-night"><time datetime="21:00">21:00</time></p>
+        <p class="sub">해가 지면 발전량은 0이 됩니다.</p>
+      </div>
+    </section>
+
+    <!-- 한반도 장면에서 잠깐 머무는 구간(글 없음) -->
+    <section class="chapter" data-hour="21.42" aria-hidden="true"></section>
+
+    <section class="chapter chapter--right chapter--end" data-hour="21.75" aria-labelledby="c-contact">
+      <div class="copy">
+        <p class="stamp">지구</p>
+        <h2 id="c-contact">연락</h2>
+        <p class="sub">새로운 제안을 기다리고 있습니다.</p>
+        <a class="mail" href="mailto:leets1490@gmail.com">leets1490@gmail.com</a>
+        <p class="more">
+          <a class="more__main" href="/projects/resume/">이력서 보기 →</a>
+          <a href="https://github.com/taeksoolee" target="_blank" rel="noopener">GitHub ↗<span class="sr-only"> (새 창)</span></a>
+          <a href="https://blog.taeksoolee.com" target="_blank" rel="noopener">블로그<span class="sr-only"> (새 창)</span></a>
+          <a href="/">taeksoolee.com</a>
+        </p>
+      </div>
+    </section>
+  </main>
 
   <script>
-    // 1. Scene & Setup
-    const scene = new THREE.Scene();
+    /* ── 글 등장 + 글이 있는 쪽 그늘 ── 3D 와 상관없이 돈다 */
+    (function () {
+      var copies = document.querySelectorAll('.copy');
+      var chapters = document.querySelectorAll('.chapter');
+      if (!('IntersectionObserver' in window)) { copies.forEach(function (c) { c.classList.add('is-in'); }); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -12% 0px' });
+      copies.forEach(function (c) { io.observe(c); });
+      setTimeout(function () { copies.forEach(function (c) { c.classList.add('is-in'); }); }, 6000);
+      var side = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) document.body.classList.toggle('side-right', e.target.classList.contains('chapter--right'));
+        });
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      chapters.forEach(function (c) { side.observe(c); });
+    })();
+  </script>
 
-    // [보정 1] 안개 (Fog) 추가 - 배경색과 동일한 색으로 먼 곳을 흐리게 만듦
-    // scene.fog = new THREE.Fog(색상, 시작거리, 끝거리);
-    scene.fog = new THREE.Fog(0x020202, 20, 70);
+  <script type="module">
+    import * as THREE from 'three';
 
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg'), antialias: true });
-    renderer.setPixelRatio(window.devicePixelRatio);
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setClearColor(scene.fog.color); // 배경색을 안개색과 통일
+    const root = document.documentElement;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = Math.min(innerWidth, innerHeight) < 600 || innerWidth < 760;
+    const { clamp, smoothstep, degToRad } = THREE.MathUtils;
+    // 21시 뒤: 발전소 위로 솟구치다가 우주에서 내려다본 같은 자리로 겹쳐 넘어간다(SPACE_AT~SPACE_END)
+    const SPACE_AT = 21.2, SPACE_END = 21.27;
 
-    // 초기 카메라 위치
-    camera.position.set(0, 5, 30);
-
-    // 2. 조명 보정
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3); // 전체적인 기본 빛 (낮춤)
-    scene.add(ambientLight);
-
-    // [보정 2] 극적인 스포트라이트 (SpotLight) 추가
-    const spotLight = new THREE.SpotLight(0x0ffff0, 50, 100, Math.PI / 6, 0.5); // 시안(Cyan) 색상 조명
-    spotLight.position.set(10, 20, 10);
-    spotLight.target.position.set(0, 0, 0); // 구체를 조준
-    scene.add(spotLight);
-    scene.add(spotLight.target);
-
-    // 3. 오브젝트 & 배경 요소
-    // 메인 구체
-    const geometry = new THREE.IcosahedronGeometry(8, 2);
-    const material = new THREE.MeshStandardMaterial({
-      color: 0x0ffff0,
-      wireframe: true,
-      emissive: 0x0ffff0, // 스스로 빛나는 색
-      emissiveIntensity: 0.2
-    });
-    const sphere = new THREE.Mesh(geometry, material);
-    sphere.position.y = 5; // 바닥보다 조금 위에 배치
-    scene.add(sphere);
-
-    // [보정 3] 무한 격자 바닥 (GridHelper) 추가
-    // THREE.GridHelper(크기, 나눔수, 중앙선색, 격자선색)
-    const gridHelper = new THREE.GridHelper(300, 60, 0x333333, 0x1a1a1a);
-    gridHelper.position.y = -5; // 구체 아래에 배치
-    scene.add(gridHelper);
-
-    // 4. GSAP 스크롤 애니메이션 (동선 보정)
-    gsap.registerPlugin(ScrollTrigger);
-
-    // UI 페이드인
-    gsap.utils.toArray('.card').forEach((card) => {
-      gsap.to(card, {
-        scrollTrigger: {
-          trigger: card,
-          start: "top 80%",
-          end: "top 30%",
-          scrub: true,
-        },
-        opacity: 1,
-        y: 0,
-      });
-    });
-
-    // 스크롤에 따른 카메라 및 오브젝트 움직임
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: "body",
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 1,
-      }
-    });
-
-    // David 사이트처럼 바닥을 따라 이동하는 듯한 시점 연출
-    tl.to(camera.position, { x: -15, y: 2, z: 25 }, 0)      // 시점 이동 (낮고 옆으로)
-      .to(sphere.rotation, { y: Math.PI }, 0)                // 구체 천천히 회전
-
-      .to(camera.position, { x: 15, y: 8, z: 20 }, 1)      // 다른 각도로 점프
-      .to(sphere.scale, { x: 0.8, y: 0.8, z: 0.8 }, 1)     // 약간 멀어지는 느낌
-
-      .to(spotLight.color, { r: 1, g: 0, b: 1 }, 1);       // 조명 색상을 마젠타로 변경 (사이버펑크)
-
-    // 리사이즈
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    // 5. 렌더 루프
-    function animate() {
-      requestAnimationFrame(animate);
-      sphere.rotation.y += 0.002; // 기본 자동 회전
-
-      // 바닥 격자가 무한해 보이도록 카메라 위치에 따라 조금씩 움직이는 트릭 (선택사항)
-      // gridHelper.position.z = camera.position.z % 5; 
-
-      renderer.render(scene, camera);
+    /* ── 장(章) 위치 → 시각 ──
+       장 가운데가 화면 가운데 올 때 그 장의 시각(data-hour)이 되고, 장 사이는 보간한다.
+       장 근처에서는 시각이 잠깐 머문다. 장 높이가 바뀌면(글꼴 로딩·리사이즈) 다시 잰다. */
+    const chapters = [...document.querySelectorAll('.chapter')];
+    let anchors = chapters.map((c) => ({ p: 0, h: parseFloat(c.dataset.hour) }));
+    function measure() {
+      const max = root.scrollHeight - innerHeight;
+      anchors = chapters.map((c) => ({
+        p: max > 0 ? clamp((c.offsetTop + c.offsetHeight / 2 - innerHeight / 2) / max, 0, 1) : 0,
+        h: parseFloat(c.dataset.hour),
+      }));
+      for (let i = 1; i < anchors.length; i++) anchors[i].p = Math.max(anchors[i].p, anchors[i - 1].p + 1e-4);
+      readScroll();
     }
-    animate();
+    function hourAt(p) {
+      if (p <= anchors[0].p) return anchors[0].h;
+      for (let i = 1; i < anchors.length; i++) {
+        const a = anchors[i - 1], b = anchors[i];
+        if (p <= b.p) {
+          let t = (p - a.p) / (b.p - a.p);
+          t = clamp((t - 0.15) / 0.7, 0, 1);
+          t = t * t * (3 - 2 * t);
+          return a.h + (b.h - a.h) * t;
+        }
+      }
+      return anchors[anchors.length - 1].h;
+    }
+
+    // 해 — 06시에 정동에서 떠서 정남(+z)을 지나 19시에 정서로 진다. 가장 높을 때 62도.
+    const SUNRISE = 6, SUNSET = 19, MAX_ELEV = degToRad(62);
+    function sunAt(h, out) {
+      const f = (h - SUNRISE) / (SUNSET - SUNRISE);
+      const elev = Math.sin(f * Math.PI) * MAX_ELEV;
+      const az = f * Math.PI;
+      return out.set(Math.cos(elev) * Math.cos(az), Math.sin(elev), Math.cos(elev) * Math.sin(az));
+    }
+    const CAPACITY_KW = 2500;
+    function genAt(h) {
+      const f = (h - SUNRISE) / (SUNSET - SUNRISE);
+      if (f <= 0 || f >= 1) return 0;
+      return Math.pow(Math.sin(f * Math.PI), 1.6) * 0.94;
+    }
+
+    /* ── 아래 발전 곡선 ── */
+    const H0 = 5, H1 = 21;
+    const xOf = (h) => (clamp(h, H0, H1) - H0) / (H1 - H0) * 1000;
+    const yOf = (g) => 28 - g * 26;
+    const ui = {
+      kw: document.querySelector('[data-kw]'),
+      kwh: document.querySelector('[data-kwh]'),
+      clip: document.querySelector('[data-clip]'),
+      dot: document.querySelector('[data-dot]'),
+      clock: document.querySelector('[data-clock]'),
+    };
+    (function drawCurve() {
+      let d = '';
+      for (let h = H0; h <= H1 + 1e-6; h += 0.1) d += (d ? 'L' : 'M') + xOf(h).toFixed(1) + ' ' + yOf(genAt(h)).toFixed(2);
+      document.querySelector('[data-curve-bg]').setAttribute('d', d);
+      document.querySelector('[data-curve-line]').setAttribute('d', d);
+    })();
+    const KWH = [];
+    (function () {
+      let acc = 0;
+      for (let i = 0; i <= 1600; i++) { acc += genAt(H0 + i * 0.01) * CAPACITY_KW * 0.01; KWH.push(acc); }
+    })();
+    let lastUiHour = -1;
+    function updateUi(h) {
+      if (Math.abs(h - lastUiHour) < 0.004) return;
+      lastUiHour = h;
+      const hh = Math.floor(h), mm = Math.min(59, Math.round((h - hh) * 60));
+      ui.clock.textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      ui.kw.textContent = Math.round(genAt(h) * CAPACITY_KW).toLocaleString('ko-KR');
+      ui.kwh.textContent = Math.round(KWH[clamp(Math.round((h - H0) * 100), 0, KWH.length - 1)]).toLocaleString('ko-KR');
+      const x = xOf(h);
+      ui.clip.setAttribute('width', x.toFixed(1));
+      ui.dot.style.left = (x / 10).toFixed(2) + '%';
+      ui.dot.style.bottom = (18 + 28 - yOf(genAt(h))).toFixed(1) + 'px';
+      document.body.classList.toggle('in-space', h > SPACE_AT);
+    }
+
+    /* ── 스크롤 ── */
+    let targetP = 0, curP = 0;
+    function readScroll() {
+      const max = root.scrollHeight - innerHeight;
+      targetP = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
+    }
+    addEventListener('scroll', readScroll, { passive: true });
+    measure();
+    curP = targetP;
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.querySelector('main'));
+    if (document.fonts) document.fonts.ready.then(measure);
+
+    /* ── 3D ── */
+    let started = false;
+    try {
+      started = buildScene();
+    } catch (e) {
+      console.warn('3D 장면을 만들지 못했습니다:', e);
+    }
+    if (!started) {
+      root.classList.add('no-webgl');
+      // 3D 없이도 시계와 곡선은 스크롤을 따라간다
+      const tick = () => { updateUi(hourAt(targetP)); requestAnimationFrame(tick); };
+      tick();
+    }
+
+    function buildScene() {
+      const canvas = document.getElementById('scene');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' });
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.remove('gl-ready'); root.classList.add('no-webgl'); });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.toneMappingExposure = 1;
+      renderer.shadowMap.enabled = !small;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x000000, 0.0026);
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 6000);
+      const space = new THREE.Scene();
+      const spaceCam = new THREE.PerspectiveCamera(30, 1, 0.01, 200);
+
+      // 캔버스는 주소창과 상관없이 큰 화면 높이(lvh)로 두고, 폭이 바뀔 때만 크기를 다시 잡는다(iOS 튐 방지)
+      let lastW = 0, lastH = 0;
+      function fit(force) {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!force && w === lastW && Math.abs(h - lastH) < 160) return;
+        lastW = w; lastH = h;
+        renderer.setSize(w, h, false);
+        camera.aspect = spaceCam.aspect = w / h;
+      }
+      fit(true);
+      addEventListener('resize', () => { fit(false); measure(); });
+      // 세로로 긴 화면에서는 가로 시야가 데스크톱(16:10)과 같도록 세로 시야각을 넓힌다
+      function fovFor(baseFov) {
+        const a = camera.aspect, ref = 1.6;
+        if (a >= ref) return baseFov;
+        return Math.min(2 * Math.atan(Math.tan(degToRad(baseFov) / 2) * ref / a) * 180 / Math.PI, 78);
+      }
+
+      /* 하늘 — 위·지평선 색, 해 원반과 번짐, 먼 도시 불빛 번짐, 밤에는 동그란 별 */
+      const skyUniforms = {
+        uTop: { value: new THREE.Color() },
+        uHorizon: { value: new THREE.Color() },
+        uGround: { value: new THREE.Color() },
+        uSunColor: { value: new THREE.Color() },
+        uSunDir: { value: new THREE.Vector3(1, 0, 0) },
+        uStars: { value: 0 },
+        uCity: { value: 0 },
+      };
+      const skyMat = new THREE.ShaderMaterial({
+        uniforms: skyUniforms,
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader: /* glsl */`
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: /* glsl */`
+          uniform vec3 uTop, uHorizon, uGround, uSunColor, uSunDir;
+          uniform float uStars, uCity;
+          varying vec3 vDir;
+          float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+          void main() {
+            vec3 d = normalize(vDir);
+            float h = d.y;
+            vec3 col = h > 0.0 ? mix(uHorizon, uTop, pow(clamp(h, 0.0, 1.0), 0.5)) : mix(uHorizon, uGround, clamp(-h * 8.0, 0.0, 1.0));
+            vec3 sd = normalize(uSunDir);
+            float s = max(dot(d, sd), 0.0);
+            float above = smoothstep(-0.12, 0.04, sd.y);
+            // 넓은 번짐 + 좁은 후광 + 원반(가장자리 부드럽게)
+            col += uSunColor * (pow(s, 5.0) * 0.26 + pow(s, 90.0) * 0.55 + pow(s, 800.0) * 1.4) * above;
+            float disc = smoothstep(0.99935, 0.99982, s) * smoothstep(-0.01, 0.004, h);
+            vec3 discCol = mix(uSunColor, vec3(1.0, 0.98, 0.94), smoothstep(0.05, 0.4, sd.y)) * 9.0;
+            col = mix(col, discCol, disc);
+            // 먼 도시 불빛 번짐(밤, 북쪽 지평선)
+            float c = max(dot(d, normalize(vec3(-0.11, 0.0, -1.0))), 0.0);
+            col += vec3(1.0, 0.6, 0.3) * pow(c, 16.0) * uCity * 0.2 * smoothstep(0.2, -0.02, h);
+            // 별 — 칸마다 임의 위치에 동그랗게, 밝기는 고르지 않게
+            if (uStars > 0.01 && h > 0.0) {
+              vec3 g = d * 240.0, id = floor(g);
+              vec3 ctr = vec3(hash(id + 1.3), hash(id + 2.7), hash(id + 5.1)) * 0.6 + 0.2;
+              float r = length(fract(g) - ctr);
+              float w = fwidth(r) * 1.2;
+              float on = step(0.982, hash(id));
+              float star = on * (1.0 - smoothstep(0.06 - w, 0.06 + w, r)) * pow(hash(id + 9.0), 4.0) * 2.2;
+              col += vec3(star) * uStars * smoothstep(0.02, 0.3, h);
+            }
+            gl_FragColor = vec4(col, 1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`,
+      });
+      const skyGeo = new THREE.SphereGeometry(900, 48, 24);
+      const sky = new THREE.Mesh(skyGeo, skyMat);
+      sky.frustumCulled = false;
+      scene.add(sky);
+
+      // 패널 유리에 하늘이 비치도록 하늘만 담은 환경맵(스크롤이 멈췄을 때만 다시 굽는다)
+      const envScene = new THREE.Scene();
+      envScene.add(new THREE.Mesh(skyGeo, skyMat));
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      let envRT = null, envHour = -99;
+      function refreshEnv(h, settled) {
+        const dh = Math.abs(h - envHour);
+        if (!(dh > 1.5 || (settled && dh > 0.25))) return;
+        envHour = h;
+        const rt = pmrem.fromScene(envScene, 0, 1, 1200);
+        scene.environment = rt.texture;
+        if (envRT) envRT.dispose();
+        envRT = rt;
+      }
+
+      /* 시간대별 색 */
+      const KEYS = [
+        { h: 4.5,  top: '#04060e', hor: '#151c38', sun: '#ff6a3d', amb: 0.14, exp: 1.05 },
+        { h: 5.4,  top: '#0f1a3e', hor: '#5a4778', sun: '#ff7a45', amb: 0.22, exp: 1.15 },
+        { h: 6.3,  top: '#1f3a78', hor: '#f29a66', sun: '#ff9550', amb: 0.32, exp: 1.05 },
+        { h: 7.6,  top: '#2f63bb', hor: '#c9d9ea', sun: '#ffd09a', amb: 0.5,  exp: 1.0 },
+        { h: 12.4, top: '#2a5fc4', hor: '#cfe1f2', sun: '#fff1dc', amb: 0.6,  exp: 0.95 },
+        { h: 16.4, top: '#3a6fc4', hor: '#f2d9a6', sun: '#ffcf90', amb: 0.55, exp: 1.0 },
+        { h: 18.1, top: '#2f2e66', hor: '#ff9655', sun: '#ff7a38', amb: 0.36, exp: 1.08 },
+        { h: 19.2, top: '#17173d', hor: '#7c3e5c', sun: '#ff5a3a', amb: 0.2,  exp: 1.1 },
+        { h: 20.3, top: '#070a1c', hor: '#1c203f', sun: '#ff5a3a', amb: 0.12, exp: 1.05 },
+        { h: 22,   top: '#03050d', hor: '#0b1024', sun: '#ff5a3a', amb: 0.1,  exp: 1.05 },
+      ].map((k) => ({ ...k, top: new THREE.Color(k.top), hor: new THREE.Color(k.hor), sun: new THREE.Color(k.sun) }));
+      function sampleKeys(h, out) {
+        let i = 1;
+        while (i < KEYS.length - 1 && h > KEYS[i].h) i++;
+        const a = KEYS[i - 1], b = KEYS[i];
+        const t = clamp((h - a.h) / (b.h - a.h), 0, 1), s = t * t * (3 - 2 * t);
+        out.top.copy(a.top).lerp(b.top, s);
+        out.hor.copy(a.hor).lerp(b.hor, s);
+        out.sun.copy(a.sun).lerp(b.sun, s);
+        out.amb = a.amb + (b.amb - a.amb) * s;
+        out.exp = a.exp + (b.exp - a.exp) * s;
+        return out;
+      }
+      const look = { top: new THREE.Color(), hor: new THREE.Color(), sun: new THREE.Color(), amb: 0, exp: 1 };
+      const C = {
+        white: new THREE.Color('#ffffff'), shade: new THREE.Color('#0d1422'), groundTint: new THREE.Color('#2b2a22'),
+        amber: new THREE.Color('#ffb547').multiplyScalar(2.2), cyan: new THREE.Color('#7fd8ff').multiplyScalar(2.2),
+        stripDay: new THREE.Color('#ffb547'), stripNight: new THREE.Color('#7fd8ff'),
+      };
+
+      /* 빛 — 그림자는 데스크톱에서 늘 켜 두고(셰이더 재컴파일 방지), 밤엔 세기 0 + 갱신 멈춤 */
+      const sunLight = new THREE.DirectionalLight(0xffffff, 3);
+      sunLight.castShadow = !small;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      Object.assign(sunLight.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50, near: 1, far: 420 });
+      sunLight.shadow.bias = -0.0004;
+      sunLight.shadow.normalBias = 0.03;
+      scene.add(sunLight, sunLight.target);
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x0d1422, 0.5);
+      scene.add(hemi);
+      const moon = new THREE.DirectionalLight(0x8fa8ff, 0);
+      moon.position.set(-60, 120, -80);
+      scene.add(moon);
+
+      /* 땅 — 낮은 주파수 얼룩 + 반복 흙 무늬. 가운데 발전소 자리는 평평하게 */
+      function vnoise(x, z) {
+        const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+        const r = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+        const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+        return (r(ix, iz) * (1 - ux) + r(ix + 1, iz) * ux) * (1 - uz) + (r(ix, iz + 1) * (1 - ux) + r(ix + 1, iz + 1) * ux) * uz;
+      }
+      function groundHeight(x, z) {
+        const lift = smoothstep(Math.hypot(x * 0.8, z), 70, 230);
+        const n = Math.sin(x * 0.018) * Math.cos(z * 0.015) * 14 + Math.sin(x * 0.047 + z * 0.031) * 6 + Math.cos(z * 0.009 - x * 0.004) * 10 + 12;
+        return Math.max(0, n) * lift;
+      }
+      function soilTexture() {
+        const c = document.createElement('canvas'); c.width = c.height = 256;
+        const g = c.getContext('2d');
+        const img = g.createImageData(256, 256);
+        for (let i = 0; i < 256 * 256; i++) {
+          const v = 200 + (Math.random() * 55) | 0;
+          img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255;
+        }
+        g.putImageData(img, 0, 0);
+        for (let k = 0; k < 140; k++) { // 작은 돌·풀 얼룩
+          g.fillStyle = `rgba(${Math.random() < 0.5 ? '60,60,50' : '255,255,245'},${0.08 + Math.random() * 0.1})`;
+          g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 3, 0, Math.PI * 2); g.fill();
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(90, 90);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 8;
+        return t;
+      }
+      (() => {
+        const geo = new THREE.PlaneGeometry(1800, 1800, 220, 220);
+        geo.rotateX(-Math.PI / 2);
+        const pos = geo.attributes.position;
+        const colors = new Float32Array(pos.count * 3);
+        const gravel = new THREE.Color('#6b6656'), grass = new THREE.Color('#4b5636'), dry = new THREE.Color('#6f6a4a'), hill = new THREE.Color('#39432c');
+        const c = new THREE.Color(), cf = new THREE.Color();
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), z = pos.getZ(i);
+          const lift = smoothstep(Math.hypot(x * 0.8, z), 70, 230);
+          pos.setY(i, groundHeight(x, z));
+          const blot = vnoise(x * 0.03, z * 0.03) * 0.65 + vnoise(x * 0.11, z * 0.11) * 0.35;
+          const fieldMask = 1 - smoothstep(Math.max(Math.abs(x) - 30, Math.abs(z) - 20), 0, 10);
+          c.copy(grass).lerp(dry, blot * 0.7).lerp(hill, lift);
+          cf.copy(gravel).lerp(grass, blot * 0.35);
+          c.lerp(cf, fieldMask);
+          colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+        }
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: soilTexture(), roughness: 1, metalness: 0, envMapIntensity: 0.3 }));
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      })();
+
+      /* 태양광 패널 — 남북 축을 따라 동서로 도는 단축 추적식 */
+      const ROWS = small ? 7 : 9, PER_ROW = small ? 12 : 16;
+      const MOD_W = 2.2, MOD_L = 1.15, GAP = 0.08, PITCH = 5.4, AXIS_Y = 1.7;
+      const rowX = (i) => (i - (ROWS - 1) / 2) * PITCH;
+      const modZ = (j) => (j - (PER_ROW - 1) / 2) * (MOD_L + GAP);
+      function cellTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 256;
+        const g = c.getContext('2d');
+        g.fillStyle = '#5f656d'; g.fillRect(0, 0, 512, 256);
+        const pad = 7, cols = 12, rows = 6, gap = 2.5;
+        const cw = (512 - pad * 2 - gap * (cols - 1)) / cols, ch = (256 - pad * 2 - gap * (rows - 1)) / rows;
+        g.fillStyle = '#9aa0a8'; g.fillRect(pad - 2, pad - 2, 512 - pad * 2 + 4, 256 - pad * 2 + 4);
+        for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+          const x = pad + k * (cw + gap), y = pad + r * (ch + gap);
+          const grd = g.createLinearGradient(x, y, x + cw, y + ch);
+          grd.addColorStop(0, '#0f1626'); grd.addColorStop(1, '#080c16');
+          g.fillStyle = grd; g.fillRect(x, y, cw, ch);
+          g.fillStyle = 'rgba(170,185,210,0.12)';
+          for (let b = 1; b <= 3; b++) g.fillRect(x + (cw * b) / 4, y, 1, ch);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return tex;
+      }
+      const frameMat = new THREE.MeshStandardMaterial({ color: '#5f656d', metalness: 0.6, roughness: 0.45 });
+      const backMat = new THREE.MeshStandardMaterial({ color: '#8a8e94', metalness: 0.1, roughness: 0.85 });
+      const faceMat = new THREE.MeshPhysicalMaterial({ map: cellTexture(), metalness: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.1 });
+      // BoxGeometry 면 순서: +x, -x, +y(앞면), -y(뒷면), +z, -z
+      const modules = new THREE.InstancedMesh(new THREE.BoxGeometry(MOD_W, 0.06, MOD_L), [frameMat, frameMat, faceMat, backMat, frameMat, frameMat], ROWS * PER_ROW);
+      modules.castShadow = true;
+      modules.receiveShadow = true;
+      scene.add(modules);
+
+      const steel = new THREE.MeshStandardMaterial({ color: '#6c727a', metalness: 0.5, roughness: 0.6 });
+      const tubeGeo = new THREE.CylinderGeometry(0.09, 0.09, PER_ROW * (MOD_L + GAP), 8);
+      tubeGeo.rotateX(Math.PI / 2);
+      for (let i = 0; i < ROWS; i++) {
+        const t = new THREE.Mesh(tubeGeo, steel);
+        t.position.set(rowX(i), AXIS_Y, 0);
+        scene.add(t);
+      }
+      const postsPerRow = Math.ceil(PER_ROW / 4) + 1;
+      const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, AXIS_Y, 6), steel, ROWS * postsPerRow);
+      posts.castShadow = true;
+      {
+        const m = new THREE.Matrix4(), span = PER_ROW * (MOD_L + GAP);
+        let n = 0;
+        for (let i = 0; i < ROWS; i++) for (let k = 0; k < postsPerRow; k++) {
+          m.makeTranslation(rowX(i), AXIS_Y / 2, -span / 2 + (span * k) / (postsPerRow - 1));
+          posts.setMatrixAt(n++, m);
+        }
+      }
+      scene.add(posts);
+
+      const rowTilt = new Float32Array(ROWS);
+      const rowLag = Array.from({ length: ROWS }, (_, i) => 0.9 + ((i * 37) % 11) / 40);
+      const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _z = new THREE.Vector3(0, 0, 1);
+      function updatePanels(sunDir, dt) {
+        const want = sunDir.y > 0.02 ? clamp(Math.atan2(sunDir.x, sunDir.y), -0.96, 0.96) : 0;
+        let moving = false;
+        for (let i = 0; i < ROWS; i++) {
+          if (Math.abs(want - rowTilt[i]) < 1e-4) continue;
+          moving = true;
+          rowTilt[i] += (want - rowTilt[i]) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 3.2 * rowLag[i]));
+          _q.setFromAxisAngle(_z, -rowTilt[i]);
+          for (let j = 0; j < PER_ROW; j++) {
+            _p.set(rowX(i), AXIS_Y + 0.12, modZ(j));
+            _m.compose(_p, _q, _s);
+            modules.setMatrixAt(i * PER_ROW + j, _m);
+          }
+        }
+        if (moving) modules.instanceMatrix.needsUpdate = true;
+        return moving;
+      }
+      // 처음 한 번은 모든 줄을 그려 둔다
+      for (let i = 0; i < ROWS; i++) rowTilt[i] = 1e-3;
+      updatePanels(new THREE.Vector3(0, -1, 0), 1);
+
+      /* 변전 설비·배터리(ESS) — 발전소 동쪽 */
+      const yard = new THREE.Group();
+      yard.position.set(30, 0, -16);
+      scene.add(yard);
+      const concrete = new THREE.MeshStandardMaterial({ color: '#9c988d', roughness: 0.95 });
+      const white = new THREE.MeshStandardMaterial({ color: '#d9dbde', roughness: 0.6, metalness: 0.1 });
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(16, 0.3, 12), concrete);
+      slab.position.y = 0.15; slab.receiveShadow = true; yard.add(slab);
+      const trafo = new THREE.Mesh(new THREE.BoxGeometry(3, 2.6, 2.2), new THREE.MeshStandardMaterial({ color: '#6f7780', metalness: 0.5, roughness: 0.5 }));
+      trafo.position.set(-4, 1.6, -2.5); trafo.castShadow = true; yard.add(trafo);
+      for (let k = 0; k < 3; k++) {
+        const bushing = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.2, 8), new THREE.MeshStandardMaterial({ color: '#a86a4e', roughness: 0.5 }));
+        bushing.position.set(-5 + k, 3.4, -2.5); yard.add(bushing);
+      }
+      const stripMat = new THREE.MeshStandardMaterial({ color: '#111', emissive: new THREE.Color('#ffb547'), emissiveIntensity: 0.4 });
+      for (let k = 0; k < 3; k++) {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 6), white);
+        box.position.set(1 + k * 3.2, 1.6, 1.5); box.castShadow = true; box.receiveShadow = true; yard.add(box);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 0.05), stripMat);
+        strip.position.set(1 + k * 3.2, 2.4, 4.53); yard.add(strip);
+      }
+
+      /* 송전탑 — 가새를 그린 텍스처로 뚫어 격자 철탑처럼. 팔은 선로에 수직 */
+      function latticeTexture() {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 512;
+        const g = c.getContext('2d');
+        g.strokeStyle = '#fff'; g.lineWidth = 6;
+        g.strokeRect(3, -4, 122, 520);
+        const seg = 10, sh = 512 / seg;
+        g.lineWidth = 3.5;
+        for (let i = 0; i < seg; i++) {
+          const y = i * sh;
+          g.beginPath(); g.moveTo(3, y); g.lineTo(125, y + sh); g.moveTo(125, y); g.lineTo(3, y + sh); g.moveTo(3, y); g.lineTo(125, y); g.stroke();
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = THREE.RepeatWrapping;
+        t.repeat.set(4, 1);
+        return t;
+      }
+      const latticeTex = latticeTexture();
+      const towerMat = new THREE.MeshStandardMaterial({ color: '#3c4148', alphaMap: latticeTex, alphaTest: 0.5, side: THREE.DoubleSide, metalness: 0.3, roughness: 0.8 });
+      const armMat = new THREE.MeshStandardMaterial({ color: '#3c4148', metalness: 0.3, roughness: 0.8 });
+      const TOWER_H = 24, ARMS = [{ y: 17.5, half: 4.6 }, { y: 21, half: 3.4 }];
+      const towerBase = [[38, -40], [30, -88], [16, -138], [-2, -190], [-22, -246], [-40, -305]].map(([x, z]) => new THREE.Vector3(x, groundHeight(x, z), z));
+      const towerGeo = new THREE.CylinderGeometry(0.5, 2.6, TOWER_H, 4, 1, true);
+      const capGeo = new THREE.ConeGeometry(0.5, 2.2, 4, 1, true);
+      const armGeo = new THREE.BoxGeometry(1, 0.22, 0.22);
+      const perps = towerBase.map((p, i) => {
+        const a = towerBase[Math.max(0, i - 1)], b = towerBase[Math.min(towerBase.length - 1, i + 1)];
+        const dir = b.clone().sub(a).setY(0).normalize();
+        return new THREE.Vector3(-dir.z, 0, dir.x);
+      });
+      towerBase.forEach((p, i) => {
+        const ang = Math.atan2(-perps[i].z, perps[i].x);
+        const t = new THREE.Mesh(towerGeo, towerMat);
+        t.position.set(p.x, p.y + TOWER_H / 2, p.z); t.rotation.y = ang + Math.PI / 4; t.castShadow = !small; scene.add(t);
+        const cap = new THREE.Mesh(capGeo, towerMat);
+        cap.position.set(p.x, p.y + TOWER_H + 1.1, p.z); cap.rotation.y = ang + Math.PI / 4; scene.add(cap);
+        for (const a of ARMS) {
+          const arm = new THREE.Mesh(armGeo, armMat);
+          arm.scale.x = a.half * 2;
+          arm.position.set(p.x, p.y + a.y, p.z); arm.rotation.y = ang; scene.add(arm);
+        }
+      });
+      // 전선 — 팔 끝마다 하나씩(4가닥), 탑 사이는 처지게
+      const wireMat = new THREE.LineBasicMaterial({ color: '#1f242b', transparent: true, opacity: 0.75 });
+      const wires = [];
+      const attach = (k, side, a) => towerBase[k].clone().addScaledVector(perps[k], side * (a.half - 0.15)).setY(towerBase[k].y + a.y - 0.4);
+      for (const a of ARMS) for (const side of [-1, 1]) {
+        const pts = [];
+        for (let k = 0; k < towerBase.length - 1; k++) {
+          const p0 = attach(k, side, a), p1 = attach(k + 1, side, a);
+          for (let s = 0; s < 16; s++) {
+            const t = s / 16;
+            pts.push(p0.clone().lerp(p1, t).setY(p0.y + (p1.y - p0.y) * t - Math.sin(t * Math.PI) * 2.8));
+          }
+        }
+        pts.push(attach(towerBase.length - 1, side, a));
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireMat));
+        wires.push(pts);
+      }
+
+      /* 전기 흐름 — 전선 하나를 따라 흐르는 작은 빛. 위치는 미리 표로 만들어 둔다 */
+      function dotTexture() {
+        const c = document.createElement('canvas'); c.width = c.height = 64;
+        const g = c.getContext('2d');
+        const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.3, 'rgba(255,255,255,0.55)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+        return new THREE.CanvasTexture(c);
+      }
+      const dotTex = dotTexture();
+      const flowPath = (() => {
+        const start = new THREE.Vector3(26, 3.6, -18.5); // 변압기 위
+        const first = wires[1][0];
+        const mid = start.clone().lerp(first, 0.5).setY((start.y + first.y) / 2 - 1.5);
+        return new THREE.CatmullRomCurve3([start, mid, ...wires[1]]).getSpacedPoints(900);
+      })();
+      const FLOW_N = small ? 28 : 44;
+      const flowGeo = new THREE.BufferGeometry();
+      flowGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FLOW_N * 3), 3));
+      const flowMat = new THREE.PointsMaterial({ size: 3.2, sizeAttenuation: false, map: dotTex, color: C.amber.clone(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      const flowPts = new THREE.Points(flowGeo, flowMat);
+      flowPts.frustumCulled = false;
+      scene.add(flowPts);
+      const flowU = Float32Array.from({ length: FLOW_N }, (_, i) => i / FLOW_N + Math.random() * 0.01);
+      function stepFlow(dt, speed) {
+        const arr = flowGeo.attributes.position.array, n = flowPath.length - 1;
+        for (let i = 0; i < FLOW_N; i++) {
+          flowU[i] = (flowU[i] + dt * speed) % 1;
+          const f = flowU[i] * n, k = Math.floor(f), t = f - k;
+          const a = flowPath[k], b = flowPath[Math.min(n, k + 1)];
+          arr[i * 3] = a.x + (b.x - a.x) * t; arr[i * 3 + 1] = a.y + (b.y - a.y) * t; arr[i * 3 + 2] = a.z + (b.z - a.z) * t;
+        }
+        flowGeo.attributes.position.needsUpdate = true;
+      }
+
+      /* 먼 도시 불빛 — 밤에만 */
+      const cityMat = (() => {
+        const n = small ? 500 : 900, arr = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          const x = -40 + (Math.random() - 0.5) * 260, z = -330 - Math.random() * 90;
+          arr[i * 3] = x; arr[i * 3 + 1] = groundHeight(x, z) + Math.random() * 6 + 0.5; arr[i * 3 + 2] = z;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+        const mat = new THREE.PointsMaterial({ size: 2.6, sizeAttenuation: false, map: dotTex, color: new THREE.Color('#ffd59a').multiplyScalar(1.6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+        scene.add(new THREE.Points(geo, mat));
+        return mat;
+      })();
+
+      /* 발전소 표시 점 — 위로 솟구칠 때 발전소가 작아져도 이 점이 남아 우주 장면의 같은 점으로 이어진다 */
+      const beaconMat = new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, map: dotTex, color: new THREE.Color('#ffb547').multiplyScalar(2), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false });
+      {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 3, 0]), 3));
+        const pts = new THREE.Points(geo, beaconMat);
+        pts.frustumCulled = false; pts.renderOrder = 10;
+        scene.add(pts);
+      }
+
+      /* 카메라 — 장마다 멈출 자리(stop). 눈높이 망원 위주, 한낮만 바로 위에서 */
+      const CAM = [
+        { h: 5.5,   pos: [-62, 3.2, 4],   at: [40, 7, 2],      fov: 34, stop: true },  // 새벽: 서쪽 눈높이에서 동쪽 여명
+        { h: 7.0,   pos: [-60, 4, -12],   at: [30, 9, 2],      fov: 34, stop: true },  // 해 뜰 무렵: 패널 바로 뒤로 떠오르는 해(역광)
+        { h: 12.5,  pos: [-12, 150, 6],   at: [-12, 0, 0],     fov: 17, stop: true },  // 한낮: 바로 위에서 내려다본 패널 무늬
+        { h: 15.5,  pos: [-16, 4.5, 16],  at: [8, 1.5, -8],    fov: 42, stop: true },  // 오후: 패널 줄 사이로 낮게
+        { h: 16.9,  pos: [16, 12, 40],    at: [-12, 2, -4],    fov: 38, stop: false }, // 오후→해질녘: 남쪽 위로 돌아 나간다
+        { h: 18.25, pos: [52, 3.2, -2],   at: [-60, 6, 6],     fov: 32, stop: true },  // 해질녘: 동쪽 눈높이에서 패널 실루엣 너머 노을
+        { h: 21.0,  pos: [40, 22, 40],    at: [-14, 4, -150],  fov: 40, stop: true },  // 밤: 송전선과 먼 도시 불빛
+        { h: 21.1,  pos: [2, 62, 12],     at: [0, 0, 0],       fov: 40, stop: false }, // 발전소 바로 위로
+        { h: 21.18, pos: [0, 260, 1.5],   at: [0, 0, 0],       fov: 40, stop: false }, // 천천히 오르다가
+        { h: 21.27, pos: [0, 2400, 4],    at: [0, 0, 0],       fov: 40, stop: false }, // 곧장 솟구친다(발전소가 점이 된다)
+      ];
+      const camPosCurve = new THREE.CatmullRomCurve3(CAM.map((c) => new THREE.Vector3(...c.pos)), false, 'centripetal');
+      const camAtCurve = new THREE.CatmullRomCurve3(CAM.map((c) => new THREE.Vector3(...c.at)), false, 'centripetal');
+      function camState(h) {
+        if (reduceMotion) { // 움직임 줄이기: 카메라가 날아다니지 않고 가장 가까운 장 장면으로
+          const c = CAM.filter((x) => x.stop).reduce((a, b) => (Math.abs(b.h - h) < Math.abs(a.h - h) ? b : a));
+          return { u: CAM.indexOf(c) / (CAM.length - 1), fov: c.fov };
+        }
+        for (let i = 1; i < CAM.length; i++) {
+          if (h <= CAM[i].h) {
+            const t = clamp((h - CAM[i - 1].h) / (CAM[i].h - CAM[i - 1].h), 0, 1);
+            const ease = CAM[i - 1].stop && CAM[i].stop ? t * t * (3 - 2 * t) : t;
+            return { u: (i - 1 + ease) / (CAM.length - 1), fov: CAM[i - 1].fov + (CAM[i].fov - CAM[i - 1].fov) * ease };
+          }
+        }
+        return { u: 1, fov: CAM[CAM.length - 1].fov };
+      }
+
+      /* ── 우주: 한반도 → 지구 ──
+         해 방향은 실제 날짜·시각(12월 말, 한국 시각)으로 잡는다. 한국은 밤, 유럽·아프리카 쪽이 낮. */
+      const latLon = (lat, lon) => { const a = degToRad(lat), b = degToRad(lon); return new THREE.Vector3(Math.cos(a) * Math.cos(b), Math.sin(a), -Math.cos(a) * Math.sin(b)); };
+      const KOREA = latLon(36.5, 127.8);
+      const PLANT = latLon(34.8, 126.5); // 발전소를 둔 자리(전남 서남해안 쪽)
+      const earthSun = new THREE.Vector3();
+      const earthSunAt = (h) => earthSun.copy(latLon(-23.4, (21 - h) * 15)); // 한국 h시 = 세계시 h-9시
+      const earthUniforms = { dayMap: { value: null }, nightMap: { value: null }, sunDir: { value: new THREE.Vector3(1, 0, 0) }, ready: { value: 0 } };
+      const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), new THREE.ShaderMaterial({
+        uniforms: earthUniforms,
+        vertexShader: /* glsl */`
+          varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+          void main() {
+            vUv = uv;
+            vN = normalize(mat3(modelMatrix) * normal);
+            vec4 w = modelMatrix * vec4(position, 1.0);
+            vW = w.xyz;
+            gl_Position = projectionMatrix * viewMatrix * w;
+          }`,
+        fragmentShader: /* glsl */`
+          uniform sampler2D dayMap, nightMap;
+          uniform vec3 sunDir;
+          uniform float ready;
+          varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+          void main() {
+            vec3 n = normalize(vN);
+            float d = dot(n, normalize(sunDir));
+            vec3 v = normalize(cameraPosition - vW);
+            vec3 day = mix(vec3(0.05, 0.09, 0.16), texture2D(dayMap, vUv).rgb, ready);
+            vec3 lights = texture2D(nightMap, vUv).rgb * ready;
+            float dayMix = smoothstep(-0.1, 0.18, d);
+            vec3 col = day * (0.03 + 1.15 * max(d, 0.0)) * dayMix + lights * vec3(1.0, 0.76, 0.46) * 2.4 * (1.0 - dayMix);
+            col += vec3(1.0, 0.42, 0.18) * 0.07 * exp(-pow(d * 14.0, 2.0)); // 낮밤 경계의 노을 띠
+            float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+            col += vec3(0.32, 0.56, 1.0) * rim * (0.12 + 0.8 * smoothstep(-0.25, 0.35, d));
+            gl_FragColor = vec4(col, 1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`,
+      }));
+      const earthGroup = new THREE.Group();
+      earthGroup.add(earth);
+      space.add(earthGroup);
+      const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.018, 96, 48), new THREE.ShaderMaterial({
+        uniforms: { sunDir: earthUniforms.sunDir },
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: /* glsl */`
+          varying vec3 vWN; varying vec3 vW;
+          void main() { vWN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+        fragmentShader: /* glsl */`
+          uniform vec3 sunDir;
+          varying vec3 vWN; varying vec3 vW;
+          void main() {
+            vec3 n = normalize(vWN), v = normalize(cameraPosition - vW);
+            float i = pow(1.0 - max(dot(n, v), 0.0), 3.5);
+            float lit = 0.12 + 0.88 * smoothstep(-0.3, 0.4, dot(n, normalize(sunDir)));
+            gl_FragColor = vec4(vec3(0.35, 0.6, 1.0) * i * lit * 1.3, 1.0);
+          }`,
+      }));
+      space.add(atmo);
+      (() => { // 우주의 별
+        const n = 2200, arr = new Float32Array(n * 3), v = new THREE.Vector3();
+        for (let i = 0; i < n; i++) { v.randomDirection().multiplyScalar(80); arr[i * 3] = v.x; arr[i * 3 + 1] = v.y; arr[i * 3 + 2] = v.z; }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+        space.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 1.4, sizeAttenuation: false, color: 0xcdd6ff, transparent: true, opacity: 0.8 })));
+      })();
+      // 도시를 잇는 호 — 지표에서 솟아 대권(가장 짧은 길)을 따라가고, 빛줄기가 꼬리를 끌며 흐른다
+      const CITIES = {
+        seoul: [37.57, 126.98], tokyo: [35.68, 139.69], singapore: [1.35, 103.82], sydney: [-33.87, 151.21],
+        sf: [37.77, -122.42], ny: [40.71, -74.0], london: [51.51, -0.13], berlin: [52.52, 13.4],
+        bangalore: [12.97, 77.59], dubai: [25.2, 55.27], saopaulo: [-23.55, -46.63], toronto: [43.65, -79.38],
+      };
+      const ROUTES = [
+        ['seoul', 'tokyo'], ['seoul', 'singapore'], ['seoul', 'sydney'], ['seoul', 'sf'], ['seoul', 'ny'],
+        ['seoul', 'london'], ['seoul', 'berlin'], ['seoul', 'bangalore'], ['seoul', 'dubai'], ['seoul', 'toronto'],
+        ['sf', 'tokyo'], ['london', 'ny'], ['singapore', 'sydney'], ['berlin', 'dubai'], ['ny', 'saopaulo'],
+      ];
+      const arcShared = { uTime: { value: 0 }, uOpacity: { value: 0 } };
+      const arcVert = /* glsl */`
+        varying float vU;
+        void main() { vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+      const arcFrag = /* glsl */`
+        uniform float uTime, uOpacity, uOffset, uSpeed; uniform vec3 uColor; varying float vU;
+        void main() {
+          float head = fract(uTime * uSpeed + uOffset) * 1.5;
+          float trail = smoothstep(head - 0.4, head, vU) * step(vU, head);
+          float a = (0.14 + trail * 0.95) * uOpacity;
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(uColor * (0.8 + trail * 2.2), a);
+        }`;
+      const arcColorA = new THREE.Color('#ffb547'), arcColorB = new THREE.Color('#7fd8ff');
+      ROUTES.forEach(([a, b], i) => {
+        const va = latLon(...CITIES[a]), vb = latLon(...CITIES[b]);
+        const ang = va.angleTo(vb), N = 64, pts = [];
+        for (let k = 0; k <= N; k++) {
+          const t = k / N;
+          // 대권 위의 점(구면 선형 보간) + 가운데가 높게 솟는 높이
+          const s0 = Math.sin((1 - t) * ang) / Math.sin(ang), s1 = Math.sin(t * ang) / Math.sin(ang);
+          pts.push(va.clone().multiplyScalar(s0).addScaledVector(vb, s1).normalize().multiplyScalar(1.004 + Math.sin(t * Math.PI) * (0.04 + ang * 0.16)));
+        }
+        const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, 0.0042, 5, false);
+        const mat = new THREE.ShaderMaterial({
+          uniforms: { ...arcShared, uOffset: { value: (i * 0.137) % 1 }, uSpeed: { value: 0.16 + (i % 4) * 0.025 }, uColor: { value: i < 10 ? arcColorA : arcColorB } },
+          vertexShader: arcVert, fragmentShader: arcFrag,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        });
+        earthGroup.add(new THREE.Mesh(geo, mat));
+      });
+      const cityMatSpace = new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, map: dotTex, color: new THREE.Color('#ffd59a').multiplyScalar(1.4), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      {
+        const keys = Object.keys(CITIES), arr = new Float32Array(keys.length * 3);
+        keys.forEach((k, i) => { const v = latLon(...CITIES[k]).multiplyScalar(1.004); arr[i * 3] = v.x; arr[i * 3 + 1] = v.y; arr[i * 3 + 2] = v.z; });
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+        earthGroup.add(new THREE.Points(geo, cityMatSpace));
+      }
+      const plantMarkMat = new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, map: dotTex, color: new THREE.Color('#ffb547').multiplyScalar(2), transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
+      {
+        const v = PLANT.clone().multiplyScalar(1.003), geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([v.x, v.y, v.z]), 3));
+        earthGroup.add(new THREE.Points(geo, plantMarkMat));
+      }
+      let spin = 0, spaceTime = 0;
+
+      // 지구 텍스처는 첫 화면이 뜬 뒤에 천천히 불러온다
+      function loadEarth() {
+        const loader = new THREE.TextureLoader();
+        const base = new URL('textures/', location.href).href;
+        let n = 0;
+        const done = () => { if (++n === 2) earthUniforms.ready.value = 1; };
+        for (const [key, file] of [['dayMap', 'earth_day_2048.jpg'], ['nightMap', 'earth_lights_4096.jpg']]) {
+          loader.load(base + file, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; earthUniforms[key].value = t; done(); });
+        }
+      }
+      // 한반도 가까이 → 한반도 → 지구 전체(지구는 화면 왼쪽, 글은 오른쪽)
+      const spacePos = new THREE.Vector3(), spaceAt = new THREE.Vector3(), tmpV = new THREE.Vector3(), tmpR = new THREE.Vector3();
+      const KOREA_TILT = KOREA.clone().add(new THREE.Vector3(0, -0.22, 0)).normalize();
+      const FAR_DIR = KOREA.clone().multiplyScalar(0.8).add(latLon(0, 60).multiplyScalar(0.45)).add(new THREE.Vector3(0, 0.18, 0)).normalize();
+      function spaceCamera(h) {
+        const s = clamp((h - SPACE_AT) / (21.75 - SPACE_AT), 0, 1);
+        const k0 = 0.13, k = 0.4; // k0: 겹쳐 넘어가기 끝, k: 한반도 장면
+        let dir, dist, at, fov;
+        if (s < k0) { // 발전소 지점 바로 위에서 곧장 위로
+          const t = s / k0;
+          dir = tmpV.copy(PLANT);
+          dist = 1.42 + (1.62 - 1.42) * t;
+          at = spaceAt.copy(PLANT);
+          fov = 40;
+        } else if (s < k) { // 한반도 전체가 들어오도록 물러나며 살짝 남쪽에서 비스듬히
+          const t = smoothstep((s - k0) / (k - k0), 0, 1);
+          dir = tmpV.copy(PLANT).lerp(KOREA_TILT, t).normalize();
+          dist = 1.62 + (2.6 - 1.62) * t;
+          at = spaceAt.copy(PLANT).lerp(KOREA, t);
+          fov = 40 - 10 * t;
+        } else {
+          const t = smoothstep((s - k) / (1 - k), 0, 1);
+          dir = tmpV.copy(KOREA_TILT).lerp(FAR_DIR, t).normalize();
+          dist = 2.6 + (6.4 - 2.6) * t;
+          const fwd = tmpR.copy(dir).negate();
+          const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+          const upv = new THREE.Vector3().crossVectors(right, fwd).normalize();
+          // 넓은 화면: 지구는 왼쪽(글은 오른쪽) / 세로 화면: 지구는 위쪽(글은 아래)
+          at = spaceAt.copy(KOREA).multiplyScalar(1 - t)
+            .addScaledVector(right, (camera.aspect < 1 ? 0 : 1.45) * t)
+            .addScaledVector(upv, (camera.aspect < 1 ? -1.1 : 0) * t);
+          fov = 30;
+        }
+        spacePos.copy(dir).multiplyScalar(dist);
+        return { pos: spacePos, at, fov };
+      }
+
+      const blendRT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+      const blendScene = new THREE.Scene(), blendCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const blendMat = new THREE.MeshBasicMaterial({ map: blendRT.texture, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+      blendScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blendMat));
+
+      // 마우스로 살짝 둘러보기(데스크톱) — 카메라 기준 좌우·위아래로
+      const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
+        addEventListener('pointermove', (e) => { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+      }
+
+      /* 매 프레임 */
+      const sunDir = new THREE.Vector3(), camPos = new THREE.Vector3(), camAt = new THREE.Vector3();
+      const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), upCam = new THREE.Vector3();
+      const clock = new THREE.Clock();
+      let frameNo = 0, lastScrim = -1;
+      const tmpV2 = new THREE.Vector2();
+
+      function frame() {
+        requestAnimationFrame(frame);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        curP += (targetP - curP) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 5));
+        pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt * 3));
+        pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt * 3));
+        const scrolling = Math.abs(targetP - curP) > 1e-4;
+        const pointerMoving = Math.abs(pointer.x - pointer.sx) + Math.abs(pointer.y - pointer.sy) > 1e-3;
+
+        const h = hourAt(curP);
+        updateUi(h);
+        const spaceMix = smoothstep(h, SPACE_AT, SPACE_END); // 0: 발전소만, 1: 우주만
+        const inSpace = spaceMix >= 1, showSpace = spaceMix > 0;
+
+        sunAt(h, sunDir);
+        const panelsMoving = inSpace ? false : updatePanels(sunDir, dt);
+        frameNo++;
+        if (!scrolling && !panelsMoving && !pointerMoving && frameNo % 2) return; // 가만히 있으면 30fps 로(우주의 자전도 30fps 면 충분)
+
+        if (showSpace) {
+          earthUniforms.sunDir.value.copy(earthSunAt(h));
+          // 마지막 장(연락)에서는 지구가 천천히 자전하고 호가 흐른다. 한반도 장으로 돌아가면 제자리로
+          const s = clamp((h - SPACE_AT) / (21.75 - SPACE_AT), 0, 1);
+          const outro = smoothstep(s, 0.55, 0.9);
+          spaceTime += dt;
+          arcShared.uTime.value = spaceTime;
+          arcShared.uOpacity.value = outro;
+          cityMatSpace.opacity = outro;
+          if (outro > 0.6 && !reduceMotion) spin += dt * 0.06 * outro;
+          else spin += (Math.round(spin / (Math.PI * 2)) * Math.PI * 2 - spin) * (1 - Math.exp(-dt * 2.5));
+          earthGroup.rotation.y = spin;
+          const sc = spaceCamera(h);
+          spaceCam.fov = fovFor(sc.fov);
+          spaceCam.updateProjectionMatrix();
+          fwd.copy(sc.at).sub(sc.pos).normalize();
+          right.crossVectors(fwd, up).normalize();
+          upCam.crossVectors(right, fwd).normalize();
+          spaceCam.position.copy(sc.pos).addScaledVector(right, pointer.sx * 0.04).addScaledVector(upCam, -pointer.sy * 0.02);
+          spaceCam.up.set(0, 1, 0);
+          spaceCam.lookAt(sc.at);
+          plantMarkMat.opacity = 1 - smoothstep(s, 0.3, 0.5);
+          if (inSpace) {
+            renderer.toneMappingExposure = 1;
+            if (lastScrim !== 0.3) { root.style.setProperty('--scrim', '0.3'); lastScrim = 0.3; }
+            renderer.render(space, spaceCam);
+            firstPaint();
+            return;
+          }
+          // 겹쳐 넘어가는 동안: 우주 장면을 렌더 타깃에 그려 두고, 아래 발전소 장면 위에 얹는다
+          const dbw = renderer.getDrawingBufferSize(tmpV2);
+          if (blendRT.width !== dbw.x || blendRT.height !== dbw.y) blendRT.setSize(dbw.x, dbw.y);
+          renderer.setRenderTarget(blendRT);
+          renderer.render(space, spaceCam);
+          renderer.setRenderTarget(null);
+        }
+        blendMat.opacity = spaceMix;
+
+        sampleKeys(h, look);
+        const night = 1 - smoothstep(sunDir.y, -0.25, -0.02);
+        skyUniforms.uTop.value.copy(look.top);
+        skyUniforms.uHorizon.value.copy(look.hor);
+        skyUniforms.uGround.value.copy(look.hor).lerp(C.groundTint, 0.6);
+        skyUniforms.uSunColor.value.copy(look.sun);
+        skyUniforms.uSunDir.value.copy(sunDir);
+        skyUniforms.uStars.value = night;
+        skyUniforms.uCity.value = night;
+        scene.fog.color.copy(look.hor);
+        renderer.toneMappingExposure = look.exp;
+        refreshEnv(h, !scrolling);
+
+        sunLight.color.copy(look.sun);
+        sunLight.intensity = smoothstep(sunDir.y, -0.02, 0.35) * 3.2;
+        sunLight.position.copy(sunDir).multiplyScalar(180);
+        renderer.shadowMap.autoUpdate = !small && sunDir.y > 0 && (scrolling || panelsMoving || frameNo < 4);
+        hemi.color.copy(look.top).lerp(C.white, 0.35);
+        hemi.groundColor.copy(C.shade);
+        hemi.intensity = look.amb;
+        moon.intensity = night * 0.9;
+
+        const g = genAt(h);
+        flowMat.opacity = 0.15 + Math.max(g, night * 0.85) * 0.75;
+        flowMat.color.copy(C.amber).lerp(C.cyan, night);
+        stepFlow(dt, reduceMotion ? 0.004 : 0.012 + Math.max(g, night) * 0.016);
+        stripMat.emissive.copy(C.stripDay).lerp(C.stripNight, night);
+        stripMat.emissiveIntensity = 0.6 + night * 2.4;
+        const rising = 1 - smoothstep(h, 21.06, 21.16); // 솟구칠 때 먼 도시 점·전기 흐름은 걷어 낸다
+        cityMat.opacity = night * rising;
+        flowMat.opacity *= rising;
+
+        // 글 쪽 그늘 — 하늘이 밝을수록 진하게
+        const lum = 0.5 * (look.hor.r * 0.2126 + look.hor.g * 0.7152 + look.hor.b * 0.0722) + 0.5 * (look.top.r * 0.2126 + look.top.g * 0.7152 + look.top.b * 0.0722);
+        const scrim = clamp(0.32 + lum * 0.55, 0.32, 0.7);
+        if (Math.abs(scrim - lastScrim) > 0.01) { root.style.setProperty('--scrim', scrim.toFixed(2)); lastScrim = scrim; }
+
+        const cs = camState(h);
+        camPosCurve.getPoint(cs.u, camPos);
+        camAtCurve.getPoint(cs.u, camAt);
+        camera.fov = fovFor(cs.fov);
+        camera.updateProjectionMatrix();
+        fwd.copy(camAt).sub(camPos).normalize();
+        right.crossVectors(fwd, up).normalize();
+        upCam.crossVectors(right, fwd).normalize();
+        const amp = clamp(camPos.distanceTo(camAt) * 0.03, 0.6, 2.4);
+        camera.position.copy(camPos).addScaledVector(right, pointer.sx * amp).addScaledVector(upCam, -pointer.sy * amp * 0.5);
+        camera.lookAt(camAt);
+        sky.position.copy(camera.position);
+
+        beaconMat.opacity = smoothstep(h, 21.02, 21.12);
+        renderer.render(scene, camera);
+        if (showSpace) {
+          renderer.autoClear = false;
+          renderer.render(blendScene, blendCam);
+          renderer.autoClear = true;
+        }
+        firstPaint();
+      }
+      function firstPaint() {
+        if (root.classList.contains('gl-ready')) return;
+        root.classList.add('gl-ready');
+        setTimeout(loadEarth, 1200);
+      }
+
+      // 셰이더를 미리 컴파일한 뒤 보여 준다(첫 스크롤 끊김 방지)
+      const go = () => frame();
+      if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(go, go); else go();
+      return true;
+    }
   </script>
 </body>
-
 </html>
