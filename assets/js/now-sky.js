@@ -112,8 +112,11 @@ function start() {
       g.add(m);
     }
     g.position.set((rand() - 0.5) * 12, -0.2 + rand() * 2.3, -32 + i * 2.4);
-    g.scale.setScalar(0.7 + rand() * 0.5);
+    g.userData.base = 0.7 + rand() * 0.5;
     g.userData.speed = 0.5 + rand() * 0.8;
+    g.userData.s = 0; // 보이는 정도(0~1) — 구름 양이 바뀌면 천천히 커지고 작아진다
+    g.scale.setScalar(0);
+    g.visible = false;
     scene.add(g);
     clouds.push(g);
   }
@@ -234,7 +237,11 @@ function start() {
 
   /* ── 상태: 카드 값 → 부드럽게 따라가는 현재 값 ── */
   const num = (v, d) => (v == null || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
-  const cur = { elev: num(box.dataset.sunElev, 30), phase: num(box.dataset.phase, 0.5), cloud: 20, wind: 2 };
+  const cur = { elev: num(box.dataset.sunElev, 30), phase: num(box.dataset.phase, 0.5), cloud: 0, wind: 2 };
+  // 실제 날씨를 받기 전에는 보이지 않게 두고, 받으면 그 값으로 바로 맞춘 뒤 나타난다(구름이 떴다 사라지는 일 없게).
+  // 3초 안에 못 받으면 구름 없이 나타난다.
+  const born = performance.now();
+  let ready = false;
   let hw = 5; // 화면 가로 절반(단위)
   let flashAt = 0, nextFlash = 3;
 
@@ -257,9 +264,10 @@ function start() {
     const d = box.dataset;
     const target = {
       elev: num(d.sunElev, 30), phase: num(d.phase, 0.5),
-      cloud: num(d.cloud, 20), wind: num(d.wind, 2),
+      cloud: d.wx ? num(d.cloud, 0) : 0, wind: num(d.wind, 2),
     };
-    const k = reduce ? 1 : 1 - Math.exp(-dt * 2.5);
+    const snap = !ready && (!!d.wx || performance.now() - born > 3000);
+    const k = reduce || snap ? 1 : 1 - Math.exp(-dt * 2.5);
     for (const key of ['elev', 'cloud', 'wind']) cur[key] += (target[key] - cur[key]) * k;
     cur.phase = target.phase; // 낮↔밤이 바뀔 때 값이 튀므로 바로 맞춘다
     const night = d.night === '1';
@@ -328,7 +336,10 @@ function start() {
     cloudMat.color.setScalar(cloudTone).lerp(p.light, 0.18);
     cloudMat.emissive.copy(p.top).multiplyScalar(0.35 + dark * 0.2);
     clouds.forEach((c, i) => {
-      c.visible = i < Math.max(shown, wx === 'partly' ? 2 : 0);
+      const want = ready || snap ? (i < Math.max(shown, d.wx === 'partly' ? 2 : 0) ? 1 : 0) : 0;
+      c.userData.s = reduce || snap ? want : c.userData.s + (want - c.userData.s) * (1 - Math.exp(-dt * 0.8));
+      c.scale.setScalar(c.userData.base * c.userData.s);
+      c.visible = c.userData.s > 0.01;
       if (!reduce) c.position.x += dt * (0.08 + cur.wind * 0.035) * c.userData.speed;
       if (c.position.x > hw + 2) c.position.x = -hw - 2;
     });
@@ -336,6 +347,7 @@ function start() {
     // 패널 — 낮엔 해 쪽으로, 밤엔 수평으로 눕힌다
     const aim = night ? 0 : (0.5 - cur.phase) * 1.3;
     panels.forEach((pv) => { pv.rotation.z += (aim - pv.rotation.z) * k; });
+    if (snap) { ready = true; requestAnimationFrame(() => box.classList.add('now--sky-ready')); }
 
     // 비·눈·안개·번개
     rain.visible = wet;

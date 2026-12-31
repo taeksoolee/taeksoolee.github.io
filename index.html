@@ -29,6 +29,9 @@
        움직임 줄이기를 켠 사용자에게는 처음부터 끈다. -->
   <script>
     (function () {
+      // 날씨 카드 CSS 하늘을 첫 그림부터 밤·낮에 맞춘다(대략 서울 7~18시 낮, 정확한 값은 home.js 가 곧 맞춤)
+      var sh = (new Date().getUTCHours() + 9) % 24;
+      if (sh < 7 || sh >= 18) document.documentElement.classList.add('sky-night');
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduce && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('js-reveal');
@@ -124,7 +127,7 @@
         </div>
 
         <!-- 지금 서울 — 시계와 해 뜨고 지는 시각은 home.js 가 직접 계산하고,
-             날씨는 Open-Meteo 에서 받는다. 날씨를 못 받으면 그 부분만 숨긴다.
+             날씨는 Open-Meteo 에서 받는다. 날씨 칸은 처음부터 자리를 잡아 두고(–) 값만 바꾼다 — 카드 높이가 바뀌지 않게.
              위쪽 하늘은 now-sky.js 가 three.js 로 그린다(해 높이·날씨를 따라감). WebGL 이 없으면 CSS 그라데이션만 보인다. -->
         <aside class="now" data-reveal data-now aria-label="지금 서울의 시각과 날씨">
           <div class="now__sky">
@@ -134,16 +137,16 @@
               <time class="now__clock" data-now-clock>--:--:--</time>
             </div>
 
-            <div class="now__wx" data-now-wx hidden>
-              <p class="now__temp"><span data-now-temp>-</span>°<span class="now__desc" data-now-desc></span></p>
-              <p class="now__range" data-now-range></p>
+            <div class="now__wx" data-now-wx>
+              <p class="now__temp"><span data-now-temp>–</span>°<span class="now__desc" data-now-desc>&nbsp;</span></p>
+              <p class="now__range" data-now-range>날씨를 불러오는 중…</p>
             </div>
           </div>
 
-          <dl class="now__facts" data-now-facts hidden>
-            <div><dt>습도</dt><dd data-now-hum>-</dd></div>
-            <div><dt>바람</dt><dd data-now-wind>-</dd></div>
-            <div><dt>강수 확률</dt><dd data-now-pop>-</dd></div>
+          <dl class="now__facts" data-now-facts>
+            <div><dt>습도</dt><dd data-now-hum>–</dd></div>
+            <div><dt>바람</dt><dd data-now-wind>–</dd></div>
+            <div><dt>강수 확률</dt><dd data-now-pop>–</dd></div>
           </dl>
 
           <div class="now__day">

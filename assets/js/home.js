@@ -629,6 +629,7 @@
       q('[data-now-fill]').style.width = (pos * 100).toFixed(1) + '%';
       q('[data-now-sun]').style.left = (pos * 100).toFixed(1) + '%';
       box.classList.toggle('is-night', !up);
+      document.documentElement.classList.toggle('sky-night', !up);
       // 하늘 장면(now-sky.js)이 읽는 값 — 해 높이(도), 낮이면 해 뜸→해 짐 사이 위치, 밤이면 해 짐→해 뜸 사이 위치(0~1)
       var night = 24 - (s.set - s.rise);
       box.dataset.sunElev = solar(n.doy, n.h).elev.toFixed(2);
@@ -666,10 +667,10 @@
           q('[data-now-hum]').textContent = Math.round(c.relative_humidity_2m) + '%';
           q('[data-now-wind]').textContent = c.wind_speed_10m.toFixed(1) + ' m/s';
           q('[data-now-pop]').textContent = (d && d.precipitation_probability_max ? d.precipitation_probability_max[0] : 0) + '%';
-          q('[data-now-wx]').hidden = false;
-          q('[data-now-facts]').hidden = false;
         })
-        .catch(function () {});
+        .catch(function () {
+          if (!box.dataset.wx) q('[data-now-range]').textContent = '날씨를 불러오지 못했어요';
+        });
     }
     weather();
     setInterval(weather, 15 * 60 * 1000);
