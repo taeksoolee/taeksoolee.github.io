@@ -2,7 +2,7 @@
 
 프론트엔드 개발자 이택수의 포트폴리오 및 개인 프로젝트 저장소입니다.
 
-🌐 **[taeksoolee.com](https://taeksoolee.com)**
+🌐 **[taeksoolee.github.io](https://taeksoolee.github.io)**
 
 ---
 
@@ -304,7 +304,7 @@ taeksoolee.github.io/
 ├── index.html              # 메인 포트폴리오
 ├── sitemap.xml
 ├── robots.txt
-├── CNAME                   # taeksoolee.com
+├── CNAME                   # taeksoolee.github.io
 ├── assets/
 │   ├── css/
 │   │   ├── base.css        # 사이트 공용 기본값 (색 · 글꼴 · 상단 바 · 버튼)

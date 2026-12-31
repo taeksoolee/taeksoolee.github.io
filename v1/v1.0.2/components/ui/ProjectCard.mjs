@@ -54,7 +54,7 @@ class ProjectCard extends LitElement {
 
   get host() {
     try {
-      return this.link.startsWith('http') ? new URL(this.link).host : `taeksoolee.com${this.link}`;
+      return this.link.startsWith('http') ? new URL(this.link).host : `taeksoolee.github.io${this.link}`;
     } catch (e) {
       return this.link;
     }

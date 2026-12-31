@@ -76,7 +76,7 @@
   ];
 
   var PROJECTS = [
-    { title: 'AI Workflow',        url: 'https://taeksoolee.com/ai-workflow/',      cat: 'productivity', desc: 'AI 에이전트 설정 통합 CLI' },
+    { title: 'AI Workflow',        url: 'https://taeksoolee.github.io/ai-workflow/',      cat: 'productivity', desc: 'AI 에이전트 설정 통합 CLI' },
     { title: '온새미로 UI',        url: 'https://www.npmjs.com/package/onsaemiro',  cat: 'productivity', desc: '소스를 복사해 쓰는 Vue 디자인 시스템' },
     { title: 'render-box',         url: 'https://github.com/taeksoolee/render-box', cat: 'productivity', desc: 'AI로 만든 HTML 시안 공유 도구' },
     { title: 'Evcaro',             url: 'https://evcaro.taeksoolee.com',            cat: 'life',  desc: '지역별 전기차 보조금 현황' },
@@ -1103,7 +1103,7 @@
   /* ── 개발자 도구 콘솔 인사 ── */
   function greet() {
     try {
-      console.log('%c이택수 · taeksoolee.com%c  소스 https://github.com/taeksoolee/taeksoolee.github.io · ' + EMAIL,
+      console.log('%c이택수 · taeksoolee.github.io%c  소스 https://github.com/taeksoolee/taeksoolee.github.io · ' + EMAIL,
         'font: 700 13px Pretendard, sans-serif', 'font: 12px sans-serif; color: #6b7684');
     } catch (e) {}
   }

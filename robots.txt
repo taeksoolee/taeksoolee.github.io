@@ -6,4 +6,4 @@ Disallow: /app/
 Disallow: /lib/
 Disallow: /libs/
 
-Sitemap: https://taeksoolee.com/sitemap.xml
+Sitemap: https://taeksoolee.github.io/sitemap.xml
