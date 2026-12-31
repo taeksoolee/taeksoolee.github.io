@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mounted Chess</title>
+  <meta name="description" content="내가 고른 말에 직접 타고 싸우는 체스. 탄 말이 잡히면 바로 진다." />
+  <meta name="theme-color" content="#0c0c0e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="top__home" href="/">← taeksoolee.com</a>
+    <h1 class="top__title">Mounted Chess</h1>
+    <p class="top__sub">고른 말에 직접 타고 싸우는 체스</p>
+  </header>
+
+  <main class="game" data-phase="mount">
+    <!-- 판 -->
+    <section class="stage" aria-label="체스판">
+      <!-- 그때그때 경고 한 줄. 비어 있어도 자리를 차지해 판이 밀리지 않는다 -->
+      <p class="alert" id="alert" role="status" aria-live="polite"></p>
+
+      <div class="board-frame">
+        <ol class="coords coords--ranks" aria-hidden="true">
+          <li>8</li><li>7</li><li>6</li><li>5</li><li>4</li><li>3</li><li>2</li><li>1</li>
+        </ol>
+        <div class="board" id="board" role="grid" aria-label="체스판"></div>
+        <ol class="coords coords--files" aria-hidden="true">
+          <li>a</li><li>b</li><li>c</li><li>d</li><li>e</li><li>f</li><li>g</li><li>h</li>
+        </ol>
+      </div>
+    </section>
+
+    <aside class="side">
+      <!-- 1단계: 탑승 -->
+      <section class="panel mount" id="mountPanel">
+        <p class="eyebrow">1단계 · 탑승</p>
+        <h2 class="panel__title">어떤 말에 탈까요?</h2>
+        <p class="muted">판에서 백 말을 고르세요. 폰은 탈 수 없습니다.<br />탄 말이 잡히면 그 자리에서 집니다.</p>
+
+        <div class="mount__pick" id="mountPick">
+          <span class="piece mount__glyph" id="mountGlyph" data-color="w"></span>
+          <div class="mount__info">
+            <strong class="mount__name" id="mountName">아직 고르지 않았어요</strong>
+            <p class="mount__desc" id="mountDesc">빛나는 말 중 하나를 누르세요.</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn--primary btn--block" id="mountConfirm" disabled>이 말에 타기</button>
+        <p class="hint">같은 말을 한 번 더 눌러도 탑니다.</p>
+      </section>
+
+      <!-- 2단계: 대국 -->
+      <section class="panel play" id="playPanel" hidden>
+        <div class="player" id="playerB" data-color="b">
+          <span class="player__stone" aria-hidden="true"></span>
+          <div class="player__body">
+            <div class="player__head">
+              <strong>흑 · AI</strong>
+              <span class="player__state" id="stateB"></span>
+            </div>
+            <p class="player__mount">탄 말 <span id="mountB">—</span></p>
+            <div class="captured" id="capturedB" aria-label="흑이 잡은 말"></div>
+          </div>
+        </div>
+
+        <div class="player" id="playerW" data-color="w">
+          <span class="player__stone" aria-hidden="true"></span>
+          <div class="player__body">
+            <div class="player__head">
+              <strong>나 · 백</strong>
+              <span class="player__state" id="stateW"></span>
+            </div>
+            <p class="player__mount">탄 말 <span id="mountW">—</span></p>
+            <div class="captured" id="capturedW" aria-label="내가 잡은 말"></div>
+          </div>
+        </div>
+
+        <div class="moves-wrap">
+          <p class="eyebrow">기보</p>
+          <ol class="moves" id="moves"></ol>
+          <p class="moves__empty" id="movesEmpty">아직 둔 수가 없어요.</p>
+
+          <!-- 기보 넘기기 — 수를 누르거나 ← → 로 그때 판을 본다 -->
+          <div class="moves-nav" id="movesNav" role="group" aria-label="기보 넘기기">
+            <button type="button" class="moves-nav__btn" data-nav="start" aria-label="처음 판">«</button>
+            <button type="button" class="moves-nav__btn" data-nav="prev" aria-label="한 수 앞">‹</button>
+            <span class="moves-nav__pos" id="movesPos"></span>
+            <button type="button" class="moves-nav__btn" data-nav="next" aria-label="한 수 뒤">›</button>
+            <button type="button" class="moves-nav__btn" data-nav="end" aria-label="현재 판">»</button>
+          </div>
+
+          <div class="review" id="review" hidden>
+            <p class="review__text" id="reviewText"></p>
+            <div class="review__actions">
+              <button type="button" class="btn btn--ghost" id="reviewLive">현재로</button>
+              <button type="button" class="btn btn--primary" id="reviewRewind">여기서 다시 두기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn--ghost" id="undoBtn" disabled>무르기</button>
+          <button type="button" class="btn btn--primary" id="resetBtn">새 게임</button>
+        </div>
+      </section>
+
+      <details class="rules">
+        <summary>규칙</summary>
+        <ul>
+          <li>시작할 때 탈 말을 고릅니다(폰 제외). 흑도 킹·폰이 아닌 말 하나에 탑니다.</li>
+          <li>탄 말은 보통 말처럼 자유롭게 움직이지만, <strong>잡히면 바로 집니다</strong>. 상대가 탄 말을 잡으면 이깁니다.</li>
+          <li>킹은 원래 체스처럼 체크메이트되면 집니다.</li>
+          <li>캐슬링·앙파상·승격, 무승부(스테일메이트·기물 부족·50수·같은 국면 3회)는 표준 규칙 그대로입니다.</li>
+          <li>기보의 수를 누르면(또는 ← →) 그때 판을 볼 수 있고, 거기서부터 다시 둘 수도 있습니다.</li>
+          <li>말을 고르고 갈 칸에 마우스를 올리면(휴대폰은 한 번 누르면) 그 칸을 노리는 상대 말에 <span class="inline-threat">!</span> 가 뜹니다.</li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <!-- 게임 끝 -->
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <p class="modal__mark" id="modalMark" aria-hidden="true"></p>
+      <h2 class="modal__title" id="modalTitle">게임 종료</h2>
+      <p class="modal__desc" id="modalDesc"></p>
+      <p class="modal__meta" id="modalMeta"></p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--primary btn--block" id="modalResetBtn">새 게임</button>
+        <div class="modal__row">
+          <button type="button" class="btn btn--ghost" id="modalUndoBtn">한 수 무르기</button>
+          <button type="button" class="btn btn--ghost" id="modalCloseBtn">판 살펴보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 폰 승격 — 바꿀 말 고르기 -->
+  <div class="overlay" id="promo">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+      <h2 class="modal__title" id="promoTitle">무엇으로 승격할까요?</h2>
+      <div class="promo__choices">
+        <button type="button" class="promo__btn" data-type="Q" aria-label="퀸"><span class="piece" data-type="Q" data-color="w"></span><span>퀸</span></button>
+        <button type="button" class="promo__btn" data-type="R" aria-label="룩"><span class="piece" data-type="R" data-color="w"></span><span>룩</span></button>
+        <button type="button" class="promo__btn" data-type="B" aria-label="비숍"><span class="piece" data-type="B" data-color="w"></span><span>비숍</span></button>
+        <button type="button" class="promo__btn" data-type="N" aria-label="나이트"><span class="piece" data-type="N" data-color="w"></span><span>나이트</span></button>
+      </div>
+      <button type="button" class="btn btn--ghost promo__cancel">취소</button>
+    </div>
+  </div>
+
+  <!-- 스크립트가 복제해서 쓰는 조각들(스크립트 안에 HTML 을 쓰지 않는다) -->
+  <template id="tpl-cell">
+    <button type="button" class="cell" role="gridcell">
+      <span class="piece cell__piece"></span>
+      <span class="piece cell__ghost" aria-hidden="true"></span>
+      <span class="tag tag--mine" aria-hidden="true">탑승</span>
+      <span class="tag tag--enemy" aria-hidden="true">적 탑승</span>
+      <span class="cell__threat" aria-hidden="true">!</span>
+    </button>
+  </template>
+
+  <template id="tpl-move">
+    <li class="moves__row"><span class="moves__no"></span><button type="button" class="moves__btn moves__w"></button><button type="button" class="moves__btn moves__b"></button></li>
+  </template>
+
+  <template id="tpl-captured">
+    <span class="piece piece--sm"></span>
+  </template>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
