@@ -37,6 +37,11 @@
   </script>
   <script src="/assets/js/header.js" defer></script>
   <script src="/assets/js/home.js" defer></script>
+  <!-- 첫 화면 날씨 카드의 3D 하늘 -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+  </script>
+  <script type="module" src="/assets/js/now-sky.js"></script>
 </head>
 <body>
 
@@ -120,16 +125,17 @@
         </div>
 
         <!-- 지금 서울 — 시계와 해 뜨고 지는 시각은 home.js 가 직접 계산하고,
-             날씨는 Open-Meteo 에서 받는다. 날씨를 못 받으면 그 부분만 숨긴다. -->
+             날씨는 Open-Meteo 에서 받는다. 날씨를 못 받으면 그 부분만 숨긴다.
+             위쪽 하늘은 now-sky.js 가 three.js 로 그린다(해 높이·날씨를 따라감). WebGL 이 없으면 CSS 그라데이션만 보인다. -->
         <aside class="now" data-reveal data-now aria-label="지금 서울의 시각과 날씨">
-          <div class="now__head">
-            <span class="now__place"><span class="pulse" aria-hidden="true"></span>지금 서울</span>
-            <time class="now__clock" data-now-clock>--:--:--</time>
-          </div>
+          <div class="now__sky">
+            <canvas class="now__canvas" data-now-canvas aria-hidden="true"></canvas>
+            <div class="now__head">
+              <span class="now__place"><span class="pulse" aria-hidden="true"></span>지금 서울</span>
+              <time class="now__clock" data-now-clock>--:--:--</time>
+            </div>
 
-          <div class="now__wx" data-now-wx hidden>
-            <span class="now__icon" data-now-icon aria-hidden="true"></span>
-            <div>
+            <div class="now__wx" data-now-wx hidden>
               <p class="now__temp"><span data-now-temp>-</span>°<span class="now__desc" data-now-desc></span></p>
               <p class="now__range" data-now-range></p>
             </div>

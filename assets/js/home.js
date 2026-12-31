@@ -606,17 +606,6 @@
     if (c >= 95) return { t: '뇌우', i: 'storm' };
     return { t: '', i: 'cloud' };
   }
-  // 날씨 아이콘 — 선 하나로 그린 24px 아이콘
-  var WX_ICON = {
-    sun: '<circle cx="12" cy="12" r="4.2" class="wx-sun"/><g class="wx-sun"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>',
-    moon: '<path class="wx-moon" d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z"/>',
-    cloud: '<path class="wx-cloud" d="M7.2 18.5h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7.2 18.5z"/>',
-    partly: '<g class="wx-sun"><circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.5v1.4M2.5 8.5h1.4M4.3 4.3l1 1M12.7 4.3l-1 1"/></g><path class="wx-cloud" d="M9 19.5h8.5a3.4 3.4 0 0 0 .3-6.8 4.8 4.8 0 0 0-9.2 1.2A2.8 2.8 0 0 0 9 19.5z"/>',
-    rain: '<path class="wx-cloud" d="M7.2 15h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7.2 15z"/><path class="wx-rain" d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
-    snow: '<path class="wx-cloud" d="M7.2 15h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7.2 15z"/><g class="wx-snow"><circle cx="9" cy="19" r=".9"/><circle cx="13" cy="20.5" r=".9"/><circle cx="17" cy="19" r=".9"/></g>',
-    fog: '<path class="wx-cloud" d="M4 9h16M6 13h12M4 17h16"/>',
-    storm: '<path class="wx-cloud" d="M7.2 15h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7.2 15z"/><path class="wx-bolt" d="M12.5 15.5l-2 3.5h3l-2 3.5"/>',
-  };
 
   // 영하는 하이픈 대신 빼기 기호(−)로
   function deg(v) { var n = Math.round(v); return (n < 0 ? '−' : '') + Math.abs(n); }
@@ -640,6 +629,11 @@
       q('[data-now-fill]').style.width = (pos * 100).toFixed(1) + '%';
       q('[data-now-sun]').style.left = (pos * 100).toFixed(1) + '%';
       box.classList.toggle('is-night', !up);
+      // 하늘 장면(now-sky.js)이 읽는 값 — 해 높이(도), 낮이면 해 뜸→해 짐 사이 위치, 밤이면 해 짐→해 뜸 사이 위치(0~1)
+      var night = 24 - (s.set - s.rise);
+      box.dataset.sunElev = solar(n.doy, n.h).elev.toFixed(2);
+      box.dataset.night = up ? '0' : '1';
+      box.dataset.phase = (up ? pos : ((n.h >= s.set ? n.h - s.set : n.h + 24 - s.set) / night)).toFixed(4);
       var left = up ? s.set - n.h : (n.h < s.rise ? s.rise - n.h : s.rise + 24 - n.h);
       var hh = Math.floor(left), mm = Math.round((left - hh) * 60);
       q('[data-now-left]').textContent = (up ? '해 지기까지 ' : '해 뜨기까지 ') + (hh ? hh + '시간 ' : '') + mm + '분';
@@ -655,12 +649,15 @@
 
     function weather() {
       if (!window.fetch) return;
-      getJSON('https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms')
+      getJSON('https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms')
         .then(function (j) {
           var c = j.current, d = j.daily;
           if (!c || typeof c.temperature_2m !== 'number') return;
           var w = wxInfo(c.weather_code, c.is_day === 1);
-          q('[data-now-icon]').innerHTML = '<svg viewBox="0 0 24 24" width="44" height="44">' + WX_ICON[w.i] + '</svg>';
+          // 하늘 장면이 읽는 날씨 — 종류(sun·moon·partly·cloud·fog·rain·snow·storm)·구름 양(%)·바람(m/s)
+          box.dataset.wx = w.i;
+          box.dataset.cloud = String(typeof c.cloud_cover === 'number' ? c.cloud_cover : (w.i === 'partly' ? 40 : w.i === 'sun' || w.i === 'moon' ? 5 : 85));
+          box.dataset.wind = String(c.wind_speed_10m);
           q('[data-now-temp]').textContent = deg(c.temperature_2m);
           q('[data-now-desc]').textContent = w.t;
           var range = '체감 ' + deg(c.apparent_temperature) + '°';

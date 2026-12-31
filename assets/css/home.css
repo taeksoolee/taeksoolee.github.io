@@ -520,25 +520,28 @@ html.js-reveal .hero__title .line + .line > span { animation-delay: 0.14s; }
   box-shadow: 0 1px 2px rgba(25, 31, 40, 0.04), 0 18px 40px -18px rgba(25, 31, 40, 0.18);
   overflow: hidden;
 }
-.now__head { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 0; }
-.now__place { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: var(--text-sub); }
-.now__clock { font-size: 15px; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+/* 위쪽 하늘 — now-sky.js 가 캔버스에 그린다. 캔버스가 없으면 이 그라데이션이 보인다. 글자는 하늘 위 흰 글씨 */
+.now__sky {
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: space-between;
+  height: 268px;
+  background: linear-gradient(180deg, #2f74cf 0%, #b6dbf7 66%, #1f2a2c 66%);
+  color: #fff;
+}
+.now.is-night .now__sky { background: linear-gradient(180deg, #060a18 0%, #1a2348 66%, #0d1216 66%); }
+.now__canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; }
+.now__head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px 0; }
+.now__place { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+.now__clock { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.now__place, .now__clock, .now__wx { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 12px rgba(0, 0, 0, 0.18); }
 
-.now__wx { display: flex; align-items: center; gap: 16px; padding: 18px 24px 4px; }
+.now__wx { padding: 0 22px 16px; }
 .now__wx[hidden] { display: none; }
-.now__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: var(--surface); flex-shrink: 0; }
-.now__icon svg { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.wx-sun { stroke: #f59f00; }
-.wx-moon { stroke: #7c8fb8; }
-.wx-cloud { stroke: var(--gray-500); }
-.wx-rain { stroke: var(--accent); }
-.wx-snow { fill: #8fb3e8; stroke: none; }
-.wx-bolt { stroke: #f59f00; }
-.now__temp { display: flex; align-items: baseline; gap: 2px; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--text-strong); font-variant-numeric: tabular-nums; }
-.now__desc { margin-left: 10px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
-.now__range { margin-top: 6px; font-size: 13px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.now__temp { display: flex; align-items: baseline; gap: 2px; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: #fff; font-variant-numeric: tabular-nums; }
+.now__desc { margin-left: 10px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.95); }
+.now__range { margin-top: 6px; font-size: 13px; color: rgba(255, 255, 255, 0.82); font-variant-numeric: tabular-nums; }
 
-.now__facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 24px 0; border-top: 1px solid var(--line); }
+.now__facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 2px 24px 0; }
 .now__facts[hidden] { display: none; }
 .now__facts div { padding: 12px 0; }
 .now__facts div + div { padding-left: 14px; border-left: 1px solid var(--line); }
