@@ -504,12 +504,9 @@
   gap: 56px;
   align-items: end;
 }
-/* 제목 줄이 가림막 아래에서 올라온다 — html.js-reveal 은 움직임 줄이기면 안 붙는다 */
-.hero__title .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* 제목은 줄마다 끊어 보인다(첫 화면은 연출 없이 바로 보인다) */
+.hero__title .line { display: block; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .hero__title .line > span { display: block; }
-html.js-reveal .hero__title .line > span { transform: translateY(108%); animation: line-up 0.95s var(--ease-out) 0.05s forwards; }
-html.js-reveal .hero__title .line + .line > span { animation-delay: 0.14s; }
-@keyframes line-up { to { transform: none; } }
 
 /* 지금 서울 — 시계·날씨·해 뜨고 지는 시각 */
 /* 마우스를 따라 살짝 기울고 빛이 비친다 — home.js 가 --rx·--ry·--gx·--gy 를 바꾼다(마우스 있는 화면만) */
@@ -551,6 +548,7 @@ html.js-reveal .hero__title .line + .line > span { animation-delay: 0.14s; }
 
 .now__wx { padding: 0 22px 16px; }
 .now__temp { display: flex; align-items: baseline; gap: 2px; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: #fff; font-variant-numeric: tabular-nums; }
+.now__desc:empty { display: none; } /* 날씨를 받기 전엔 자리를 차지하지 않는다(들어올 때 밀림 없게) */
 .now__desc { margin-left: 10px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.95); }
 .now__range { margin-top: 6px; font-size: 13px; color: rgba(255, 255, 255, 0.82); font-variant-numeric: tabular-nums; }
 
@@ -629,8 +627,8 @@ html.js-reveal .hero__title .line + .line > span { animation-delay: 0.14s; }
 .cf-bars rect { fill: var(--blue-soft); }
 .cf-line { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 0; }
 .cf-now { fill: var(--accent); stroke: var(--bg); stroke-width: 2.5; }
-html.js-reveal .case:not(.is-in) .cf-line { stroke-dashoffset: 420; }
-html.js-reveal .case.is-in .cf-line { transition: stroke-dashoffset 1.6s var(--ease-out) 0.2s; }
+html.js-reveal .case.is-wait:not(.is-in) .cf-line { stroke-dashoffset: 420; }
+html.js-reveal .case.is-wait.is-in .cf-line { transition: stroke-dashoffset 1.6s var(--ease-out) 0.2s; }
 
 /* ── 복사 버튼 — 누르면 "복사됨"이 아래에서 밀고 올라온다 ── */
 .copy {
@@ -818,19 +816,17 @@ kbd {
 }
 
 /* ── 스크롤 등장 ──
-   html.js-reveal 은 head 의 인라인 스크립트가 붙인다(움직임 줄이기면 안 붙음).
-   home.js 가 끝내 돌지 못하면 CSS 만으로 4초 뒤 드러낸다(관찰이 돌면 html.reveal-on 이 붙어 이 안전장치는 꺼진다). */
-/* 옅은 안개(흐림)가 걷히며 떠오른다 — 처음 한 번만. 다 나타나면 filter 가 none 이 되어 그리기 부담이 없다 */
-html.js-reveal [data-reveal]:not(.is-in) {
+   첫 화면에 보이는 것은 연출 없이 바로 보인다. 처음에 화면 밖에 있던 것만 home.js 가 is-wait 를 붙여 숨겨 두고,
+   스크롤로 보이면 옅은 흐림이 걷히며 떠오른다(처음 한 번만, 다 나타나면 filter 가 none 이라 그리기 부담 없음).
+   html.js-reveal 은 head 의 인라인 스크립트가 붙인다(움직임 줄이기면 안 붙음). 스크립트가 안 돌면 아무것도 숨지 않는다. */
+html.js-reveal [data-reveal].is-wait:not(.is-in) {
   opacity: 0;
   transform: translateY(16px);
   filter: blur(6px);
 }
-html.js-reveal:not(.reveal-on) [data-reveal]:not(.is-in) { animation: reveal-failsafe 0.01s linear 4s forwards; }
-html.js-reveal [data-reveal].is-in {
+html.js-reveal [data-reveal].is-wait.is-in {
   transition: opacity 0.6s ease, transform 0.6s var(--ease-out), filter 0.75s ease;
 }
-@keyframes reveal-failsafe { to { opacity: 1; transform: none; filter: none; } }
 
 /* ── 좁은 화면 ── */
 @media (max-width: 900px) {

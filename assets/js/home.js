@@ -9,34 +9,28 @@
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── 스크롤 등장 ──
-     숨김은 html.js-reveal 이 있을 때만 걸린다(head 의 인라인 스크립트).
-     관찰이 돌기 시작하면 html.reveal-on 을 붙여 CSS 안전장치(4초 뒤 전부 드러냄)를 끈다 — 그래야 스크롤할 때마다 나타난다.
-     관찰이 어떤 이유로든 한 번도 돌지 않으면 3초 뒤 전부 드러낸다. */
+     첫 화면에 보이는 것은 바로 is-in(연출 없음). 화면 밖에 있던 것만 is-wait 로 숨겨 두고 보일 때 드러낸다.
+     숨김은 html.js-reveal 이 있을 때만 걸린다(head 의 인라인 스크립트). */
   function initReveal() {
     if (!root.classList.contains('js-reveal')) return;
     var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
     if (!items.length) return;
 
-    function show(el) { el.classList.add('is-in'); }
-
-    var worked = false;
     var io = new IntersectionObserver(function (entries) {
-      worked = true;
-      root.classList.add('reveal-on');
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        show(entry.target);
+        entry.target.classList.add('is-in');
         io.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
 
-    items.forEach(function (el) { io.observe(el); });
-
-    setTimeout(function () {
-      if (worked) return;
-      items.forEach(show);
-      io.disconnect();
-    }, 3000);
+    var fold = window.innerHeight;
+    items.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < fold) { el.classList.add('is-in'); return; } // 첫 화면 — 바로 보인다
+      el.classList.add('is-wait');
+      io.observe(el);
+    });
   }
 
   /* ── 숫자 올라가기 ──
