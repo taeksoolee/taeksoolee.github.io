@@ -511,36 +511,53 @@ html.js-reveal .hero__title .line > span { transform: translateY(108%); animatio
 html.js-reveal .hero__title .line + .line > span { animation-delay: 0.14s; }
 @keyframes line-up { to { transform: none; } }
 
-.sun {
-  display: flex; flex-direction: column; gap: 14px;
-  padding: 22px 24px 0;
+/* 지금 서울 — 시계·날씨·해 뜨고 지는 시각 */
+.now {
+  display: flex; flex-direction: column;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--bg);
-  color: var(--text);
   box-shadow: 0 1px 2px rgba(25, 31, 40, 0.04), 0 18px 40px -18px rgba(25, 31, 40, 0.18);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease-out);
+  overflow: hidden;
 }
-.sun:hover { border-color: var(--gray-300); box-shadow: 0 1px 2px rgba(25, 31, 40, 0.04), 0 24px 48px -18px rgba(25, 31, 40, 0.24); transform: translateY(-2px); }
-.sun__head { display: flex; justify-content: space-between; align-items: baseline; }
-.sun__place { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: var(--text-sub); }
-.sun__clock { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--text-strong); }
-.sun__chart { display: block; width: 100%; height: auto; overflow: visible; }
-.sun__horizon { stroke: var(--gray-300); stroke-width: 1; }
-.sun__grid line { stroke: var(--gray-100); stroke-width: 1; }
-.sun__area { fill: url(#sunFill); stroke: none; }
-.sun__path { fill: none; stroke: var(--gray-300); stroke-width: 1.5; stroke-dasharray: 2 4; }
-.sun__day { fill: none; stroke: #f59f00; stroke-width: 2.5; stroke-linecap: round; }
-.sun__dot { fill: #f59f00; stroke: var(--bg); stroke-width: 3; transition: cx 0.6s var(--ease-out), cy 0.6s var(--ease-out); }
-.sun__ticks text { font-size: 10px; fill: var(--text-faint); font-variant-numeric: tabular-nums; }
-.sun__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
-.sun__facts > span { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
-.sun__facts > span[hidden] { display: none; }
-.sun__facts em { font-style: normal; font-size: 12px; color: var(--text-faint); }
-.sun__facts b { font-size: 15px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
-.sun__more { display: flex; justify-content: space-between; margin: 2px -24px 0; padding: 14px 24px; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--gray-50); font-size: 13px; font-weight: 600; color: var(--accent); }
-.sun__more span { display: inline-block; transition: transform 0.2s var(--ease-out); }
-.sun:hover .sun__more span { transform: translateX(3px); }
+.now__head { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 0; }
+.now__place { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: var(--text-sub); }
+.now__clock { font-size: 15px; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+
+.now__wx { display: flex; align-items: center; gap: 16px; padding: 18px 24px 4px; }
+.now__wx[hidden] { display: none; }
+.now__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: var(--surface); flex-shrink: 0; }
+.now__icon svg { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wx-sun { stroke: #f59f00; }
+.wx-moon { stroke: #7c8fb8; }
+.wx-cloud { stroke: var(--gray-500); }
+.wx-rain { stroke: var(--accent); }
+.wx-snow { fill: #8fb3e8; stroke: none; }
+.wx-bolt { stroke: #f59f00; }
+.now__temp { display: flex; align-items: baseline; gap: 2px; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.now__desc { margin-left: 10px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.now__range { margin-top: 6px; font-size: 13px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+.now__facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 24px 0; border-top: 1px solid var(--line); }
+.now__facts[hidden] { display: none; }
+.now__facts div { padding: 12px 0; }
+.now__facts div + div { padding-left: 14px; border-left: 1px solid var(--line); }
+.now__facts dt { font-size: 12px; color: var(--text-faint); }
+.now__facts dd { margin: 2px 0 0; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+
+.now__day { margin: 0 24px; padding: 16px 0 18px; border-top: 1px solid var(--line); }
+.now__bar { position: relative; height: 6px; border-radius: 999px; background: var(--gray-100); }
+.now__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(90deg, #ffd8a8, #f59f00); }
+.now__sun { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #f59f00; box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px rgba(245, 159, 0, 0.25); }
+.now.is-night .now__fill { background: var(--gray-200); }
+.now.is-night .now__sun { background: #7c8fb8; box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px rgba(124, 143, 184, 0.25); }
+.now__times { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.now__times b { font-weight: 600; color: var(--text); }
+
+.now__more { display: flex; justify-content: space-between; padding: 14px 24px; border-top: 1px solid var(--line); background: var(--gray-50); font-size: 13px; font-weight: 600; color: var(--accent); }
+.now__more span { display: inline-block; transition: transform 0.2s var(--ease-out); }
+.now__more:hover { background: var(--surface); }
+.now__more:hover span { transform: translateX(3px); }
 
 /* ── GitHub 지난 1년 ── */
 .gh { margin-top: 16px; padding: 28px 32px; }
@@ -768,7 +785,7 @@ kbd {
 
 @media (max-width: 900px) {
   .hero__grid { grid-template-columns: 1fr; gap: 40px; }
-  .sun { max-width: 520px; }
+  .now { max-width: 520px; }
   .case { grid-template-columns: 1fr; gap: 28px; padding: 28px; }
 }
 @media (max-width: 640px) {
@@ -782,7 +799,7 @@ kbd {
   .site-footer__inner { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sun__dot, .copy span, .toast { transition: none; }
+  .copy span, .toast { transition: none; }
 }
 
 /* ── 스크롤 등장 ──

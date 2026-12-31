@@ -105,13 +105,13 @@
     <section class="hero" id="hero">
       <div class="wrap hero__grid">
         <div class="hero__text">
-          <p class="hero__eyebrow" data-reveal><span class="pulse" aria-hidden="true"></span>새로운 제안을 기다리는 중 · 서울</p>
+          <p class="hero__eyebrow" data-reveal>프론트엔드 개발자 · 서울</p>
           <!-- 제목은 줄마다 가림막 아래에서 올라온다(처음 한 번, 움직임 줄이기면 끔) -->
           <h1 class="hero__title"><span class="line"><span>쓰다가 불편하면,</span></span><span class="line"><span>직접 만듭니다.</span></span></h1>
           <p class="hero__sub" data-reveal>
-            프론트엔드 개발자 이택수입니다.<br>
-            해줌에서 <strong>태양광 발전소를 묶는 VPP 운영 웹</strong>을 첫 커밋부터 만들고,<br>
-            쓰다가 불편한 건 도구로 만들어 씁니다.
+            안녕하세요, 이택수입니다.<br>
+            쓰다가 걸리는 게 있으면 작은 도구로 만들어 두고,<br>
+            화면 뒤의 서버와 배포까지 직접 굴려 보는 편입니다.
           </p>
           <div class="hero__actions" data-reveal>
             <a class="btn btn--primary" href="#projects">작업 보기</a>
@@ -119,36 +119,35 @@
           </div>
         </div>
 
-        <!-- 지금 서울의 해 — 시계·해 고도·오늘의 해 궤적은 home.js 가 계산해 그린다.
-             일사량은 Open-Meteo 에서 받아 오고, 못 받으면 그 줄만 숨긴다. -->
-        <a class="sun" href="/projects/3d-page/portfoilo/" data-reveal data-sun aria-label="지금 서울의 해. 누르면 태양광 발전소의 하루를 3D로 봅니다">
-          <span class="sun__head">
-            <span class="sun__place"><span class="pulse pulse--amber" aria-hidden="true"></span>지금 서울의 해</span>
-            <time class="sun__clock" data-sun-clock>--:--:--</time>
-          </span>
-          <svg class="sun__chart" viewBox="0 0 320 132" aria-hidden="true">
-            <defs>
-              <linearGradient id="sunFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#f59f00" stop-opacity="0.32"/>
-                <stop offset="1" stop-color="#f59f00" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <g class="sun__grid"><line x1="0" x2="320" y1="24" y2="24"/><line x1="0" x2="320" y1="48" y2="48"/><line x1="0" x2="320" y1="72" y2="72"/></g>
-            <line class="sun__horizon" x1="0" x2="320" y1="96" y2="96"/>
-            <path class="sun__area" data-sun-area d=""/>
-            <path class="sun__path" data-sun-path d=""/>
-            <path class="sun__day" data-sun-day d=""/>
-            <circle class="sun__dot" data-sun-dot cx="-20" cy="-20" r="6"/>
-            <g class="sun__ticks" data-sun-ticks></g>
-          </svg>
-          <span class="sun__facts" aria-hidden="true">
-            <span><em>해 고도</em><b data-sun-elev>-</b></span>
-            <span><em>해 뜨고 지는 시각</em><b data-sun-rise>-</b></span>
-            <span data-sun-wx hidden><em>일사량 · 기온</em><b data-sun-rad>-</b></span>
-            <span data-sun-wx hidden><em>1kW 패널이면 지금</em><b data-sun-kw>-</b></span>
-          </span>
-          <span class="sun__more">발전소의 하루를 3D로 보기 <span aria-hidden="true">→</span></span>
-        </a>
+        <!-- 지금 서울 — 시계와 해 뜨고 지는 시각은 home.js 가 직접 계산하고,
+             날씨는 Open-Meteo 에서 받는다. 날씨를 못 받으면 그 부분만 숨긴다. -->
+        <aside class="now" data-reveal data-now aria-label="지금 서울의 시각과 날씨">
+          <div class="now__head">
+            <span class="now__place"><span class="pulse" aria-hidden="true"></span>지금 서울</span>
+            <time class="now__clock" data-now-clock>--:--:--</time>
+          </div>
+
+          <div class="now__wx" data-now-wx hidden>
+            <span class="now__icon" data-now-icon aria-hidden="true"></span>
+            <div>
+              <p class="now__temp"><span data-now-temp>-</span>°<span class="now__desc" data-now-desc></span></p>
+              <p class="now__range" data-now-range></p>
+            </div>
+          </div>
+
+          <dl class="now__facts" data-now-facts hidden>
+            <div><dt>습도</dt><dd data-now-hum>-</dd></div>
+            <div><dt>바람</dt><dd data-now-wind>-</dd></div>
+            <div><dt>강수 확률</dt><dd data-now-pop>-</dd></div>
+          </dl>
+
+          <div class="now__day">
+            <div class="now__bar" aria-hidden="true"><span class="now__fill" data-now-fill></span><span class="now__sun" data-now-sun></span></div>
+            <p class="now__times"><span>해 뜸 <b data-now-rise>-</b></span><span data-now-left></span><span>해 짐 <b data-now-set>-</b></span></p>
+          </div>
+
+          <a class="now__more" href="/projects/3d-page/portfoilo/">태양광 발전소의 하루를 3D로 보기 <span aria-hidden="true">→</span></a>
+        </aside>
       </div>
     </section>
 

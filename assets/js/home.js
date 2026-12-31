@@ -1,7 +1,7 @@
 /* ── 메인(/) 동작 ──
    내용은 전부 index.html 에 있다. 여기서는 없어도 되는 것만 얹는다:
    스크롤 등장, 숫자 올라가기, 전체 프로젝트 검색 창(바로 가기·초성 검색), 문의 폼 전송,
-   지금 서울의 해, npm·서버·GitHub 실제 값, 이메일 복사, 단축키, 로고 우클릭 메뉴. */
+   지금 서울(시계·날씨·해 뜨고 지는 시각), npm·서버·GitHub 실제 값, 이메일 복사, 단축키, 로고 우클릭 메뉴. */
 (function () {
   'use strict';
 
@@ -589,77 +589,87 @@
     var m = Math.round(h * 60);
     return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   }
-  function initSun() {
-    var box = document.querySelector('[data-sun]');
+  // 날씨 코드(WMO) → 글자와 아이콘 종류
+  function wxInfo(code, isDay) {
+    var c = Number(code);
+    if (c === 0) return { t: '맑음', i: isDay ? 'sun' : 'moon' };
+    if (c === 1) return { t: '대체로 맑음', i: isDay ? 'sun' : 'moon' };
+    if (c === 2) return { t: '구름 조금', i: isDay ? 'partly' : 'cloud' };
+    if (c === 3) return { t: '흐림', i: 'cloud' };
+    if (c === 45 || c === 48) return { t: '안개', i: 'fog' };
+    if (c >= 51 && c <= 57) return { t: '이슬비', i: 'rain' };
+    if (c >= 61 && c <= 67) return { t: '비', i: 'rain' };
+    if (c >= 71 && c <= 77) return { t: '눈', i: 'snow' };
+    if (c >= 80 && c <= 82) return { t: '소나기', i: 'rain' };
+    if (c === 85 || c === 86) return { t: '눈 소나기', i: 'snow' };
+    if (c >= 95) return { t: '뇌우', i: 'storm' };
+    return { t: '', i: 'cloud' };
+  }
+  // 날씨 아이콘 — 선 하나로 그린 24px 아이콘
+  var WX_ICON = {
+    sun: '<circle cx="12" cy="12" r="4.2" class="wx-sun"/><g class="wx-sun"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>',
+    moon: '<path class="wx-moon" d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z"/>',
+    cloud: '<path class="wx-cloud" d="M7.2 18.5h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7.2 18.5z"/>',
+    partly: '<g class="wx-sun"><circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.5v1.4M2.5 8.5h1.4M4.3 4.3l1 1M12.7 4.3l-1 1"/></g><path class="wx-cloud" d="M9 19.5h8.5a3.4 3.4 0 0 0 .3-6.8 4.8 4.8 0 0 0-9.2 1.2A2.8 2.8 0 0 0 9 19.5z"/>',
+    rain: '<path class="wx-cloud" d="M7.2 15h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7.2 15z"/><path class="wx-rain" d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
+    snow: '<path class="wx-cloud" d="M7.2 15h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7.2 15z"/><g class="wx-snow"><circle cx="9" cy="19" r=".9"/><circle cx="13" cy="20.5" r=".9"/><circle cx="17" cy="19" r=".9"/></g>',
+    fog: '<path class="wx-cloud" d="M4 9h16M6 13h12M4 17h16"/>',
+    storm: '<path class="wx-cloud" d="M7.2 15h10a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7.2 15z"/><path class="wx-bolt" d="M12.5 15.5l-2 3.5h3l-2 3.5"/>',
+  };
+
+  // 영하는 하이픈 대신 빼기 기호(−)로
+  function deg(v) { var n = Math.round(v); return (n < 0 ? '−' : '') + Math.abs(n); }
+
+  /* ── 지금 서울 ── 시계(초 단위)와 해 뜨고 지는 시각 사이 지금 위치는 직접 계산, 날씨는 Open-Meteo */
+  function initNow() {
+    var box = document.querySelector('[data-now]');
     if (!box) return;
-    var q = function (s) { return box.querySelector(s); };
-    var clockEl = q('[data-sun-clock]'), pathEl = q('[data-sun-path]'), dayEl = q('[data-sun-day]'), dot = q('[data-sun-dot]');
-    var H0 = 4, H1 = 22, W = 320, HZ = 96;
-    var x = function (h) { return (h - H0) / (H1 - H0) * W; };
-    var scale = 1.08; // 그날 가장 높은 고도가 그래프 위쪽까지 닿도록 drawDay 에서 다시 정한다
-    var y = function (e) { return HZ - Math.max(-16, e) * scale; };
+    var q = function (sel) { return box.querySelector(sel); };
+    var p2 = function (v) { return String(v).padStart(2, '0'); };
+    var clockEl = q('[data-now-clock]');
 
-    // 눈금
-    var ticks = q('[data-sun-ticks]');
-    [6, 12, 18].forEach(function (h) {
-      var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      t.setAttribute('x', x(h)); t.setAttribute('y', 128); t.setAttribute('text-anchor', 'middle');
-      t.textContent = String(h).padStart(2, '0');
-      ticks.appendChild(t);
-    });
-
-    var drawnDoy = -1, rise = 6, set = 18;
-    function drawDay(doy) {
-      scale = Math.min(2.4, 78 / Math.max(12, solar(doy, (solar(doy, 12).rise + solar(doy, 12).set) / 2).elev));
-      var d = '';
-      for (var h = H0; h <= H1 + 1e-6; h += 1 / 6) d += (d ? 'L' : 'M') + x(h).toFixed(1) + ' ' + y(solar(doy, h).elev).toFixed(1);
-      pathEl.setAttribute('d', d);
-      var s0 = solar(doy, 12);
-      rise = s0.rise; set = s0.set;
-      q('[data-sun-rise]').textContent = hhmm(rise) + ' · ' + hhmm(set);
-      drawnDoy = doy;
-    }
-    function update() {
+    function day() {
       var n = seoulNow();
-      if (n.doy !== drawnDoy) drawDay(n.doy);
-      var s = solar(n.doy, n.h);
-      // 해가 뜬 뒤부터 지금(또는 질 때)까지는 진하게
-      var end = Math.min(n.h, set), d = '';
-      var pt = function (h) { return x(h).toFixed(1) + ' ' + y(solar(n.doy, h).elev).toFixed(1); };
-      if (end > rise) {
-        for (var h = rise; h < end; h += 1 / 6) d += (d ? 'L' : 'M') + pt(h);
-        d += 'L' + pt(end);
-      }
-      dayEl.setAttribute('d', d);
-      // 해가 떠 있던 만큼 곡선 아래를 채운다(오늘 지금까지의 일조)
-      q('[data-sun-area]').setAttribute('d', d ? d + 'L' + x(end).toFixed(1) + ' ' + HZ + 'L' + x(rise).toFixed(1) + ' ' + HZ + 'Z' : '');
-      var hx = Math.max(H0, Math.min(H1, n.h));
-      dot.setAttribute('cx', x(hx).toFixed(1));
-      dot.setAttribute('cy', y(solar(n.doy, hx).elev).toFixed(1));
-      q('[data-sun-elev]').textContent = (s.elev >= 0 ? '' : '−') + Math.abs(s.elev).toFixed(1) + '°' + (s.elev < -0.833 ? ' · 밤' : '');
+      var s = solar(n.doy, 12);
+      q('[data-now-rise]').textContent = hhmm(s.rise);
+      q('[data-now-set]').textContent = hhmm(s.set);
+      var t = (n.h - s.rise) / (s.set - s.rise);
+      var up = t >= 0 && t <= 1;
+      var pos = Math.max(0, Math.min(1, t));
+      q('[data-now-fill]').style.width = (pos * 100).toFixed(1) + '%';
+      q('[data-now-sun]').style.left = (pos * 100).toFixed(1) + '%';
+      box.classList.toggle('is-night', !up);
+      var left = up ? s.set - n.h : (n.h < s.rise ? s.rise - n.h : s.rise + 24 - n.h);
+      var hh = Math.floor(left), mm = Math.round((left - hh) * 60);
+      q('[data-now-left]').textContent = (up ? '해 지기까지 ' : '해 뜨기까지 ') + (hh ? hh + '시간 ' : '') + mm + '분';
     }
     function tick() {
       var n = seoulNow();
-      var p2 = function (v) { return String(v).padStart(2, '0'); };
       clockEl.textContent = p2(n.k.getUTCHours()) + ':' + p2(n.k.getUTCMinutes()) + ':' + p2(n.k.getUTCSeconds());
-      if (n.k.getUTCSeconds() % 30 === 0) update();
+      if (n.k.getUTCSeconds() === 0) day();
       setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
     }
-    update();
+    day();
     tick();
 
-    // 일사량·기온
     function weather() {
       if (!window.fetch) return;
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,shortwave_radiation&timezone=Asia%2FSeoul')
-        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      getJSON('https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms')
         .then(function (j) {
-          var c = j.current || {};
-          if (typeof c.shortwave_radiation !== 'number') return;
-          q('[data-sun-rad]').textContent = Math.round(c.shortwave_radiation) + ' W/㎡ · ' + Math.round(c.temperature_2m) + '°';
-          // 1kW 패널 × 일사량/1000 × 손실 15% — 대략값
-          q('[data-sun-kw]').textContent = '약 ' + (c.shortwave_radiation / 1000 * 0.85).toFixed(2) + ' kW';
-          box.querySelectorAll('[data-sun-wx]').forEach(function (el) { el.hidden = false; });
+          var c = j.current, d = j.daily;
+          if (!c || typeof c.temperature_2m !== 'number') return;
+          var w = wxInfo(c.weather_code, c.is_day === 1);
+          q('[data-now-icon]').innerHTML = '<svg viewBox="0 0 24 24" width="44" height="44">' + WX_ICON[w.i] + '</svg>';
+          q('[data-now-temp]').textContent = deg(c.temperature_2m);
+          q('[data-now-desc]').textContent = w.t;
+          var range = '체감 ' + deg(c.apparent_temperature) + '°';
+          if (d && d.temperature_2m_max) range += ' · 최고 ' + deg(d.temperature_2m_max[0]) + '° / 최저 ' + deg(d.temperature_2m_min[0]) + '°';
+          q('[data-now-range]').textContent = range;
+          q('[data-now-hum]').textContent = Math.round(c.relative_humidity_2m) + '%';
+          q('[data-now-wind]').textContent = c.wind_speed_10m.toFixed(1) + ' m/s';
+          q('[data-now-pop]').textContent = (d && d.precipitation_probability_max ? d.precipitation_probability_max[0] : 0) + '%';
+          q('[data-now-wx]').hidden = false;
+          q('[data-now-facts]').hidden = false;
         })
         .catch(function () {});
     }
@@ -935,7 +945,7 @@
     initPalette();
     initContact();
     initCopy();
-    initSun();
+    initNow();
     initNpm();
     initLive();
     initGithub();
