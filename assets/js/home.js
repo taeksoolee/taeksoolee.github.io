@@ -648,12 +648,13 @@
     tick();
 
     function weather() {
-      if (!window.fetch) return;
+      if (!window.fetch) { q('[data-now-range]').textContent = ''; unskel(box); return; }
       getJSON('https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms')
         .then(function (j) {
           var c = j.current, d = j.daily;
-          if (!c || typeof c.temperature_2m !== 'number') return;
+          if (!c || typeof c.temperature_2m !== 'number') return Promise.reject();
           var w = wxInfo(c.weather_code, c.is_day === 1);
+          unskel(box);
           // 하늘 장면이 읽는 날씨 — 종류(sun·moon·partly·cloud·fog·rain·snow·storm)·구름 양(%)·바람(m/s)
           box.dataset.wx = w.i;
           box.dataset.cloud = String(typeof c.cloud_cover === 'number' ? c.cloud_cover : (w.i === 'partly' ? 40 : w.i === 'sun' || w.i === 'moon' ? 5 : 85));
@@ -668,7 +669,9 @@
           q('[data-now-pop]').textContent = (d && d.precipitation_probability_max ? d.precipitation_probability_max[0] : 0) + '%';
         })
         .catch(function () {
-          if (!box.dataset.wx) q('[data-now-range]').textContent = '날씨를 불러오지 못했어요';
+          if (box.dataset.wx) return;
+          q('[data-now-range]').textContent = '날씨를 불러오지 못했어요';
+          unskel(box);
         });
     }
     weather();
@@ -715,6 +718,12 @@
     el.setAttribute('data-count', String(n));
     el.textContent = n.toLocaleString('ko-KR');
   }
+  // 스켈레톤 끄기 — 값이 들어왔거나 못 받게 됐을 때
+  function unskel(el) {
+    if (!el) return;
+    el.removeAttribute('data-skel');
+    el.removeAttribute('aria-busy');
+  }
   function getJSON(url) {
     return fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
   }
@@ -722,7 +731,7 @@
     var cnt = document.querySelector('[data-npm-count]');
     var dl = document.querySelector('[data-npm-dl]');
     var note = document.querySelector('[data-npm-dl-note]');
-    if (!cnt || !dl || !window.fetch) return;
+    if (!cnt || !dl || !window.fetch) { if (dl) dl.closest('.stat').hidden = true; return; }
     getJSON('https://registry.npmjs.org/-/v1/search?text=maintainer:taeksoolee&size=50')
       .then(function (j) {
         var names = (j.objects || []).map(function (o) { return o.package.name; });
@@ -734,16 +743,20 @@
         })).then(function (rs) {
           var total = rs.reduce(function (sum, r) { return sum + ((r && r.downloads) || 0); }, 0);
           setCount(dl, total);
+          dl.dataset.loaded = '1';
+          unskel(dl.parentNode);
           if (note) note.textContent = '최근 30일 · 패키지 ' + names.length + '개 합계';
         });
       })
       .catch(function () {
-        if (dl.textContent === '-') dl.closest('.stat').hidden = true;
+        if (!dl.dataset.loaded) dl.closest('.stat').hidden = true; // 숫자 올라가기가 '-' 를 0 으로 바꿨을 수 있어 글자로 보지 않는다
+        unskel(dl.parentNode);
       });
   }
   function initLive() {
     var box = document.querySelector('[data-live]');
-    if (!box || !window.fetch || !('IntersectionObserver' in window)) return;
+    if (!box) return;
+    if (!window.fetch || !('IntersectionObserver' in window)) { box.hidden = true; return; }
     // CORS 를 허용하는 곳은 응답 시간까지, 아닌 곳은 연결되는지만(no-cors) 본다
     var targets = [
       { name: 'API', url: 'https://pocketbase.taeksoolee.com/api/health', cors: true },
@@ -767,7 +780,7 @@
           span.appendChild(document.createTextNode(targets[i].name + ' ' + (r.ok ? (targets[i].cors ? r.ms + 'ms' : '응답 중') : '응답 없음')));
           box.appendChild(span);
         });
-        box.hidden = false;
+        unskel(box);
       });
     }, { rootMargin: '0px 0px -10% 0px' });
     io.observe(box.closest('.stat'));
@@ -777,13 +790,20 @@
   function initGithub() {
     var card = document.querySelector('[data-gh]');
     if (!card || !window.fetch || !('IntersectionObserver' in window)) return;
+    // 받아 오기 전엔 같은 크기의 빈 격자(53주 × 7일)를 스켈레톤으로 — 받아 와도 카드 높이가 그대로다
+    var grid = card.querySelector('[data-gh-grid]');
+    var ph = document.createDocumentFragment();
+    for (var k = 0; k < 53 * 7; k++) ph.appendChild(document.createElement('i'));
+    grid.appendChild(ph);
+    card.setAttribute('data-skel', '');
+    card.hidden = false;
     var io = new IntersectionObserver(function (entries, obs) {
       if (!entries[0].isIntersecting) return;
       obs.disconnect();
       getJSON('https://github-contributions-api.jogruber.de/v4/taeksoolee?y=last').then(function (j) {
         var days = j.contributions || [];
-        if (!days.length) return;
-        var grid = card.querySelector('[data-gh-grid]'), frag = document.createDocumentFragment();
+        if (!days.length) return Promise.reject();
+        var frag = document.createDocumentFragment();
         var pad = new Date(days[0].date + 'T00:00:00').getDay(); // 첫 줄을 일요일부터
         for (var i = 0; i < pad; i++) { var e = document.createElement('i'); e.style.visibility = 'hidden'; frag.appendChild(e); }
         var total = 0;
@@ -794,11 +814,17 @@
           total += d.count;
           frag.appendChild(c);
         });
+        grid.textContent = '';
         grid.appendChild(frag);
+        unskel(card);
         card.querySelector('[data-gh-total]').textContent = ((j.total && j.total.lastYear) || total).toLocaleString('ko-KR');
         card.hidden = false;
         grid.scrollLeft = grid.scrollWidth; // 좁은 화면에선 최근 쪽이 보이게
-      }).catch(function () {});
+      }).catch(function () {
+        unskel(card);
+        card.querySelector('[data-gh-total]').textContent = '–';
+        card.querySelector('.gh__note').textContent = 'GitHub 활동을 불러오지 못했어요';
+      });
     }, { rootMargin: '400px 0px' });
     io.observe(document.getElementById('about'));
   }
@@ -806,7 +832,8 @@
   /* ── 바닥글: 마지막 수정 ── */
   function initUpdated() {
     var el = document.querySelector('[data-last-commit]');
-    if (!el || !window.fetch) return;
+    if (!el) return;
+    if (!window.fetch) { el.hidden = true; return; }
     function show(c) {
       var mins = Math.max(0, Math.round((Date.now() - new Date(c.date).getTime()) / 60000));
       var rel = mins < 2 ? '방금' : mins < 60 ? mins + '분 전' : mins < 1440 ? Math.round(mins / 60) + '시간 전' : Math.round(mins / 1440) + '일 전';
@@ -816,15 +843,24 @@
       el.textContent = '';
       el.appendChild(a);
       el.appendChild(document.createTextNode(' · ' + (c.msg.length > 36 ? c.msg.slice(0, 36) + '…' : c.msg)));
-      el.hidden = false;
+      unskel(el);
     }
     try { var cached = JSON.parse(sessionStorage.getItem('last-commit') || 'null'); if (cached) return show(cached); } catch (e) {}
     getJSON('https://api.github.com/repos/taeksoolee/taeksoolee.github.io/commits?per_page=1').then(function (j) {
-      if (!j[0]) return;
+      if (!j[0]) return Promise.reject();
       var c = { date: j[0].commit.committer.date, msg: j[0].commit.message.split('\n')[0], url: j[0].html_url };
       try { sessionStorage.setItem('last-commit', JSON.stringify(c)); } catch (e) {}
       show(c);
-    }).catch(function () {});
+    }).catch(function () {
+      // 못 받아도 줄을 숨기지 않는다(맨 아래가 짧아지며 밀리지 않게) — 수정 기록 링크로 대신
+      var a = document.createElement('a');
+      a.href = 'https://github.com/taeksoolee/taeksoolee.github.io/commits/master';
+      a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = '수정 기록 보기';
+      el.textContent = '';
+      el.appendChild(a);
+      unskel(el);
+    });
   }
 
   /* ── 카드 업데이트 날짜 ──
@@ -974,6 +1010,7 @@
   }
 
   function boot() {
+    root.classList.add('home-ready'); // 스켈레톤 안전장치(6초 뒤 끄기)를 끈다 — 이제 home.js 가 직접 뗀다
     initReveal();
     initCountUp();
     initPalette();

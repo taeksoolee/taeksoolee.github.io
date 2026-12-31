@@ -32,6 +32,8 @@
       // 날씨 카드 CSS 하늘을 첫 그림부터 밤·낮에 맞춘다(대략 서울 7~18시 낮, 정확한 값은 home.js 가 곧 맞춤)
       var sh = (new Date().getUTCHours() + 9) % 24;
       if (sh < 7 || sh >= 18) document.documentElement.classList.add('sky-night');
+      // 받아 오는 값 자리의 스켈레톤(data-skel 안의 .sk). home.js 가 끝내 안 돌면 CSS 가 몇 초 뒤 끈다
+      document.documentElement.classList.add('js-skel');
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduce && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('js-reveal');
@@ -126,11 +128,11 @@
         </div>
 
         <!-- 지금 서울 — 시계와 해 뜨고 지는 시각은 home.js 가 직접 계산하고,
-             날씨는 Open-Meteo 에서 받는다. 날씨 칸은 처음부터 자리를 잡아 두고(–) 값만 바꾼다 — 카드 높이가 바뀌지 않게.
+             날씨는 Open-Meteo 에서 받는다. 날씨 칸은 처음부터 자리를 잡아 두고 스켈레톤(data-skel 안의 .sk)을 보이다가 값만 바꾼다 — 카드 높이가 바뀌지 않게.
              위쪽 하늘은 now-sky.js 가 three.js 로 그린다(해 높이·날씨를 따라감). WebGL 이 없으면 CSS 그라데이션만 보인다. -->
         <!-- 등장 연출(data-reveal)은 감싸개에, 마우스를 따라 기우는 연출은 카드(.now)에 — 둘 다 transform 을 쓰므로 나눈다 -->
         <div class="now-wrap" data-reveal>
-        <aside class="now" data-now aria-label="지금 서울의 시각과 날씨">
+        <aside class="now" data-now data-skel aria-busy="true" aria-label="지금 서울의 시각과 날씨">
           <div class="now__sky">
             <canvas class="now__canvas" data-now-canvas aria-hidden="true"></canvas>
             <div class="now__head">
@@ -139,15 +141,15 @@
             </div>
 
             <div class="now__wx" data-now-wx>
-              <p class="now__temp"><span data-now-temp>–</span>°<span class="now__desc" data-now-desc></span></p>
-              <p class="now__range" data-now-range>날씨를 불러오는 중…</p>
+              <p class="now__temp sk"><span data-now-temp>–</span>°<span class="now__desc" data-now-desc></span></p>
+              <p class="now__range sk" data-now-range>날씨를 불러오는 중…</p>
             </div>
           </div>
 
           <dl class="now__facts" data-now-facts>
-            <div><dt>습도</dt><dd data-now-hum>–</dd></div>
-            <div><dt>바람</dt><dd data-now-wind>–</dd></div>
-            <div><dt>강수 확률</dt><dd data-now-pop>–</dd></div>
+            <div><dt>습도</dt><dd class="sk" data-now-hum>–</dd></div>
+            <div><dt>바람</dt><dd class="sk" data-now-wind>–</dd></div>
+            <div><dt>강수 확률</dt><dd class="sk" data-now-pop>–</dd></div>
           </dl>
 
           <div class="now__day">
@@ -238,11 +240,11 @@
           </article>
         </div>
 
-        <!-- GitHub 지난 1년 활동 — 받아 오면 보인다(못 받으면 숨긴 채로 둔다) -->
+        <!-- GitHub 지난 1년 활동 — home.js 가 시작하면서 격자 스켈레톤으로 보이고, 받아 오면 채운다(스크립트가 안 돌면 숨긴 채) -->
         <article class="card gh" data-gh hidden>
           <div class="gh__head">
             <h3 class="card__title">GitHub 지난 1년</h3>
-            <p class="gh__total"><b data-gh-total>-</b>번 기여</p>
+            <p class="gh__total"><b class="sk" data-gh-total>-</b>번 기여</p>
           </div>
           <div class="gh__grid" data-gh-grid role="img" aria-label="지난 1년 GitHub 활동 격자"></div>
           <p class="gh__note">비공개 저장소 활동이 섞여 있습니다 · <a href="https://github.com/taeksoolee" target="_blank" rel="noopener">github.com/taeksoolee</a></p>
@@ -268,14 +270,14 @@
           </li>
           <li class="stat">
             <p class="stat__label">npm 지난달 다운로드</p>
-            <p class="stat__value"><span data-count="0" data-npm-dl>-</span></p>
+            <p class="stat__value" data-skel><span class="sk" data-count="0" data-npm-dl>-</span></p>
             <p class="stat__desc" data-npm-dl-note>npm 공개 통계</p>
           </li>
           <li class="stat">
             <p class="stat__label">직접 운영하는 서버</p>
             <p class="stat__value"><span data-count="3">3</span>대</p>
             <p class="stat__desc">API · 시그널링 · 동기화</p>
-            <p class="stat__live" data-live hidden></p>
+            <p class="stat__live" data-live data-skel><span class="sk">API 확인 중</span><span class="sk">동기화 확인 중</span></p>
           </li>
         </ul>
       </div>
@@ -287,7 +289,7 @@
       <div class="wrap">
         <div class="section__head" data-reveal>
           <h2 class="section__title" id="projects-title">만든 것들</h2>
-          <p class="section__lead">본업 해줌V, 그리고 따로 만든 것 중 12개를 골랐습니다.</p>
+          <p class="section__lead">본업 해줌V, 그리고 따로 만든 것 중 13개를 골랐습니다.</p>
         </div>
 
         <!-- 본업 — 사내 화면이라 캡처 대신 관제 화면을 줄여 그린 도식 -->
@@ -615,7 +617,7 @@
   <footer class="site-footer">
     <div class="wrap site-footer__inner">
       <p>© <span data-year>2026</span> 이택수 Taeksoo Lee</p>
-      <p class="site-footer__updated" data-last-commit hidden></p>
+      <p class="site-footer__updated" data-last-commit data-skel><span class="sk">마지막 수정 확인 중</span></p>
       <p class="site-footer__keys"><button type="button" class="link-btn" data-open-keys>단축키 <kbd>?</kbd></button> · <a href="#top">맨 위로</a></p>
     </div>
   </footer>

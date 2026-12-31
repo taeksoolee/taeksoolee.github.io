@@ -594,7 +594,8 @@
 .gh__note a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── 숫자 칸: 실제 상태 ── */
-.stat__live { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+/* 항목마다 한 줄씩 — 스켈레톤과 실제 글자의 길이가 달라도 높이가 같게 */
+.stat__live { display: grid; justify-items: start; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .stat__live[hidden] { display: none; }
 .stat__live i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--gray-400); vertical-align: 1px; }
 .stat__live i.is-up { background: #12b886; box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.15); }
@@ -877,4 +878,28 @@ html.js-reveal [data-reveal].is-wait.is-in {
 
   .palette { margin-top: 16px; width: calc(100% - 24px); }
   .palette__panel { max-height: calc(100dvh - 32px); }
+}
+
+/* ── 스켈레톤 ── 받아 오는 값 자리. data-skel 이 붙은 상자 안의 .sk 가 은은하게 반짝이는 막대가 되고,
+   값이 오면 home.js 가 data-skel 을 뗀다. home.js 가 끝내 안 돌면(home-ready 없음) 6초 뒤 원래 글자로 돌아간다. */
+:root { --sk-a: var(--gray-200); --sk-b: #eef1f4; }
+.now__sky { --sk-a: rgba(255, 255, 255, 0.13); --sk-b: rgba(255, 255, 255, 0.3); }
+html.js-skel [data-skel] .sk {
+  color: transparent; text-shadow: none;
+  width: fit-content; min-width: 2.6em;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--sk-a) 20%, var(--sk-b) 50%, var(--sk-a) 80%) 0 0 / 220% 100%;
+  animation: sk 1.4s ease-in-out infinite;
+}
+html.js-skel [data-skel] .sk * { visibility: hidden; }
+html.js-skel [data-skel] span.sk, html.js-skel [data-skel] b.sk { display: inline-block; } /* 줄 높이는 실제 글자 그대로 — 값이 들어와도 높이가 같게 */
+html.js-skel [data-skel] .now__temp.sk { min-width: 4.2em; }
+html.js-skel:not(.home-ready) [data-skel] .sk { animation: sk 1.4s ease-in-out infinite, sk-off 0.01s linear 6s forwards; }
+@keyframes sk { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+@keyframes sk-off { to { color: inherit; background: none; } }
+/* GitHub 격자 — 칸이 같이 숨 쉬듯 */
+.gh[data-skel] .gh__grid i { animation: sk-pulse 1.4s ease-in-out infinite; }
+@keyframes sk-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  html.js-skel [data-skel] .sk, .gh[data-skel] .gh__grid i { animation: none; }
 }
