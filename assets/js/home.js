@@ -83,6 +83,7 @@
     { title: 'Evcaro',             url: 'https://evcaro.taeksoolee.com',            cat: 'life',  desc: '지역별 전기차 보조금 현황' },
     { title: 'JumpFit',            url: 'https://jumpfit.taeksoolee.com',           cat: 'productivity',  desc: '피트니스 센터 예약·일정 관리 B2B 솔루션' },
     { title: 'Hedge Escape',       url: 'https://hedge-escape.taeksoolee.com',      cat: 'game', desc: '3D 생울타리 미로 탈출 게임' },
+    { title: 'Mounted Chess',      url: '/projects/mounted-chess/',                 cat: 'game', desc: '고른 말에 직접 타고 싸우는 체스' },
     { title: 'Clock Pet',          url: 'https://clock-pet.taeksoolee.com',         cat: 'life', desc: '초 단위 시계와 고양이 PWA' },
     { title: 'Traveler',           url: 'https://traveler.taeksoolee.com',          cat: 'life',  desc: '여행 일정·예약·기록 저널' },
     { title: '눈썰미 탐정',        url: 'https://eagle-eye.taeksoolee.com',         cat: 'game',  desc: 'AI가 만드는 틀린 그림 찾기 (웹 알파)' },
@@ -820,10 +821,12 @@
     Promise.all([
       getJSON('https://api.github.com/users/taeksoolee/repos?per_page=100&sort=pushed').catch(function () { return []; }),
       getJSON('https://api.github.com/repos/taeksoolee/taeksoolee.github.io/commits?path=projects/3d-page&per_page=1').catch(function () { return []; }),
+      getJSON('https://api.github.com/repos/taeksoolee/taeksoolee.github.io/commits?path=projects/mounted-chess&per_page=1').catch(function () { return []; }),
     ]).then(function (rs) {
       var map = {};
       rs[0].forEach(function (r) { map[r.name] = r.pushed_at; });
       if (rs[1][0]) map['taeksoolee.github.io:projects/3d-page'] = rs[1][0].commit.committer.date;
+      if (rs[2][0]) map['taeksoolee.github.io:projects/mounted-chess'] = rs[2][0].commit.committer.date;
       try { sessionStorage.setItem('repo-dates', JSON.stringify(map)); } catch (e) {}
       apply(map);
     });

@@ -25,6 +25,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://taeksoolee.com/projects/mounted-chess/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://taeksoolee.com/projects/3d-page/portfoilo/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

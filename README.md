@@ -63,6 +63,20 @@ Three.js WebGL 기반 3D 테트리스 게임.
 
 ---
 
+### ♞ Mounted Chess
+**`/projects/mounted-chess/`**
+
+고른 말에 직접 타고 싸우는 체스. 탄 말이 잡히면 그 자리에서 지고, 킹은 원래 체스처럼 체크메이트된다.
+
+- 객체 지향 엔진(Piece 6종 · Board · Move · ChessEngine), 캐슬링·앙파상·승격·무승부 판정, perft 검증
+- 3수 앞을 보는 흑 AI(미니맥스 · 알파베타)
+- 흑백 화면: 탑승 고르기, 이동 미리보기(누가 노리는지 '!'), 경고 한 줄, 기보 되짚기, 무르기
+- 자세한 규칙·구조·3D 계획: `projects/mounted-chess/README.md`
+
+**스택:** Vanilla JS(ES Modules), node:test
+
+---
+
 ### ☀️ 하루의 태양 (3D Portfolio)
 **`/projects/3d-page/portfoilo/`**
 
@@ -307,6 +321,7 @@ taeksoolee.github.io/
     ├── digital-clock/
     ├── image-services/
     ├── mobile-app-template/
+    ├── mounted-chess/
     ├── music/
     ├── my-gifts/
     ├── pdf-convert/
