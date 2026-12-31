@@ -10,7 +10,8 @@
 
   /* ── 스크롤 등장 ──
      숨김은 html.js-reveal 이 있을 때만 걸린다(head 의 인라인 스크립트).
-     관찰이 어떤 이유로든 돌지 않으면 3초 뒤 전부 드러낸다. */
+     관찰이 돌기 시작하면 html.reveal-on 을 붙여 CSS 안전장치(4초 뒤 전부 드러냄)를 끈다 — 그래야 스크롤할 때마다 나타난다.
+     관찰이 어떤 이유로든 한 번도 돌지 않으면 3초 뒤 전부 드러낸다. */
   function initReveal() {
     if (!root.classList.contains('js-reveal')) return;
     var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
@@ -18,7 +19,10 @@
 
     function show(el) { el.classList.add('is-in'); }
 
+    var worked = false;
     var io = new IntersectionObserver(function (entries) {
+      worked = true;
+      root.classList.add('reveal-on');
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         show(entry.target);
@@ -29,6 +33,7 @@
     items.forEach(function (el) { io.observe(el); });
 
     setTimeout(function () {
+      if (worked) return;
       items.forEach(show);
       io.disconnect();
     }, 3000);
@@ -676,6 +681,40 @@
     setInterval(weather, 15 * 60 * 1000);
   }
 
+  /* ── 지금 서울 카드 기울이기 ── 마우스를 따라 살짝 기울고 빛이 비친다.
+     기운 정도(-1~1)는 data-tilt-x·y 로도 남겨 3D 하늘(now-sky.js)이 층마다 다르게 움직이게 한다(깊이감).
+     마우스가 없는 화면과 움직임 줄이기에서는 끈다. */
+  function initNowTilt() {
+    var box = document.querySelector('[data-now]');
+    if (!box || reduceMotion || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    function step() {
+      cx += (tx - cx) * 0.14;
+      cy += (ty - cy) * 0.14;
+      box.style.setProperty('--ry', (cx * 6).toFixed(2) + 'deg');
+      box.style.setProperty('--rx', (-cy * 5).toFixed(2) + 'deg');
+      box.style.setProperty('--gx', ((cx + 1) * 50).toFixed(1) + '%');
+      box.style.setProperty('--gy', ((cy + 1) * 50).toFixed(1) + '%');
+      box.dataset.tiltX = cx.toFixed(3);
+      box.dataset.tiltY = cy.toFixed(3);
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(step) : 0;
+    }
+    function go() { if (!raf) raf = requestAnimationFrame(step); }
+    box.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = box.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      box.classList.add('is-tilting');
+      go();
+    });
+    box.addEventListener('pointerleave', function () {
+      tx = 0; ty = 0;
+      box.classList.remove('is-tilting');
+      go();
+    });
+  }
+
   /* ── 숫자 칸 실제 값 ── 못 받으면 마크업 값 그대로 */
   function setCount(el, n) {
     if (!el) return;
@@ -947,6 +986,7 @@
     initContact();
     initCopy();
     initNow();
+    initNowTilt();
     initNpm();
     initLive();
     initGithub();

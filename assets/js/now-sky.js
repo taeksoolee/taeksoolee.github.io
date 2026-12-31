@@ -4,6 +4,7 @@
      data-phase     낮: 해 뜸→해 짐 0~1, 밤: 해 짐→해 뜸 0~1
      data-wx        sun·moon·partly·cloud·fog·rain·snow·storm
      data-cloud     구름 양(%)          data-wind   바람(m/s)
+     data-tilt-x·y  카드가 기운 정도(-1~1) — 가까운 층일수록 더 움직여 깊이감을 낸다
    장면: 해 높이로 바뀌는 하늘색, 해·달, 별, 구름, 비·눈, 먼 산과 남산타워, 밤의 도시 불빛, 해를 따라 기우는 태양광 패널.
    화면에 보일 때만 초당 30장 이하로 그리고, 움직임 줄이기면 멈춘 그림만 가끔 다시 그린다. WebGL 이 없으면 CSS 그라데이션이 남는다. */
 import * as THREE from 'three';
@@ -100,6 +101,8 @@ function start() {
   const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, emissive: 0x223044 });
   const puff = new THREE.IcosahedronGeometry(1, 1);
   const clouds = [];
+  const cloudLayer = new THREE.Group();
+  scene.add(cloudLayer);
   for (let i = 0; i < 9; i++) {
     const g = new THREE.Group();
     const n = 5 + Math.floor(rand() * 3);
@@ -117,7 +120,7 @@ function start() {
     g.userData.s = 0; // 보이는 정도(0~1) — 구름 양이 바뀌면 천천히 커지고 작아진다
     g.scale.setScalar(0);
     g.visible = false;
-    scene.add(g);
+    cloudLayer.add(g);
     clouds.push(g);
   }
 
@@ -235,6 +238,19 @@ function start() {
     return color.lerp(new THREE.Color(l, l, l * 1.04).multiplyScalar(0.92), amt);
   };
 
+  /* ── 깊이감 ── 카드가 기울면 가까운 층일수록 더 많이 밀린다 [층, 깊이] */
+  const layers = [
+    [stars[0], 0.05], [stars[1], 0.05], [cloudLayer, 0.16], [farHills, 0.1], [nearHills, 0.2], [tower, 0.2],
+    [city, 0.22], [ground, 0.3], [panelRow, 0.42], [rain, 0.5], [snow, 0.5],
+  ];
+  for (const [obj] of layers) obj.userData.home = obj.position.clone();
+  const parallax = (tx, ty) => {
+    for (const [obj, depth] of layers) {
+      obj.position.x = obj.userData.home.x - tx * depth;
+      obj.position.y = obj.userData.home.y + ty * depth * 0.5;
+    }
+  };
+
   /* ── 상태: 카드 값 → 부드럽게 따라가는 현재 값 ── */
   const num = (v, d) => (v == null || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
   const cur = { elev: num(box.dataset.sunElev, 30), phase: num(box.dataset.phase, 0.5), cloud: 0, wind: 2 };
@@ -257,6 +273,7 @@ function start() {
     tower.position.x = hw * 0.18;
     tower.position.y = ridgeY(4.2, HORIZON + 0.02, 0.22, tower.position.x) - 0.04; // 가까운 산 능선 위
     panelRow.position.x = hw - 2.25;
+    for (const [obj] of layers) obj.userData.home = obj.position.clone();
     fog.scale.x = hw / 10 + 1;
   }
 
@@ -300,6 +317,11 @@ function start() {
       moonShade.material.color.copy(p.top).lerp(p.bottom, 0.25);
       moon.children.forEach((c) => { c.material.transparent = true; c.material.opacity = (c === moonHalo ? 0.55 : 1) * (1 - gray * 0.85); });
     }
+    // 기울기 — 해·달은 먼 층이라 조금만
+    const tx = num(d.tiltX, 0), ty = num(d.tiltY, 0);
+    parallax(tx, ty);
+    sun.position.x -= tx * 0.07; sun.position.y += ty * 0.035;
+    moon.position.x -= tx * 0.07; moon.position.y += ty * 0.035;
     const body = night ? moon : sun;
     u.uSun.value.set(body.position.x / (hw * 2) + 0.5, body.position.y / V + 0.5);
     u.uGlow.value.copy(p.glow);

@@ -512,7 +512,10 @@ html.js-reveal .hero__title .line + .line > span { animation-delay: 0.14s; }
 @keyframes line-up { to { transform: none; } }
 
 /* 지금 서울 — 시계·날씨·해 뜨고 지는 시각 */
+/* 마우스를 따라 살짝 기울고 빛이 비친다 — home.js 가 --rx·--ry·--gx·--gy 를 바꾼다(마우스 있는 화면만) */
 .now {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   display: flex; flex-direction: column;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -520,6 +523,15 @@ html.js-reveal .hero__title .line + .line > span { animation-delay: 0.14s; }
   box-shadow: 0 1px 2px rgba(25, 31, 40, 0.04), 0 18px 40px -18px rgba(25, 31, 40, 0.18);
   overflow: hidden;
 }
+.now::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.2), transparent 45%);
+  opacity: 0; transition: opacity 0.35s ease;
+}
+.now.is-tilting { will-change: transform; }
+.now.is-tilting::after { opacity: 1; }
+
 /* 위쪽 하늘 — now-sky.js 가 캔버스에 그린다. 캔버스가 없으면 이 그라데이션이 보인다. 글자는 하늘 위 흰 글씨 */
 .now__sky {
   position: relative; isolation: isolate;
@@ -788,7 +800,7 @@ kbd {
 
 @media (max-width: 900px) {
   .hero__grid { grid-template-columns: 1fr; gap: 40px; }
-  .now { max-width: 520px; }
+  .now-wrap { max-width: 520px; }
   .case { grid-template-columns: 1fr; gap: 28px; padding: 28px; }
 }
 @media (max-width: 640px) {
@@ -807,16 +819,18 @@ kbd {
 
 /* ── 스크롤 등장 ──
    html.js-reveal 은 head 의 인라인 스크립트가 붙인다(움직임 줄이기면 안 붙음).
-   home.js 가 끝내 돌지 못하면 CSS 만으로 4초 뒤 드러낸다. */
+   home.js 가 끝내 돌지 못하면 CSS 만으로 4초 뒤 드러낸다(관찰이 돌면 html.reveal-on 이 붙어 이 안전장치는 꺼진다). */
+/* 옅은 안개(흐림)가 걷히며 떠오른다 — 처음 한 번만. 다 나타나면 filter 가 none 이 되어 그리기 부담이 없다 */
 html.js-reveal [data-reveal]:not(.is-in) {
   opacity: 0;
   transform: translateY(16px);
-  animation: reveal-failsafe 0.01s linear 4s forwards;
+  filter: blur(6px);
 }
+html.js-reveal:not(.reveal-on) [data-reveal]:not(.is-in) { animation: reveal-failsafe 0.01s linear 4s forwards; }
 html.js-reveal [data-reveal].is-in {
-  transition: opacity 0.5s ease, transform 0.5s var(--ease-out);
+  transition: opacity 0.6s ease, transform 0.6s var(--ease-out), filter 0.75s ease;
 }
-@keyframes reveal-failsafe { to { opacity: 1; transform: none; } }
+@keyframes reveal-failsafe { to { opacity: 1; transform: none; filter: none; } }
 
 /* ── 좁은 화면 ── */
 @media (max-width: 900px) {
