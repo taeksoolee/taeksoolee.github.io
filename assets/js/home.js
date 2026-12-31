@@ -317,6 +317,7 @@
         var it = state.items[idx];
         close();
         if (it.run) it.run();
+        else if (it.same && it.url.charAt(0) === '#') goTo(it.url.slice(1));
         else if (it.same) location.href = it.url;
         else window.open(it.url, '_blank', 'noopener');
       }
@@ -922,7 +923,7 @@
         var id = { KeyA: 'about', KeyW: 'projects', KeyC: 'contact' }[e.code];
         gAt = 0;
         var el = id && document.getElementById(id);
-        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); }
+        if (el) { e.preventDefault(); goTo(id); }
       }
     });
   }
@@ -953,47 +954,134 @@
     }
     btns.forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-pcat'), true); }); });
     box.hidden = false;
-    var m = location.hash.match(/^#projects\/(\w+)/);
-    if (m) {
+    // 분류 주소(#projects/<분류>)로 들어오거나, 주소창에서 해시만 바꿨을 때 — 그 분류를 고르고 만든 것들로 바로
+    function fromHash(delay) {
+      var m = location.hash.match(/^#projects\/(\w+)/);
+      if (!m) return;
       apply(m[1], false);
-      setTimeout(function () { document.getElementById('projects').scrollIntoView(); }, 60);
+      setTimeout(function () { goTo('projects', { smooth: false, hash: false }); }, delay);
     }
+    fromHash(60);
+    window.addEventListener('hashchange', function () { fromHash(0); });
+  }
+
+  /* ── 페이지 안 이동 ──
+     목차·버튼·단축키·검색 창의 #링크를 모두 여기서 처리한다.
+     - 스크롤 위치를 직접 계산해 옮긴다. 브라우저 기본 앵커 이동은 목표 요소의 '지금 위치'로 계산하는데,
+       '처음'(#top)은 화면 위에 붙어 다니는 상단 바(position: sticky)라 늘 거의 보이는 것으로 보고 조금씩만 올라갔다.
+     - 주소는 replaceState 로만 바꾼다 — 여러 번 눌러도 뒤로 가기 기록이 쌓이지 않고, 스크롤로 바뀌는 주소와 같은 방식이다.
+     - 옮기는 동안과 도착한 뒤에는 목차 표시를 누른 섹션에 고정한다. 사용자가 직접 스크롤하면 다시 화면을 따라간다
+       (짧은 섹션을 눌렀는데 화면 가운데가 다음 섹션에 걸려 엉뚱한 항목이 켜지는 일 없게).
+     - 옮기는 사이 위쪽 높이가 바뀌면(이미지 등) 멈춘 뒤 한 번 더 맞춘다. */
+  var nav = { lock: null, onLock: null, onUnlock: null };
+  var TOP_IDS = { top: 1, hero: 1 };
+
+  function replaceHash(hash) {
+    if (!history.replaceState || hash === location.hash) return;
+    history.replaceState(history.state, '', location.pathname + location.search + hash);
+  }
+  // 그 섹션의 주소 — 맨 위는 해시 없음, 만든 것들은 골라 둔 분류(#projects/<분류>)를 유지
+  function hashFor(id) {
+    if (TOP_IDS[id]) return '';
+    if (id === 'projects' && /^#projects\//.test(location.hash)) return location.hash;
+    return '#' + id;
+  }
+  function targetTop(id) {
+    if (TOP_IDS[id]) return 0;
+    var el = document.getElementById(id);
+    if (!el) return null;
+    var pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0; // 상단 바에 가리지 않게
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    return Math.max(0, Math.min(max, Math.round(el.getBoundingClientRect().top + window.scrollY - pad)));
+  }
+  // 스크롤이 멈추면 한 번 부른다(scrollend 가 없으면 위치가 두 번 연속 같을 때)
+  function whenSettled(fn) {
+    var last = -1, still = 0, done = false;
+    function finish() { if (!done) { done = true; window.removeEventListener('scrollend', finish); fn(); } }
+    if ('onscrollend' in window) window.addEventListener('scrollend', finish, { once: true });
+    (function poll() {
+      if (done) return;
+      var y = Math.round(window.scrollY);
+      still = y === last ? still + 1 : 0;
+      last = y;
+      if (still >= 3) finish(); else setTimeout(poll, 100);
+    })();
+  }
+  function goTo(id, opts) {
+    opts = opts || {};
+    var top = targetTop(id);
+    if (top === null) return false;
+    nav.lock = id;
+    if (nav.onLock) nav.onLock(id);
+    if (opts.hash !== false) replaceHash(hashFor(id));
+    window.scrollTo({ top: top, behavior: opts.smooth === false || reduceMotion ? 'auto' : 'smooth' });
+    whenSettled(function () {
+      if (nav.lock !== id) return; // 그 사이 사용자가 움직였거나 다른 곳을 눌렀다
+      var again = targetTop(id);
+      if (again !== null && Math.abs(window.scrollY - again) > 2) window.scrollTo({ top: again, behavior: 'auto' });
+      if (opts.focus && !TOP_IDS[id]) { // 키보드로 눌렀으면 그 섹션으로 초점도 옮긴다
+        var el = document.getElementById(id);
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+        el.focus({ preventScroll: true });
+      }
+    });
+    return true;
+  }
+  function initInPageNav() {
+    // 사용자가 직접 스크롤하면 고정을 푼다
+    function unlock() {
+      if (!nav.lock) return;
+      nav.lock = null;
+      if (nav.onUnlock) nav.onUnlock();
+    }
+    var SCROLL_KEYS = { ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
+    window.addEventListener('wheel', unlock, { passive: true });
+    window.addEventListener('touchmove', unlock, { passive: true });
+    window.addEventListener('keydown', function (e) { if (SCROLL_KEYS[e.key]) unlock(); });
+    window.addEventListener('pointerdown', function (e) { if (!(e.target.closest && e.target.closest('a[href^="#"]'))) unlock(); });
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || a.classList.contains('skip-link')) return; // 건너뛰기 링크는 브라우저 기본 동작(초점 이동)을 쓴다
+      var id = decodeURIComponent(a.getAttribute('href').slice(1));
+      if (!id || (!TOP_IDS[id] && !document.getElementById(id))) return;
+      e.preventDefault();
+      goTo(id, { focus: e.detail === 0 });
+    });
   }
 
   /* ── 이 페이지 목차 — 화면 가운데 걸친 섹션을 표시하고 주소 해시도 맞춘다 ──
-     해시는 replaceState 로만 바꿔 뒤로 가기 기록이 쌓이지 않게 한다. 맨 위(처음)는 해시를 뺀다.
-     만든 것들에서 분류를 골라 둔 상태(#projects/<분류>)면 그 분류를 유지한다. */
+     해시는 replaceState 로만 바꾼다. 맨 위(처음)는 해시를 뺀다.
+     해시 주소로 들어오면 사용자가 직접 움직이기 전까지는 주소를 바꾸지 않는다. */
   function initToc() {
     var links = document.querySelectorAll('[data-toc]');
     if (!links.length || !('IntersectionObserver' in window)) return;
     var byId = {};
     links.forEach(function (a) { byId[a.getAttribute('data-toc')] = a; });
-    function setHash(id) {
-      if (!history.replaceState) return;
-      var a = byId[id], hash = a ? a.getAttribute('href') : '';
-      if (id === 'hero') hash = '';
-      if (id === 'projects' && /^#projects\//.test(location.hash)) hash = location.hash;
-      if (hash === location.hash) return;
-      history.replaceState(history.state, '', location.pathname + location.search + hash);
-    }
-    function mark(id, fromScroll) {
-      if (fromScroll) setHash(id);
+    function mark(id) {
       links.forEach(function (a) {
         var on = a === byId[id];
         a.classList.toggle('is-active', on);
         if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
     }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id, ready); });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    // 사용자가 직접 움직이기 시작한 뒤부터만 주소를 바꾼다 — #contact 같은 주소로 들어오면 브라우저가 그 자리로
-    // 내려가는 동안 지나가는 섹션으로 주소가 바뀌거나 지워지지 않게
-    var ready = false;
+    var ready = false, seen = 'hero';
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
       window.addEventListener(t, function () { ready = true; }, { once: true, passive: true });
     });
+    function follow(id) {
+      seen = id;
+      if (nav.lock) return; // 누른 곳으로 옮기는 중 — 표시는 누른 섹션에 고정
+      mark(id);
+      if (ready) replaceHash(hashFor(id));
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) follow(e.target.id); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
     Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    nav.onLock = function (id) { mark(TOP_IDS[id] ? 'hero' : byId[id] ? id : seen); };
+    nav.onUnlock = function () { follow(seen); };
     mark('hero');
   }
 
@@ -1041,6 +1129,7 @@
     initUpdated();
     initProjectDates();
     initShortcuts();
+    initInPageNav();
     initToc();
     initProjectTabs();
     initLogoMenu();
