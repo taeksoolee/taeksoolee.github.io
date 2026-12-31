@@ -65,6 +65,7 @@ html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-behavior: smooth; /* 목차·버튼으로 페이지 안을 옮길 때 부드럽게(움직임 줄이기면 아래 규칙이 끈다) */
 }
 
 body {

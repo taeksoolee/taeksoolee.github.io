@@ -960,13 +960,24 @@
     }
   }
 
-  /* ── 이 페이지 목차 — 화면 가운데 걸친 섹션을 표시 ── */
+  /* ── 이 페이지 목차 — 화면 가운데 걸친 섹션을 표시하고 주소 해시도 맞춘다 ──
+     해시는 replaceState 로만 바꿔 뒤로 가기 기록이 쌓이지 않게 한다. 맨 위(처음)는 해시를 뺀다.
+     만든 것들에서 분류를 골라 둔 상태(#projects/<분류>)면 그 분류를 유지한다. */
   function initToc() {
     var links = document.querySelectorAll('[data-toc]');
     if (!links.length || !('IntersectionObserver' in window)) return;
     var byId = {};
     links.forEach(function (a) { byId[a.getAttribute('data-toc')] = a; });
-    function mark(id) {
+    function setHash(id) {
+      if (!history.replaceState) return;
+      var a = byId[id], hash = a ? a.getAttribute('href') : '';
+      if (id === 'hero') hash = '';
+      if (id === 'projects' && /^#projects\//.test(location.hash)) hash = location.hash;
+      if (hash === location.hash) return;
+      history.replaceState(history.state, '', location.pathname + location.search + hash);
+    }
+    function mark(id, fromScroll) {
+      if (fromScroll) setHash(id);
       links.forEach(function (a) {
         var on = a === byId[id];
         a.classList.toggle('is-active', on);
@@ -974,8 +985,14 @@
       });
     }
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
+      entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id, ready); });
     }, { rootMargin: '-45% 0px -50% 0px' });
+    // 사용자가 직접 움직이기 시작한 뒤부터만 주소를 바꾼다 — #contact 같은 주소로 들어오면 브라우저가 그 자리로
+    // 내려가는 동안 지나가는 섹션으로 주소가 바뀌거나 지워지지 않게
+    var ready = false;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
+      window.addEventListener(t, function () { ready = true; }, { once: true, passive: true });
+    });
     Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
     mark('hero');
   }
