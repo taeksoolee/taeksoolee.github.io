@@ -174,26 +174,41 @@
               <img class="profile__photo" src="/images/my-profile-img.png" alt="이택수 프로필 사진" width="420" height="420">
               <div>
                 <p class="profile__name">이택수</p>
-                <p class="profile__role">프론트엔드 개발자</p>
+                <p class="profile__role">프론트엔드 개발자 · 해줌</p>
               </div>
             </div>
-            <p class="profile__bio">
-              해줌에서 태양광 VPP 운영 웹 해줌V를 첫 커밋부터 만들고 있습니다.
-              AI 에이전트로 일하다 불편한 게 보이면 도구로 만들어 씁니다. AI Workflow와 sync-tmp가 그렇게 나왔습니다.
-              프론트엔드가 주력이지만 서버와 배포까지 직접 굴립니다.
-            </p>
+            <div class="profile__bio">
+              <p>해줌에서 태양광 발전소를 묶어 운영하는 VPP 웹, 해줌V를 첫 커밋부터 만들고 있습니다.</p>
+              <p>퇴근 후에는 쓰다가 불편한 걸 직접 만듭니다. AI와 일할 때 쓰는 도구부터 여행·물가 같은 일상 앱, 웹 게임까지.</p>
+              <p>프론트엔드가 주력이지만 서버와 배포까지 직접 굴립니다.</p>
+            </div>
+            <!-- 관심 분야 버튼은 만든 것들의 분류 탭으로 간다. 개수는 home.js 가 카드 수로 채운다 -->
             <dl class="profile__facts">
               <div>
-                <dt>위치</dt>
-                <dd>서울</dd>
+                <dt>하는 일</dt>
+                <dd><a class="profile__work" href="#haezoom-v">해줌V · 태양광 VPP 운영 웹 <span aria-hidden="true">→</span></a></dd>
+              </div>
+              <div>
+                <dt>관심 분야</dt>
+                <dd class="profile__chips">
+                  <a href="#projects/productivity">생산성 도구<span data-pcount="productivity"></span></a>
+                  <a href="#projects/life">일상 앱<span data-pcount="life"></span></a>
+                  <a href="#projects/game">웹 게임<span data-pcount="game"></span></a>
+                </dd>
+              </div>
+              <div>
+                <dt>경력</dt>
+                <dd>
+                  <ol class="profile__steps">
+                    <li><b>2020</b>프론트엔드 시작</li>
+                    <li><b>2022</b>해줌 합류</li>
+                    <li><b>2023</b>해줌V 운영 배포</li>
+                  </ol>
+                </dd>
               </div>
               <div>
                 <dt>이메일</dt>
                 <dd><a href="mailto:leets1490@gmail.com">leets1490@gmail.com</a> <button type="button" class="copy" data-copy="leets1490@gmail.com" aria-label="이메일 주소 복사"><span>복사</span><span aria-hidden="true">복사됨</span></button></dd>
-              </div>
-              <div>
-                <dt>관심 분야</dt>
-                <dd>에너지 · 관제 화면 · 개발 도구</dd>
               </div>
             </dl>
           </article>
@@ -295,7 +310,7 @@
         </div>
 
         <!-- 본업 — 사내 화면이라 캡처 대신 관제 화면을 줄여 그린 도식 -->
-        <article class="case" data-reveal>
+        <article class="case" id="haezoom-v" data-reveal>
           <div class="case__body">
             <p class="project__cat">본업 · 해줌 · 2023 – 현재</p>
             <h3 class="case__title">해줌V</h3>

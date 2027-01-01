@@ -937,7 +937,10 @@
     var btns = Array.prototype.slice.call(box.querySelectorAll('[data-pcat]'));
     btns.forEach(function (b) {
       var k = b.getAttribute('data-pcat');
-      b.querySelector('span').textContent = String(k === 'all' ? items.length : items.filter(function (li) { return li.getAttribute('data-cat') === k; }).length);
+      var n = String(k === 'all' ? items.length : items.filter(function (li) { return li.getAttribute('data-cat') === k; }).length);
+      b.querySelector('span').textContent = n;
+      // 소개 카드의 관심 분야 버튼에도 같은 개수
+      document.querySelectorAll('[data-pcount="' + k + '"]').forEach(function (el) { el.textContent = n; });
     });
     function apply(cat, remember) {
       if (!box.querySelector('[data-pcat="' + cat + '"]')) cat = 'all';
@@ -953,6 +956,7 @@
       if (remember && history.replaceState) history.replaceState(null, '', cat === 'all' ? '#projects' : '#projects/' + cat);
     }
     btns.forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-pcat'), true); }); });
+    nav.selectCategory = function (cat) { apply(cat, true); }; // 소개 카드의 #projects/<분류> 링크가 쓴다
     box.hidden = false;
     // 분류 주소(#projects/<분류>)로 들어오거나, 주소창에서 해시만 바꿨을 때 — 그 분류를 고르고 만든 것들로 바로
     function fromHash(delay) {
@@ -1045,6 +1049,8 @@
       var a = e.target.closest && e.target.closest('a[href^="#"]');
       if (!a || a.classList.contains('skip-link')) return; // 건너뛰기 링크는 브라우저 기본 동작(초점 이동)을 쓴다
       var id = decodeURIComponent(a.getAttribute('href').slice(1));
+      var cat = id.match(/^projects\/(\w+)$/); // #projects/<분류> — 그 분류 탭을 고르고 만든 것들로
+      if (cat && nav.selectCategory) { e.preventDefault(); nav.selectCategory(cat[1]); goTo('projects', { focus: e.detail === 0 }); return; }
       if (!id || (!TOP_IDS[id] && !document.getElementById(id))) return;
       e.preventDefault();
       goTo(id, { focus: e.detail === 0 });
