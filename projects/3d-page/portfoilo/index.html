@@ -26,21 +26,54 @@
   </script>
   <script>
     document.documentElement.classList.add('js');
-    // 글꼴 기다리기 — 대체 글꼴로 먼저 그렸다가 웹 글꼴로 바뀌면 제목·글이 출렁인다(특히 한글 명조 Hahmlet 은 늦게 온다).
-    // 첫 화면 글꼴을 직접 불러오고, 배치하며 요청된 나머지까지 오면 글을 한 번에 보여 준다. 3초가 넘으면 기다리지 않는다.
+    // 첫 로딩 — 글꼴과 3D 장면의 첫 그림이 준비될 때까지 로딩 화면(.boot)을 보이고, 준비되면 한 번에 연다.
+    // 대체 글꼴로 먼저 그렸다가 웹 글꼴로 바뀌면 제목이 출렁이고(특히 한글 명조 Hahmlet 은 늦게 온다), 장면과 글이 따로 뜨면 어수선하다.
+    // 글꼴: 첫 화면 글꼴을 직접 불러오고, 배치하며 요청된 나머지(document.fonts.ready)까지 기다린다.
+    // 장면: 아래 모듈이 첫 그림 뒤 html.gl-ready, 실패하면 html.no-webgl 을 붙인다. 최대 8초 — 느린 망에서 무한정 막지 않는다.
     (function () {
       var root = document.documentElement;
-      if (!document.fonts || !document.fonts.load) return;
-      root.classList.add('fonts-wait');
-      var done = function () { root.classList.remove('fonts-wait'); };
-      setTimeout(done, 3000);
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var done = { fonts: false, scene: false }, shown = 0, finished = false;
+      root.classList.add('booting');
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function paint(p) {
+        root.style.setProperty('--boot', p.toFixed(3));
+        var el = document.querySelector('[data-boot-time]'); // 04:00 → 05:30 (이 페이지는 새벽 05:30 에 시작한다)
+        if (el) { var m = Math.round(240 + 90 * p); el.textContent = pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+      }
+      function finish() {
+        if (finished) return;
+        finished = true;
+        paint(1);
+        root.classList.remove('booting');
+        root.classList.add('booted');
+      }
+      function loop() {
+        if (finished) return;
+        var goal = (done.fonts ? 0.5 : 0) + (done.scene ? 0.5 : 0);
+        if (goal >= 1) shown += (1 - shown) * (reduce ? 1 : 0.2);
+        else if (shown < goal - 0.01) shown += (goal - shown) * 0.12;   // 끝난 단계만큼은 빠르게 따라붙고(닿을락 말락에서 멈추지 않게 0.01 여유)
+        else shown += (Math.min(0.95, goal + 0.4) - shown) * 0.012;     // 기다리는 동안은 다음 단계 쪽으로 천천히
+        paint(shown);
+        if (goal >= 1 && shown > 0.99) { setTimeout(finish, reduce ? 0 : 220); return; }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+      setTimeout(finish, 8000);
+
+      var sceneReady = function () { return root.classList.contains('gl-ready') || root.classList.contains('no-webgl'); };
+      new MutationObserver(function () { if (sceneReady()) done.scene = true; }).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+      if (!document.fonts || !document.fonts.load) { done.fonts = true; return; }
       document.addEventListener('DOMContentLoaded', function () {
-        var sample = document.querySelector('main') ? document.querySelector('main').textContent.slice(0, 400) : '';
+        var main = document.querySelector('main');
+        var sample = (main ? main.textContent.slice(0, 400) : '') + ' Taeksoo Lee 0123456789';
         var faces = ['500 40px Hahmlet', 'italic 40px "Instrument Serif"', '40px "Instrument Serif"', '12px "Geist Mono"', '16px "Pretendard Variable"', '600 16px "Pretendard Variable"'];
-        Promise.all(faces.map(function (f) { return document.fonts.load(f, sample + ' Taeksoo Lee 0123456789'); }))
-          .then(function () { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); })
+        var ok = function () { done.fonts = true; };
+        Promise.all(faces.map(function (f) { return document.fonts.load(f, sample); }))
+          .then(function () { return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); })
           .then(function () { return document.fonts.ready; })
-          .then(done, done);
+          .then(ok, ok);
       });
     })();
   </script>
@@ -219,16 +252,42 @@
       .rows--plain li { grid-template-columns: 1fr auto; }
     }
 
-    /* 글꼴이 오기 전엔 글을 숨겼다가(head 스크립트가 fonts-wait 를 붙이고 뗀다) 장면과 함께 나타낸다 */
+    /* 첫 로딩 화면 — head 스크립트가 html.booting(보임) → html.booted(걷힘)를 붙인다. 스크립트가 없으면 안 보인다 */
+    .boot { display: none; }
+    html.booting .boot, html.booted .boot {
+      position: fixed; inset: 0; z-index: 20;
+      display: grid; place-content: center; justify-items: center; gap: 12px;
+      background: #070b1d linear-gradient(180deg, #0b1230 0%, #1d2550 55%, #3a2a48 100%) fixed;
+      transition: opacity 0.7s ease, visibility 0.7s;
+    }
+    html.booted .boot { opacity: 0; visibility: hidden; pointer-events: none; }
+    .boot__sun { width: 132px; height: auto; overflow: visible; }
+    .boot__sun line { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1; }
+    .boot__disc {
+      fill: var(--amber);
+      transform: translateY(calc(22px - var(--boot, 0) * 30px)); /* 0 이면 지평선 아래, 1 이면 거의 다 떠오름 */
+      filter: drop-shadow(0 0 10px rgba(255, 181, 71, 0.55));
+    }
+    .boot__time { font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.1em; color: rgba(231, 232, 236, 0.6); font-variant-numeric: tabular-nums; }
+    /* 로딩 중엔 글을 숨겨 두었다가 로딩 화면이 걷힐 때 함께 나타낸다 */
     .top, main { transition: opacity 0.7s ease; }
-    html.fonts-wait .top, html.fonts-wait .day, html.fonts-wait main { opacity: 0; }
+    html.booting .top, html.booting .day, html.booting main { opacity: 0; }
 
     @media (prefers-reduced-motion: reduce) {
-      html.js .copy, #scene, .top, main { transition: none; }
+      html.js .copy, #scene, .top, main, html.booted .boot { transition: none; }
     }
   </style>
 </head>
 <body>
+  <!-- 첫 로딩 화면 — 지평선 아래에서 해가 떠오르고 시각이 04:00 → 05:30 으로 흐른다(진행 표시). 글자는 웹 글꼴이 아닌 기기 고정폭 글꼴 -->
+  <div class="boot" role="status" aria-label="불러오는 중">
+    <svg class="boot__sun" viewBox="0 0 120 56" aria-hidden="true">
+      <defs><clipPath id="bootSky"><rect x="0" y="0" width="120" height="40"/></clipPath></defs>
+      <g clip-path="url(#bootSky)"><circle class="boot__disc" cx="60" cy="40" r="11"/></g>
+      <line x1="6" x2="114" y1="40.5" y2="40.5"/>
+    </svg>
+    <p class="boot__time" data-boot-time>04:00</p>
+  </div>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="scrim scrim--left" aria-hidden="true"></div>
   <div class="scrim scrim--right" aria-hidden="true"></div>
