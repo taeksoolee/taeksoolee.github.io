@@ -917,3 +917,9 @@ html.js-skel:not(.home-ready) [data-skel] .sk { animation: sk 1.4s ease-in-out i
 @media (prefers-reduced-motion: reduce) {
   html.js-skel [data-skel] .sk, .gh[data-skel] .gh__grid i { animation: none; }
 }
+
+/* 첫 화면 글꼴 기다리기 — head 인라인 스크립트가 fonts-wait 를 붙이고 Pretendard 가 오면(최대 0.8초) 뗀다.
+   스크립트가 없으면 안 붙으니 아무것도 숨지 않는다. 나타날 땐 아주 짧게만 */
+html.fonts-wait body { opacity: 0; }
+body { transition: opacity 0.12s ease; }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }

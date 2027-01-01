@@ -21,6 +21,15 @@
   <meta property="og:image" content="https://taeksoolee.github.io/images/my-profile-img.png">
   <meta name="twitter:card" content="summary">
 
+  <!-- 첫 화면 글자(제목·소개·메뉴·시계)가 든 Pretendard 조각만 미리 받는다. 92개 조각 중 81·86~91번.
+       첫 화면 문구를 바꾸면 조각이 달라질 수 있다(주소는 위 CSS 의 src 를 CSS 위치 기준으로 푼 것). -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.91.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.90.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.89.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.88.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.87.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.86.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.81.woff2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/home.css">
@@ -34,6 +43,17 @@
       if (sh < 7 || sh >= 18) document.documentElement.classList.add('sky-night');
       // 받아 오는 값 자리의 스켈레톤(data-skel 안의 .sk). home.js 가 끝내 안 돌면 CSS 가 몇 초 뒤 끈다
       document.documentElement.classList.add('js-skel');
+      // 첫 화면 글꼴 기다리기 — 기기 기본 글꼴로 먼저 그렸다가 Pretendard 로 바뀌면 영문·숫자 폭과 굵기가 달라
+      // 오른쪽 정렬 메뉴·시계가 살짝 흔들린다. 조각은 위에서 미리 받고, 그래도 늦으면 최대 0.8초만 가렸다가 한 번에 보인다.
+      // 캐시에 있으면 곧바로 풀린다. Pretendard 는 가변 글꼴이라 굵기마다가 아니라 글자(조각)마다 한 번 불러오면 된다.
+      if (document.fonts && document.fonts.load) {
+        var root = document.documentElement, shown = false;
+        var show = function () { if (shown) return; shown = true; root.classList.remove('fonts-wait'); };
+        root.classList.add('fonts-wait');
+        setTimeout(show, 800);
+        document.fonts.load('700 16px "Pretendard Variable"', 'Taeksoo 이력서 블로그 전체 프로젝트 프론트엔드 개발자 서울 쓰다가 불편하면, 직접 만듭니다. 걸리는 게 있으면 작은 도구로 만들어 두고, 화면 뒤의 서버와 배포까지 굴려 보는 편입니다. 작업 보기 지금 0123456789:')
+          .then(show, show);
+      }
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduce && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('js-reveal');
