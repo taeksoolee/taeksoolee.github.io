@@ -24,7 +24,26 @@
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
   </script>
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    document.documentElement.classList.add('js');
+    // 글꼴 기다리기 — 대체 글꼴로 먼저 그렸다가 웹 글꼴로 바뀌면 제목·글이 출렁인다(특히 한글 명조 Hahmlet 은 늦게 온다).
+    // 첫 화면 글꼴을 직접 불러오고, 배치하며 요청된 나머지까지 오면 글을 한 번에 보여 준다. 3초가 넘으면 기다리지 않는다.
+    (function () {
+      var root = document.documentElement;
+      if (!document.fonts || !document.fonts.load) return;
+      root.classList.add('fonts-wait');
+      var done = function () { root.classList.remove('fonts-wait'); };
+      setTimeout(done, 3000);
+      document.addEventListener('DOMContentLoaded', function () {
+        var sample = document.querySelector('main') ? document.querySelector('main').textContent.slice(0, 400) : '';
+        var faces = ['500 40px Hahmlet', 'italic 40px "Instrument Serif"', '40px "Instrument Serif"', '12px "Geist Mono"', '16px "Pretendard Variable"', '600 16px "Pretendard Variable"'];
+        Promise.all(faces.map(function (f) { return document.fonts.load(f, sample + ' Taeksoo Lee 0123456789'); }))
+          .then(function () { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); })
+          .then(function () { return document.fonts.ready; })
+          .then(done, done);
+      });
+    })();
+  </script>
   <style>
     /* ── 하루의 태양 ──
        화면 뒤에 고정한 3D 장면(캔버스) 위로 시간대별 글을 바로 얹는다(상자 없음).
@@ -200,8 +219,12 @@
       .rows--plain li { grid-template-columns: 1fr auto; }
     }
 
+    /* 글꼴이 오기 전엔 글을 숨겼다가(head 스크립트가 fonts-wait 를 붙이고 뗀다) 장면과 함께 나타낸다 */
+    .top, main { transition: opacity 0.7s ease; }
+    html.fonts-wait .top, html.fonts-wait .day, html.fonts-wait main { opacity: 0; }
+
     @media (prefers-reduced-motion: reduce) {
-      html.js .copy, #scene { transition: none; }
+      html.js .copy, #scene, .top, main { transition: none; }
     }
   </style>
 </head>
