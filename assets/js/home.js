@@ -83,6 +83,7 @@
     { title: 'JumpFit',            url: 'https://jumpfit.taeksoolee.com',           cat: 'productivity',  desc: '피트니스 센터 예약·일정 관리 B2B 솔루션' },
     { title: 'Hedge Escape',       url: 'https://hedge-escape.taeksoolee.com',      cat: 'game', desc: '3D 생울타리 미로 탈출 게임' },
     { title: 'Mounted Chess',      url: '/projects/mounted-chess/',                 cat: 'game', desc: '고른 말에 직접 타고 싸우는 체스' },
+    { title: '포켓북',             url: 'https://pokebook.taeksoolee.com',          cat: 'game', desc: '포켓몬 챔피언스 배틀 도감' },
     { title: 'Clock Pet',          url: 'https://clock-pet.taeksoolee.com',         cat: 'life', desc: '초 단위 시계와 고양이 PWA' },
     { title: 'Traveler',           url: 'https://traveler.taeksoolee.com',          cat: 'life',  desc: '여행 일정·예약·기록 저널' },
     { title: '눈썰미 탐정',        url: 'https://eagle-eye.taeksoolee.com',         cat: 'game',  desc: 'AI가 만드는 틀린 그림 찾기 (웹 알파)' },
