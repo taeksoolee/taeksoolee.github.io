@@ -80,7 +80,7 @@
     { title: '온새미로 UI',        url: 'https://www.npmjs.com/package/onsaemiro',  cat: 'productivity', desc: '소스를 복사해 쓰는 Vue 디자인 시스템' },
     { title: 'render-box',         url: 'https://github.com/taeksoolee/render-box', cat: 'productivity', desc: 'AI로 만든 HTML 시안 공유 도구' },
     { title: 'Evcaro',             url: 'https://evcaro.taeksoolee.com',            cat: 'life',  desc: '지역별 전기차 보조금 현황' },
-    { title: 'JumpFit',            url: 'https://jumpfit.taeksoolee.com',           cat: 'productivity',  desc: '피트니스 센터 예약·일정 관리 B2B 솔루션' },
+    { title: 'JumpFit',            url: 'https://jumpfit.taeksoolee.com',           cat: 'productivity',  desc: '트램펄린 센터 회원 앱 제작 샘플(데모 체험)' },
     { title: 'Hedge Escape',       url: 'https://hedge-escape.taeksoolee.com',      cat: 'game', desc: '3D 생울타리 미로 탈출 게임' },
     { title: 'Mounted Chess',      url: '/projects/mounted-chess/',                 cat: 'game', desc: '고른 말에 직접 타고 싸우는 체스' },
     { title: '포켓북',             url: 'https://pokebook.taeksoolee.com',          cat: 'game', desc: '포켓몬 챔피언스 배틀 도감' },
